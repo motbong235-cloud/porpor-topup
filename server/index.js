@@ -976,6 +976,50 @@ app.post("/api/verify", limit("verify", { limit: 15, windowMs: 60_000 }), async 
       nameL.includes("robux") ||
       nameL.includes("rbx");
 
+    // Telegram Premium / Stars / TG username — no external game lookup
+    const isTelegram =
+      slugL.includes("telegram") ||
+      slugL.includes("tg-premium") ||
+      slugL.includes("tg_premium") ||
+      slugL.includes("tg-stars") ||
+      slugL.includes("tg_stars") ||
+      slugL.includes("tgstar") ||
+      nameL.includes("telegram") ||
+      nameL.includes("tg premium") ||
+      nameL.includes("tg stars") ||
+      nameL.includes("telegram stars") ||
+      String(game.nameKm || "").toLowerCase().includes("telegram");
+    if (isTelegram) {
+      const raw = String(playerId || "").trim();
+      const u = raw.replace(/^@/, "");
+      // Telegram usernames: 5–32 chars, A–Z, 0–9, underscore
+      if (/^[A-Za-z0-9_]{5,32}$/.test(u)) {
+        return res.json({
+          result: "valid",
+          valid: true,
+          nickname: "@" + u,
+          provider: "telegram",
+          message: "Telegram @" + u,
+        });
+      }
+      // Numeric Telegram user id
+      if (/^\d{5,15}$/.test(u)) {
+        return res.json({
+          result: "valid",
+          valid: true,
+          nickname: u,
+          provider: "telegram",
+          message: "Telegram ID " + u,
+        });
+      }
+      return res.json({
+        result: "invalid",
+        valid: false,
+        message: "Invalid Telegram username (5–32 letters/numbers/_)",
+        provider: "telegram",
+      });
+    }
+
     // TikTok Khmer: accept @username OR video URL
     if (isTikTok) {
       try {
@@ -1155,7 +1199,31 @@ app.post("/api/verify", limit("verify", { limit: 15, windowMs: 60_000 }), async 
     }
 
     if (!khmerTopup.isTopupReady() && !foxTopup.isFoxReady() && !bay2game.isBay2GameReady()) {
+      // Still accept ID for local/manual delivery — admin fulfills
+      const raw = String(playerId || "").trim();
+      if (raw.length >= 2) {
+        return res.json({
+          result: "valid",
+          valid: true,
+          soft: true,
+          nickname: raw,
+          message: "ID accepted",
+          provider: "local",
+        });
+      }
       return res.status(503).json({ result: "unknown", error: "topup_not_configured" });
+    }
+    // No supplier check for this game — accept player ID as entered
+    const rawId = String(playerId || "").trim();
+    if (rawId.length >= 2) {
+      return res.json({
+        result: "valid",
+        valid: true,
+        soft: true,
+        nickname: rawId,
+        message: "ID accepted",
+        provider: "none",
+      });
     }
     return res.json({ result: "unknown", message: "no_check" });
   } catch (e) {

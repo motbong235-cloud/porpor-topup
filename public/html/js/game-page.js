@@ -275,11 +275,17 @@
     if (d.valid === true || d.result === "valid") {
       const tt = d.tiktok || null;
       S.check = { nickname: tt && tt.username ? "@" + tt.username + (d.nickname && d.nickname !== tt.username ? " · " + d.nickname : "") : (d.nickname || playerId) };
-      S.checkMsg = "";
+      S.checkSoft = !!d.soft;
+      S.checkMsg = d.soft ? (d.message || "ID accepted") : "";
+    } else if (d.soft && d.result !== "invalid") {
+      // Soft accept (supplier couldn't lookup) — still allow pay with entered ID
+      S.check = { nickname: d.nickname || playerId };
+      S.checkSoft = true;
+      S.checkMsg = d.message || "ID accepted — you can pay";
     } else {
       S.check = null;
-      S.checkSoft = !!d.soft || (d.result !== "invalid" && !d.message);
-      S.checkMsg = d.message || (d.result === "invalid" ? "Invalid ID" : r.status === 429 ? "Too many checks — wait a minute" : "Could not verify — you can still pay");
+      S.checkSoft = false;
+      S.checkMsg = d.message || (d.result === "invalid" ? "Invalid ID" : r.status === 429 ? "Too many checks — wait a minute" : "Could not verify — check the ID");
     }
     render();
   }
