@@ -47,7 +47,7 @@
     return S.csrf;
   }
 
-  const hasZone = () => !!S.game.hasZone;
+  const hasZone = () => !!(S.game && (S.game.hasZone || S.game.needsZone));
   const hasServer = () => Array.isArray(S.game.servers) && S.game.servers.length > 0;
   const subtotal = () => (S.pack ? Number(S.pack.price) * S.qty : 0);
   const total = () => Math.max(0, subtotal() - S.discount);

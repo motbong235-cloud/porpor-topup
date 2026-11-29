@@ -63,7 +63,11 @@ export function normalizeGame(g) {
     : [];
 
   const flag = !!pick(g, ["requires_server", "server_required", "needs_server", "has_zone", "requires_zone"]);
-  const hasZone = servers.length === 0 && (flag || /mobile legends|magic chess/i.test(name));
+  const hasZone =
+    servers.length > 0 ||
+    flag ||
+    /mobile\s*legends|mlbb|magic\s*chess|honor\s*of\s*kings|\bhok\b/i.test(name) ||
+    /mobile\s*legends|mlbb|magic\s*chess/i.test(String(slug || ""));
 
   return {
     slug,
@@ -198,10 +202,18 @@ export async function storefront() {
       open: isOpen,
       showWhenOff: !!s?.showWhenOff,
       safetyGuide: publicGuide(s?.safetyGuide),
-      hasZone: g.hasZone,
+      hasZone: !!(
+        g.hasZone ||
+        g.needsZone ||
+        g.needs_zone_id ||
+        (Array.isArray(g.servers) && g.servers.length > 0) ||
+        /mobile\s*legends|mlbb|magic\s*chess|hok|honor\s*of\s*kings/i.test(
+          String(g.name || "") + " " + String(g.slug || g.id || "")
+        )
+      ),
       zoneLabelKm: "Zone ID",
       zoneLabelEn: "Zone ID",
-      servers: g.servers,
+      servers: g.servers || [],
       idHintKm: g.hint,
       idHintEn: g.hint,
       numericId: g.numericId,

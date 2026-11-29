@@ -118,7 +118,9 @@ export async function listGamesCached(force = false) {
           name: String(c.name || code),
           nameKm: String(c.name || code),
           open: true,
-          needsZone: fields.some((f) => /zone|server/.test(f)),
+          needsZone:
+            fields.some((f) => /zone|server/.test(String(f?.name || f?.key || f || "").toLowerCase())) ||
+            /mobile\s*legends|mlbb|magic\s*chess/i.test(String(c.name || code || "")),
           description: String(c.description || ""),
           packs,
           provider: "bay2game",

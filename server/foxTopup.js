@@ -378,7 +378,8 @@ export function normalizeGamesPayload(data) {
     );
     const needsZone =
       !!(g.needs_zone_id || g.needsZone || g.requires_server) ||
-      fieldNames.some((n) => /zone|server/.test(n));
+      fieldNames.some((n) => /zone|server/.test(n)) ||
+      /mobile\s*legends|mlbb|magic\s*chess/i.test(String(g.name || g.title || slug || ""));
 
     if (!slug || !packs.length) continue;
     out.push({
