@@ -66,11 +66,24 @@ export default function Success({ lang, settings }) {
     const load = () =>
       fetch(`/api/orders/track?q=${encodeURIComponent(code)}`)
         .then((r) => (r.ok ? r.json() : []))
-        .then((list) => {
+        .then(async (list) => {
           if (!alive) return;
-          const o = Array.isArray(list) ? list.find((x) => x.id === code) || list[0] : null;
+          let o = Array.isArray(list)
+            ? list.find((x) => String(x.id).toLowerCase() === code.toLowerCase()) || list[0]
+            : null;
+          // Fallback: checkout status endpoint (same id as order code)
+          if (!o) {
+            try {
+              const r2 = await fetch(`/api/checkout/${encodeURIComponent(code)}/status`);
+              if (r2.ok) {
+                const d = await r2.json();
+                if (d && d.order) o = d.order;
+              }
+            } catch {}
+          }
           setOrder(o || null);
           if (!o) setErr("not_found");
+          else setErr("");
         })
         .catch(() => alive && setErr("fail"))
         .finally(() => alive && setLoading(false));

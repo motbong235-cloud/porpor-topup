@@ -2788,12 +2788,28 @@ if (fs.existsSync(DIST)) {
 
   app.get("*", (req, res, next) => {
     if (req.path.startsWith("/api")) return next();
-    // React shell is for the admin console only; everything else goes to the storefront
-    if (req.path !== "/" + ADMIN_PATH && !req.path.startsWith("/" + ADMIN_PATH + "/")) {
+    // Public React pages (invoice / track / support) — serve SPA, do NOT redirect home
+    const publicSpa = [
+      "/success",
+      "/track",
+      "/orders",
+      "/support",
+      "/reseller",
+      "/legal",
+      "/special",
+    ];
+    const isPublicSpa = publicSpa.some(
+      (p) => req.path === p || req.path.startsWith(p + "/")
+    );
+    // React shell: admin console + public SPA routes only
+    if (
+      !isPublicSpa &&
+      req.path !== "/" + ADMIN_PATH &&
+      !req.path.startsWith("/" + ADMIN_PATH + "/")
+    ) {
       return res.redirect(302, "/");
     }
-    // HTML storefront owns these — never inject React admin shell
-    // If HTML handlers called next(), send users home — never React admin for storefront paths
+    // HTML storefront owns these — never inject React shell
     if (req.path.startsWith("/game") || req.path.startsWith("/games") || req.path === "/login") {
       return res.redirect(302, "/");
     }
