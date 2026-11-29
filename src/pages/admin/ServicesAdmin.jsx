@@ -831,7 +831,64 @@ const B2G_CFG = {
   balance: "/api/admin/b2g/balance",
   select: "/api/admin/b2g-selection",
   errHint: "Bay2Game API error — ពិនិត្យ BAY2GAME_API_KEY ក្នុង Render",
+  setup: true,
 };
+
+function B2gSetup({ err, bal, games, sel, enabledCount, onMarkup, onEnableAll }) {
+  const noKey = /not set|not configured/i.test(err || "");
+  const connected = !err && bal && bal.balance != null;
+  const hasGames = !!games && games.length > 0;
+  const sample = games?.[0]?.packs?.[0];
+  const mk = Number(sel.markupPercent) || 0;
+  const cost = sample ? Number(sample.cost) || 0 : 0;
+  const steps = [
+    { ok: !noKey, t: "ដាក់ API key ក្នុង Render", d: "Render → Environment → BAY2GAME_API_KEY (មិនដាក់ក្នុង chat/repo) រួច Redeploy" },
+    { ok: connected, t: "តភ្ជាប់ជោគជ័យ", d: connected ? `Wallet $${Number(bal.balance).toFixed(2)}${bal.profile?.username ? ` · ${bal.profile.username}` : ""}` : "ចុច «ទាញពី Bay2Game» បន្ទាប់ពី redeploy" },
+    { ok: enabledCount > 0, t: "ជ្រើសហ្គេម + កំណត់ margin", d: enabledCount > 0 ? `កំពុងលក់ ${enabledCount} ហ្គេម` : "ជ្រើស % ខាងក្រោម រួចបើកហ្គេម" },
+    { ok: false, t: "សាកល្បងទិញ ១ ដង", d: "ទិញ product តម្លៃទាបពីហាង ដើម្បីបញ្ជាក់ថាដឹកជញ្ជូនបាន" },
+  ];
+  return (
+    <section className="ad-card b2g-setup">
+      <div className="b2g-head">
+        <strong>Bay2Game · ដំណើរការរៀបចំ</strong>
+        <span className={`b2g-badge ${connected ? "ok" : noKey ? "bad" : "wait"}`}>
+          {connected ? "● តភ្ជាប់រួច" : noKey ? "● មិនទាន់មាន key" : "● កំពុងពិនិត្យ"}
+        </span>
+      </div>
+      <ol className="b2g-steps">
+        {steps.map((st, i) => (
+          <li key={i} className={st.ok ? "done" : ""}>
+            <span className="b2g-dot">{st.ok ? "✓" : i + 1}</span>
+            <span>
+              <b>{st.t}</b>
+              <small>{st.d}</small>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {hasGames ? (
+        <div className="b2g-quick">
+          <span className="b2g-lbl">Margin ទូទៅ</span>
+          {[10, 15, 20, 30, 50].map((n) => (
+            <button key={n} type="button" className={`ad-chip${mk === n ? " active" : ""}`} onClick={() => onMarkup(n)}>
+              +{n}%
+            </button>
+          ))}
+          <span className="grow" />
+          <button type="button" className="ad-btn sm" onClick={() => onEnableAll(mk || 15)}>
+            ⚡ បើកទាំងអស់{mk ? "" : " + 15%"}
+          </button>
+        </div>
+      ) : null}
+      {hasGames && sample ? (
+        <p className="ad-muted b2g-prev">
+          ឧទាហរណ៍៖ {games[0].name} · {sample.name} — ថ្លៃដើម <b>${cost.toFixed(2)}</b> → លក់ <b>${(Math.round(cost * (1 + mk / 100) * 100) / 100).toFixed(2)}</b>
+          {" "}(ចំណេញ ${(Math.round(cost * mk) / 100).toFixed(2)})។ ថ្លៃដើមជា USD ពី Bay2Game។
+        </p>
+      ) : null}
+    </section>
+  );
+}
 
 function FoxPanel({ cfg = FOX_CFG } = {}) {
   const [games, setGames] = useState(null);
@@ -982,7 +1039,31 @@ function FoxPanel({ cfg = FOX_CFG } = {}) {
         {stateLabel}
       </PageHead>
 
-      {err ? <p className="ad-error">{err}</p> : null}
+      {cfg.setup ? (
+        <B2gSetup
+          err={err}
+          bal={bal}
+          games={games}
+          sel={sel}
+          enabledCount={enabledCount}
+          onMarkup={(n) => {
+            setSel((x) => ({ ...x, markupPercent: n }));
+            touch();
+          }}
+          onEnableAll={(n) => {
+            setSel((x) => {
+              const next = { ...x.games };
+              (games || []).forEach((g) => {
+                next[g.slug] = { ...blank, ...(next[g.slug] || {}), enabled: true };
+              });
+              return { ...x, markupPercent: n, games: next };
+            });
+            touch();
+          }}
+        />
+      ) : null}
+
+      {err && !(cfg.setup && /not set|not configured/i.test(err)) ? <p className="ad-error">{err}</p> : null}
 
       <section className="ad-card ad-toolbar fox-bal-bar">
         <div className="ad-search grow">

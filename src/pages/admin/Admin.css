@@ -3360,3 +3360,26 @@ body.ad-chat-open { overflow: hidden; }
   flex: 1 1 160px;
   min-width: 0;
 }
+
+/* Bay2Game setup card */
+.b2g-setup { display: grid; gap: 12px; }
+.b2g-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.b2g-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #f3f4f6; color: #6b7280; }
+.b2g-badge.ok { background: #dcfce7; color: #15803d; }
+.b2g-badge.bad { background: #fee2e2; color: #b91c1c; }
+.b2g-badge.wait { background: #fef3c7; color: #b45309; }
+.b2g-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.b2g-steps li { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.b2g-steps li > span:last-child { display: grid; min-width: 0; }
+.b2g-steps small { color: #6b7280; overflow-wrap: anywhere; }
+.b2g-dot { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: #e5e7eb; color: #374151; }
+.b2g-steps li.done .b2g-dot { background: #16a34a; color: #fff; }
+.b2g-quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.b2g-lbl { font-size: 12px; font-weight: 700; color: #6b7280; margin-right: 4px; }
+.b2g-prev { margin: 0; }
+html.dark .b2g-badge { background: #27272a; color: #a1a1aa; }
+html.dark .b2g-badge.ok { background: #14532d; color: #86efac; }
+html.dark .b2g-badge.bad { background: #7f1d1d; color: #fca5a5; }
+html.dark .b2g-badge.wait { background: #78350f; color: #fcd34d; }
+html.dark .b2g-steps small, html.dark .b2g-lbl { color: #a1a1aa; }
+html.dark .b2g-dot { background: #3f3f46; color: #e4e4e7; }
