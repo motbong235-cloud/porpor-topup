@@ -3383,3 +3383,48 @@ html.dark .b2g-badge.bad { background: #7f1d1d; color: #fca5a5; }
 html.dark .b2g-badge.wait { background: #78350f; color: #fcd34d; }
 html.dark .b2g-steps small, html.dark .b2g-lbl { color: #a1a1aa; }
 html.dark .b2g-dot { background: #3f3f46; color: #e4e4e7; }
+
+
+/* Drag handle — must not scroll page while dragging (touch) */
+.ad-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 10px;
+  color: var(--ad-ink-3, #94a3b8);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  flex-shrink: 0;
+}
+.ad-handle:active,
+.ad-handle[data-dragging="1"] {
+  cursor: grabbing;
+  color: var(--ad-blue, #1d6adf);
+  background: var(--ad-blue-soft, rgba(29, 106, 223, 0.12));
+  border-color: rgba(29, 106, 223, 0.25);
+}
+.ad-svc-item[data-sort="drag"],
+.ad-row[data-sort="drag"],
+[data-sort="drag"] {
+  opacity: 0.55;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  z-index: 5;
+  position: relative;
+}
+.ad-svc-item[data-sort="before"],
+.ad-row[data-sort="before"],
+[data-sort="before"] {
+  box-shadow: inset 0 3px 0 0 var(--ad-blue, #1d6adf);
+}
+.ad-svc-item[data-sort="after"],
+.ad-row[data-sort="after"],
+[data-sort="after"] {
+  box-shadow: inset 0 -3px 0 0 var(--ad-blue, #1d6adf);
+}

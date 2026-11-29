@@ -130,12 +130,18 @@ export function useSortable(onMove) {
     tabIndex: 0,
     "aria-label": "ទាញដើម្បីរៀបលំដាប់ (ឬប្រើព្រួញ ↑ ↓)",
     title: "ទាញដើម្បីរៀបលំដាប់",
+    style: { touchAction: "none", WebkitUserSelect: "none", userSelect: "none" },
     onPointerDown: (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
-      e.preventDefault();
-      try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
-      st.current = { from: i, over: i, y: e.clientY };
+      // Stop page scroll / parent handlers while dragging
+      try { e.preventDefault(); } catch {}
+      try { e.stopPropagation(); } catch {}
+      const el = e.currentTarget;
+      try { el.setPointerCapture(e.pointerId); } catch {}
+      try { el.dataset.dragging = "1"; } catch {}
+      st.current = { from: i, over: i, y: e.clientY, pid: e.pointerId };
       setDrag({ from: i, over: i });
+      cancelAnimationFrame(raf.current);
       raf.current = requestAnimationFrame(tick);
     },
     onPointerMove: (e) => {
@@ -145,8 +151,15 @@ export function useSortable(onMove) {
       const over = hit(e.clientY);
       if (over >= 0 && over !== s.over) { s.over = over; setDrag({ from: s.from, over }); }
     },
-    onPointerUp: () => finish(true),
-    onPointerCancel: () => finish(false),
+    onPointerUp: (e) => {
+      try { e.currentTarget.dataset.dragging = ""; } catch {}
+      finish(true);
+    },
+    onPointerCancel: (e) => {
+      try { e.currentTarget.dataset.dragging = ""; } catch {}
+      finish(false);
+    },
+    onLostPointerCapture: () => finish(true),
     onKeyDown: (e) => {
       if (e.key === "ArrowUp") { e.preventDefault(); onMove(i, Math.max(0, i - 1)); }
       if (e.key === "ArrowDown") { e.preventDefault(); onMove(i, i + 1); }
