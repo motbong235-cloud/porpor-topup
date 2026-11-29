@@ -6,6 +6,7 @@ import { getSettings } from "./store.js";
 import { cleanGuide, publicGuide } from "./guide.js";
 import * as khmerTopup from "./khmerTopup.js";
 import * as foxTopup from "./foxTopup.js";
+import * as bay2game from "./bay2game.js";
 import { localCatalog, findLocalPack, cleanBanners, DEFAULT_LOCAL_PRODUCTS } from "./localProducts.js";
 
 const TTL = 60_000;
@@ -122,6 +123,7 @@ export function warmCatalog() {
   }
   try {
     foxTopup.warmFoxProducts?.();
+    bay2game.warmBay2Game?.();
   } catch (e) {
   }
   // Pre-build public catalog once
@@ -224,9 +226,10 @@ export async function publicCatalog() {
   if (_publicCatCache.games && now - _publicCatCache.at < PUBLIC_CAT_TTL_MS) {
     return _publicCatCache.games;
   }
-  const [khmerGames, foxGames] = await Promise.all([
+  const [khmerGames, foxGames, b2gGames] = await Promise.all([
     storefront().catch(() => []),
     foxStorefront().catch(() => []),
+    b2gStorefront().catch(() => []),
   ]);
 
   let local = localCatalog()
@@ -261,6 +264,12 @@ export async function publicCatalog() {
     seen.add(id);
     merged.push({ ...g, packs: g.packs.map(({ cost, ...p }) => p), provider: "fox" });
   }
+  for (const g of b2gGames) {
+    const id = String(g.id);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    merged.push({ ...g, packs: g.packs.map(({ cost, ...p }) => p), provider: "bay2game" });
+  }
   const mergedAll = [...local, ...merged];
   _publicCatCache = { at: Date.now(), games: mergedAll };
   return mergedAll;
@@ -276,7 +285,8 @@ export async function findPack(gameId, packId) {
   // re-fetch with cost for checkout: try storefronts that keep cost
   const withCost =
     (await storefront()).find((g) => String(g.id) === String(gameId)) ||
-    (await foxStorefront()).find((g) => String(g.id) === String(gameId));
+    (await foxStorefront()).find((g) => String(g.id) === String(gameId)) ||
+    (await b2gStorefront()).find((g) => String(g.id) === String(gameId));
   const g = withCost || game;
   const pack = (g.packs || []).find((p) => String(p.id) === String(packId));
   return pack ? { game: g, pack } : null;
@@ -473,3 +483,66 @@ export async function foxStorefront() {
   return out;
 }
 
+
+
+/** Bay2Game games the admin enabled (b2gSelection) — same shape as foxStorefront */
+export async function b2gStorefront() {
+  if (!bay2game.isBay2GameReady()) return [];
+  const sel = getSettings().b2gSelection || {};
+  const globalMarkup = Number(sel.markupPercent) || 0;
+  let supplier = [];
+  try {
+    supplier = await bay2game.listGamesCached();
+  } catch (e) {
+    console.warn("[catalog] bay2game list failed:", e.message);
+    return [];
+  }
+  const out = [];
+  for (const g of supplier) {
+    const key = g.b2gId || g.slug;
+    const s = sel.games?.[key] || sel.games?.[g.id];
+    if (!s?.enabled) continue;
+    const hasOwn = s.markup !== undefined && s.markup !== null && s.markup !== "" && Number.isFinite(Number(s.markup));
+    const markup = hasOwn ? Number(s.markup) : globalMarkup;
+    const packPrices = s.packPrices || {};
+    const allowed = Array.isArray(s.packages) ? new Set(s.packages.map(String)) : null;
+    const packs = (g.packs || [])
+      .filter((p) => allowed === null || allowed.has(String(p.id)))
+      .map((p) => {
+        const pid = String(p.id);
+        const cost = Number(p.cost) || 0;
+        const fixed = packPrices[pid];
+        const price =
+          fixed != null && Number.isFinite(Number(fixed)) && Number(fixed) >= 0
+            ? Math.round(Number(fixed) * 100) / 100
+            : Math.round(cost * (1 + markup / 100) * 100) / 100;
+        return {
+          ...p,
+          id: pid,
+          b2gId: pid,
+          price,
+          cost,
+          bonus: s.packBonus?.[pid] || "",
+          tag: s.packTags?.[pid] || "",
+          image: s.packImages?.[pid] || g.image || "",
+        };
+      });
+    out.push({
+      ...g,
+      id: `b2g_${key}`,
+      b2gId: key,
+      slug: key,
+      name: s.title || g.name,
+      nameKm: s.titleKm || g.nameKm || g.name,
+      image: s.image || g.image,
+      open: true,
+      famous: !!(s.famous || s.featured),
+      hot: !!(s.famous || s.featured),
+      featured: !!(s.famous || s.featured),
+      provider: "bay2game",
+      safetyGuide: publicGuide(s.safetyGuide),
+      packs,
+    });
+  }
+  return out;
+}

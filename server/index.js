@@ -39,6 +39,7 @@ import * as khmerSystemPay from "./khmerSystemPay.js";
 import * as liveChat from "./liveChat.js";
 import * as khmerTopup from "./khmerTopup.js";
 import * as foxTopup from "./foxTopup.js";
+import * as bay2game from "./bay2game.js";
 import * as priceWatch from "./priceWatch.js";
 import * as robloxLookup from "./robloxLookup.js";
 import * as robloxPayout from "./robloxPayout.js";
@@ -411,6 +412,55 @@ async function fulfillTopup(order) {
 
 
 
+  // Bay2Game (3rd supplier) — routed by the game's provider, independent of topupProvider
+  if (order.topupProvider === "bay2game" || order.provider === "bay2game" || String(order.gameId || "").startsWith("b2g_")) {
+    const productCode = String(order.b2gProduct || order.packId || "");
+    if (!bay2game.isBay2GameReady() || !productCode) {
+      return updateOrder(order.id, {
+        status: "paid",
+        topupProvider: "bay2game",
+        note: !productCode ? "Bay2Game product missing on order — fulfill manually" : "BAY2GAME_API_KEY not set — fulfill manually",
+        needsManual: true,
+      });
+    }
+    const refs = [...(order.b2gRefs || [])];
+    updateOrder(order.id, { status: "processing", topupProvider: "bay2game" });
+    try {
+      for (let i = refs.length; i < (order.qty || 1); i++) {
+        const reference = order.qty > 1 ? `${order.id}-${i + 1}` : order.id;
+        const result = await bay2game.placeOrder({
+          productCode,
+          playerId: order.userId,
+          serverId: order.zoneId || order.serverId || undefined,
+          reference,
+        });
+        const st = bay2game.summarizeStatus(result.status);
+        if (!st.done) throw new Error(`status ${result.status || "unknown"}`);
+        refs.push(reference);
+        updateOrder(order.id, { b2gRefs: refs });
+      }
+      return updateOrder(order.id, {
+        status: "done",
+        paidAt: order.paidAt || Date.now(),
+        providerPaid: true,
+        topupProvider: "bay2game",
+        b2gRefs: refs,
+        note: `Bay2Game ${refs.join(", ")} · SUCCESS`,
+        needsManual: false,
+      });
+    } catch (e) {
+      return updateOrder(order.id, {
+        status: "paid",
+        paidAt: order.paidAt || Date.now(),
+        providerPaid: true,
+        topupProvider: "bay2game",
+        b2gRefs: refs,
+        note: `Bay2Game error after ${refs.length}/${order.qty || 1}: ${e.message} — check Bay2Game history, then fulfill manually`,
+        needsManual: true,
+      });
+    }
+  }
+
   if (useFox) {
     const gameCode = String(order.foxGame || order.dinoGame || order.gameId || "").replace(/^fox_/, "");
     const itemCode = String(order.foxProduct || order.dinoProduct || order.packId || "");
@@ -608,9 +658,10 @@ app.get("/api/integrations/status", (_req, res) => {
     rielpayReadySettings: rielPay.isReady("settings"),
     rielpayReadyEnv: rielPay.isReady("env"),
     abaReady: khmerSystemPay.isPaymentReady(),
-    topupReady: khmerTopup.isTopupReady() || foxTopup.isFoxReady(),
+    topupReady: khmerTopup.isTopupReady() || foxTopup.isFoxReady() || bay2game.isBay2GameReady(),
     khmerTopupReady: khmerTopup.isTopupReady(),
     foxTopupReady: foxTopup.isFoxReady(),
+    bay2gameReady: bay2game.isBay2GameReady(),
     topupProvider: s.topupProvider || "khmer",
     autoTopup: !!s.autoTopup,
   });
@@ -1103,7 +1154,7 @@ app.post("/api/verify", limit("verify", { limit: 15, windowMs: 60_000 }), async 
       });
     }
 
-    if (!khmerTopup.isTopupReady() && !foxTopup.isFoxReady()) {
+    if (!khmerTopup.isTopupReady() && !foxTopup.isFoxReady() && !bay2game.isBay2GameReady()) {
       return res.status(503).json({ result: "unknown", error: "topup_not_configured" });
     }
     return res.json({ result: "unknown", message: "no_check" });
@@ -1328,7 +1379,7 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
       dt0 !== "stock" &&
       dt0 !== "gift_code" &&
       !tg.isKaiRouteGame(found.game);
-    if (needsSupplierTopup && !khmerTopup.isTopupReady() && !foxTopup.isFoxReady()) {
+    if (needsSupplierTopup && !khmerTopup.isTopupReady() && !foxTopup.isFoxReady() && !bay2game.isBay2GameReady()) {
       return res.status(503).json({
         error: "not_configured",
         detail: "topup_api_missing",
@@ -1400,9 +1451,12 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     dinoProduct: null,
     foxGame: giftCode ? null : (found.game.provider === "fox" ? (found.game.foxId || String(found.game.id || "").replace(/^fox_/, "")) : null),
     foxProduct: giftCode ? null : (found.game.provider === "fox" ? (found.pack.foxId || found.pack.id) : null),
+    b2gProduct: giftCode ? null : (found.game.provider === "bay2game" ? String(found.pack.id) : null),
     topupProvider: giftCode
       ? null
-      : (found.game.provider === "fox" || String(settings.topupProvider || "").toLowerCase() === "fox"
+      : (found.game.provider === "bay2game"
+        ? "bay2game"
+        : found.game.provider === "fox" || String(settings.topupProvider || "").toLowerCase() === "fox"
           ? "fox"
           : String(settings.topupProvider || "").toLowerCase() === "both" && found.game.provider === "fox"
             ? "fox"
@@ -2414,6 +2468,39 @@ app.get("/api/admin/fox/balance", adminAuth, async (req, res) => {
     res.status(502).json({ error: e.message });
   }
 });
+
+app.get("/api/admin/b2g-games", adminAuth, async (req, res) => {
+  if (!bay2game.isBay2GameReady()) return res.status(503).json({ error: "BAY2GAME_API_KEY not set" });
+  try {
+    const games = await bay2game.listGamesCached(true);
+    const selection = getSettings().b2gSelection || { markupPercent: 0, games: {} };
+    res.json(req.query.raw ? { raw: games, selection } : { games, selection });
+  } catch (e) {
+    res.status(502).json({ error: e.message, code: e.code });
+  }
+});
+
+app.get("/api/admin/b2g/balance", adminAuth, async (_req, res) => {
+  if (!bay2game.isBay2GameReady()) return res.status(503).json({ error: "Bay2Game not configured" });
+  try {
+    res.json(await bay2game.getBalance());
+  } catch (e) {
+    res.status(502).json({ error: e.message });
+  }
+});
+
+app.put("/api/admin/b2g-selection", adminAuth, (req, res) => {
+  const body = req.body || {};
+  const cur = getSettings();
+  const b2gSelection = {
+    markupPercent: Number(body.markupPercent) || 0,
+    games: body.games && typeof body.games === "object" ? body.games : (cur.b2gSelection?.games || {}),
+  };
+  updateSettings({ b2gSelection });
+  try { catalog.clearPublicCatalogCache?.(); } catch {}
+  res.json({ ok: true, b2gSelection });
+});
+
 
 app.put("/api/admin/fox-selection", adminAuth, (req, res) => {
   const body = req.body || {};

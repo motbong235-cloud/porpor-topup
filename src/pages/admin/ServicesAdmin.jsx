@@ -816,7 +816,24 @@ function LocalServicesPanel() {
 
 
 
-function FoxPanel() {
+const FOX_CFG = {
+  label: "Fox Topup",
+  sub: "Games from TopupFox API · enable · markup · banners",
+  games: "/api/admin/fox-games",
+  balance: "/api/admin/fox/balance",
+  select: "/api/admin/fox-selection",
+  errHint: "Fox API error — ពិនិត្យ FOX_TOPUP_UID / KEY / SECRET",
+};
+const B2G_CFG = {
+  label: "Bay2Game",
+  sub: "Games from Bay2Game API · enable · markup · banners",
+  games: "/api/admin/b2g-games",
+  balance: "/api/admin/b2g/balance",
+  select: "/api/admin/b2g-selection",
+  errHint: "Bay2Game API error — ពិនិត្យ BAY2GAME_API_KEY ក្នុង Render",
+};
+
+function FoxPanel({ cfg = FOX_CFG } = {}) {
   const [games, setGames] = useState(null);
   const [sel, setSel] = useState({ markupPercent: 0, games: {} });
   const [bal, setBal] = useState(null);
@@ -837,10 +854,10 @@ function FoxPanel() {
     setErr("");
     setGames(null);
     Promise.all([
-      api("/api/admin/fox-games").then((d) => {
+      api(cfg.games).then((d) => {
         const list = (d.games || []).map((g) => ({
           ...g,
-          slug: g.slug || g.foxId || String(g.id || "").replace(/^fox_/, ""),
+          slug: g.slug || g.foxId || g.b2gId || String(g.id || "").replace(/^(fox|b2g)_/, ""),
           packs: (g.packs || []).map((p) => ({
             ...p,
             cost: Number(p.cost ?? p.price) || 0,
@@ -856,8 +873,8 @@ function FoxPanel() {
         setRev(0);
         setSavedRev(0);
       }),
-      api("/api/admin/fox/balance").then(setBal).catch(() => setBal(null)),
-    ]).catch((e) => setErr(e.message || "Fox API error — ពិនិត្យ FOX_TOPUP_UID / KEY / SECRET"));
+      api(cfg.balance).then(setBal).catch(() => setBal(null)),
+    ]).catch((e) => setErr(e.message || cfg.errHint));
   }
   useEffect(() => {
     load();
@@ -868,7 +885,7 @@ function FoxPanel() {
     setSaving(true);
     setSaveErr(false);
     try {
-      await api("/api/admin/fox-selection", { method: "PUT", body: JSON.stringify(selRef.current) });
+      await api(cfg.select, { method: "PUT", body: JSON.stringify(selRef.current) });
       setSavedRev(myRev);
     } catch {
       setSaveErr(true);
@@ -910,7 +927,7 @@ function FoxPanel() {
 
   async function showRaw() {
     try {
-      const d = await api("/api/admin/fox-games?raw=1");
+      const d = await api(`${cfg.games}?raw=1`);
       setRaw(JSON.stringify(d.raw || d.games || d, null, 2).slice(0, 4000));
     } catch (e) {
       setRaw(String(e.message));
@@ -961,7 +978,7 @@ function FoxPanel() {
 
   return (
     <>
-      <PageHead km="Fox Topup" en="Games from TopupFox API · enable · markup · banners">
+      <PageHead km={cfg.label} en={cfg.sub}>
         {stateLabel}
       </PageHead>
 
@@ -970,7 +987,7 @@ function FoxPanel() {
       <section className="ad-card ad-toolbar fox-bal-bar">
         <div className="ad-search grow">
           <AIcon name="search" size={16} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ស្វែងរកឈ្មោះហ្គេម Fox…" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`ស្វែងរកឈ្មោះហ្គេម ${cfg.label}…`} />
         </div>
         <div className="ad-fox-wallet" title={bal?.source ? `source: ${bal.source}` : "Wallet balance from Fox"}>
           <small>Wallet</small>
@@ -1028,7 +1045,7 @@ function FoxPanel() {
           បិទទាំងអស់
         </button>
         <button type="button" className="ad-btn soft sm" onClick={load}>
-          <AIcon name="refresh" size={14} /> ទាញពី Fox
+          <AIcon name="refresh" size={14} /> ទាញពី {cfg.label}
         </button>
         <button type="button" className="ad-btn soft sm" onClick={showRaw}>
           Raw API
@@ -1053,11 +1070,11 @@ function FoxPanel() {
 
       {!games && !err ? (
         <div className="ad-loading">
-          <span className="ad-spin" /> កំពុងទាញបញ្ជីហ្គេម Fox…
+          <span className="ad-spin" /> កំពុងទាញបញ្ជីហ្គេម {cfg.label}…
         </div>
       ) : null}
       {games && !err && games.length === 0 ? (
-        <p className="ad-empty card">Fox មិនបានផ្តល់ហ្គេមទេ — ពិនិត្យ API key / secret ក្នុង Render</p>
+        <p className="ad-empty card">{cfg.label} មិនបានផ្តល់ហ្គេមទេ — ពិនិត្យ API key ក្នុង Render</p>
       ) : null}
       {games && games.length > 0 && list.length === 0 ? <p className="ad-empty card">រកមិនឃើញហ្គេមទេ</p> : null}
 
@@ -1199,7 +1216,7 @@ export default function ServicesAdmin() {
 
   return (
     <div className="ad-page-services">
-      <PageHead km="សេវាកម្ម" en="Local · Khmer · Fox" />
+      <PageHead km="សេវាកម្ម" en="Local · Khmer · Fox · Bay2Game" />
 
       <div className="ad-svc-tabs" role="tablist">
         <button type="button" role="tab" className={tab === "local" ? "on" : ""} onClick={() => setTab("local")}>
@@ -1211,12 +1228,16 @@ export default function ServicesAdmin() {
         <button type="button" role="tab" className={tab === "fox" ? "on" : ""} onClick={() => setTab("fox")}>
           Fox Topup
         </button>
+        <button type="button" role="tab" className={tab === "b2g" ? "on" : ""} onClick={() => setTab("b2g")}>
+          Bay2Game
+        </button>
       </div>
 
       {tab === "local" ? <LocalServicesPanel /> : null}
 
       
       {tab === "fox" ? <FoxPanel /> : null}
+      {tab === "b2g" ? <FoxPanel key="b2g" cfg={B2G_CFG} /> : null}
 
       {tab === "khmer" || tab === "topup" ? (
       <>
