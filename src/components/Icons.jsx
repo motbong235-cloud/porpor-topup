@@ -429,13 +429,16 @@ export function Icon({ name, size = 20 }) {
 }
 
 function fallbackIcon(game) {
-  const k = `${game?.id || ""} ${game?.name || ""}`.toLowerCase();
-  if (/gift|gc|card/.test(k) && /roblox|rbx/.test(k)) return "/icons/roblox-gift.svg";
+  const k = `${game?.id || ""} ${game?.name || ""} ${game?.category || ""}`.toLowerCase();
+  if (/gift|gc|card|giftcard/.test(k) && /roblox|rbx/.test(k)) return "/icons/roblox-gift.svg";
+  if (/gift|giftcard|gc\b/.test(k)) return "/icons/category-giftcard.webp";
   if (/plus|premium/.test(k) && /roblox|rbx/.test(k)) return "/icons/roblox-plus.svg";
   if (/robux|login/.test(k)) return "/icons/robux.svg";
   if (/roblox|rbx/.test(k)) return "/icons/roblox.svg";
   if (/mlbb|mobile.?legends|\bml\b/.test(k)) return "/icons/mlbb.svg";
-  return "";
+  // generic game category fallback
+  if (/game|topup|diamond|uc\b|skin/.test(k)) return "/icons/category-game.webp";
+  return "/icons/category-game.webp";
 }
 
 export function GameTile({ game, className = "" }) {
