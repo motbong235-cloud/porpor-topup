@@ -1641,7 +1641,9 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     if (isTikTokPay) return "settings";
     const n = Number(getSettings().payRotateN || 0) || 0;
     const slot = ((n % 5) + 5) % 5;
-    return slot === 4 ? "settings" : "env";
+    // Slot 4 = Admin Settings merchant — only if key exists
+    if (slot === 4 && rielPay.isReady("settings")) return "settings";
+    return "env";
   }
 
   chosenKeySource = pickKeySource();
@@ -1681,28 +1683,35 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
       });
     }
   } else {
-    // Sequential: prefer chosen source; on env failure retry env up to 3 more times, then settings once
+    // One try primary (rotation slot), one try the other key — do NOT spam 4× same API per order
     const attempts = [];
-    if (chosenKeySource === "env") {
-      attempts.push("env", "env", "env", "env"); // up to 4 env tries this checkout
+    if (chosenKeySource === "settings") {
       if (rielPay.isReady("settings")) attempts.push("settings");
+      if (rielPay.isReady("env")) attempts.push("env");
     } else {
-      attempts.push("settings");
-      if (rielPay.isReady("env")) attempts.push("env", "env", "env", "env");
+      if (rielPay.isReady("env")) attempts.push("env");
+      if (rielPay.isReady("settings")) attempts.push("settings");
+    }
+    if (!attempts.length) {
+      updateOrder(order.id, { status: "failed", note: "QR error: no RielPay key (env or settings)" });
+      return res.status(502).json({
+        error: "qr_failed",
+        detail: "ដាក់ RIELPAY_API_KEY លើ Render ឬ RielPay key ក្នុង Admin → Settings",
+        gateway: "rielpay",
+      });
     }
 
     let lastErr = "no_payment_gateway";
     for (let i = 0; i < attempts.length; i++) {
       const src = attempts[i];
-      // skip duplicate consecutive failures of same source after first fail — still allow multi env retries
       qr = await tryCreate(src);
       usedGateway = "rielpay";
-      chosenKeySource = src;
-      if (qr.success) break;
+      if (qr.success) {
+        chosenKeySource = src;
+        break;
+      }
       lastErr = qr.error || lastErr;
       console.warn("[checkout] pay attempt fail", { i, src, err: lastErr });
-      // small pause between retries
-      await new Promise((r) => setTimeout(r, 200));
     }
 
     if (!qr || !qr.success) {
@@ -1842,12 +1851,13 @@ async function tryConfirmPayment(order, meta = {}) {
     const pay = useAba
       ? await khmerSystemPay.checkPayment(order.transactionId)
       : await rielPay.checkPayment(order.transactionId, {
+          // Prefer order key, but rielPay always falls back to the other key
           keySource:
             order.paymentKeySource === "settings" || order.paymentKeySource === "env"
               ? order.paymentKeySource
               : (order.payViaKai || order.kaiRoute || /tiktok/i.test(String(order.gameId || "") + String(order.gameName || "")))
                 ? "settings"
-                : "env",
+                : "auto",
         });
     console.log("[pay-reconcile]", order.id, useAba ? "aba" : "rielpay", pay.status, pay.paid, pay.error || "", meta.source || "");
     // Same bar for ABA and RielPay: must be provider-paid, not simulation, no error

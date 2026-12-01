@@ -252,14 +252,12 @@ export async function createPayment(amount, orderId, description = "", opts = {}
 export async function checkPayment(paymentId, opts = {}) {
   const keySource = opts.keySource === "settings" || opts.keySource === "env" ? opts.keySource : "auto";
   const keysToTry = [];
-  if (keySource === "auto") {
-    for (const s of ["settings", "env"]) {
-      const k = apiKey(s);
-      if (k && !keysToTry.includes(k)) keysToTry.push(k);
-    }
-  } else {
-    const k = apiKey(keySource);
-    if (k) keysToTry.push(k);
+  // Prefer requested source first, always fall back to the other key
+  // so Admin-settings QRs still confirm when webhook/status runs.
+  const order = keySource === "settings" ? ["settings", "env"] : keySource === "env" ? ["env", "settings"] : ["env", "settings"];
+  for (const s of order) {
+    const k = apiKey(s);
+    if (k && !keysToTry.includes(k)) keysToTry.push(k);
   }
   if (!keysToTry.length || !paymentId) {
     return { paid: false, status: "no_key" };
