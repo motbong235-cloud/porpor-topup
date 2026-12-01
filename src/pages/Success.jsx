@@ -45,7 +45,7 @@ export default function Success({ lang, settings }) {
   const [err, setErr] = useState("");
   const [gameMeta, setGameMeta] = useState(null);
 
-  const telegram = settings?.telegram || "https://t.me/porportopup";
+  const telegram = settings?.telegram || "https://t.me/kairozen_support";
   const isTikTok = useMemo(() => {
     // Tutorial video + note are only for the TikTok Khmer service (not any game with "tiktok" in its name)
     return String(order?.gameId || "").toLowerCase() === "tiktok-khmer";

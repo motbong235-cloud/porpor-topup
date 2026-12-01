@@ -11,7 +11,7 @@ export default function Track({ lang, settings }) {
   const [query, setQuery] = useState(initial);
   const [hits, setHits] = useState([]);
 
-  const telegram = settings?.telegram || "https://t.me/porportopup";
+  const telegram = settings?.telegram || "https://t.me/kairozen_support";
 
   useEffect(() => {
     const code = query.trim();

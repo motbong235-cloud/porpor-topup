@@ -20,7 +20,7 @@ export default function Reseller({ lang, settings }) {
           </article>
         ))}
       </div>
-      <a className="btn bg-brand" style={{ marginTop: 24 }} href={(settings && settings.telegram) || "https://t.me/porportopup"} target="_blank" rel="noreferrer">
+      <a className="btn bg-brand" style={{ marginTop: 24 }} href={(settings && settings.telegram) || "https://t.me/kairozen_support"} target="_blank" rel="noreferrer">
         {t(lang, "contact")}
       </a>
     </div>

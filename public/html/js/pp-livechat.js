@@ -8,7 +8,7 @@
  * Message shape: { id, role: "user" | "agent", type: "text" | "image" | "voice", text, mediaUrl, duration, at }
  */
 (() => {
-  const TG_FALLBACK = "https://t.me/porportopup";
+  const TG_FALLBACK = "https://t.me/kairozen_support";
   const SEP_GAP = 15 * 60 * 1000;
   const EMOJI_ONLY = /^(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*){1,3}$/u;
   const NAME = "POR POR TOPUP";
