@@ -60,6 +60,9 @@ import {
   auditLog,
   readAuditLog,
   setSecurityAlertHandler,
+  unlockIp,
+  lockIp,
+  isIpLocked,
 } from "./security.js";
 import { issueCsrf, csrfGuard } from "./csrf.js";
 import * as branding from "./branding.js";
@@ -2016,6 +2019,15 @@ app.post("/api/admin/security/test-ddos", adminAuth, async (req, res) => {
   if (!r.ok) return res.status(400).json({ ok: false, error: r.error || r.raw || "failed" });
   try { auditLog("security_test_ddos", { ip, path }); } catch {}
   res.json({ ok: true, sent: true });
+});
+
+
+app.post("/api/admin/security/unlock-ip", adminAuth, (req, res) => {
+  const ip = String(req.body?.ip || "").trim().slice(0, 64);
+  if (!ip) return res.status(400).json({ error: "need_ip" });
+  unlockIp(ip);
+  try { auditLog("admin_unlock_ip", { ip }); } catch {}
+  res.json({ ok: true, ip, locked: isIpLocked(ip) });
 });
 
 app.post("/api/admin/logout", (req, res) => {
