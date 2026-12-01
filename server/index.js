@@ -1610,87 +1610,121 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     }
   }
 
-  // Two separate RielPay merchants (never mix keys):
-  // 1) TikTok Khmer ONLY → Admin Settings rielpayApiKey
-  // 2) All other Porpor services → Render env RIELPAY_API_KEY only
-  // ABA/Khmer System is last-resort fallback only when env key missing/fails
+  // Payment key rotation (non-TikTok):
+  //   4× Render RIELPAY_API_KEY  →  1× Admin Settings rielpayApiKey  →  repeat
+  // TikTok Khmer: always Admin Settings key.
+  // Settings-key orders → pending + needsManual + channel alert (manual fulfill).
   let qr;
   let usedGateway;
+  let chosenKeySource = "env";
+  let forcePendingManual = false;
   const gidLower = String(order.gameId || "").toLowerCase();
   const isTikTokPay =
     kaiRoute ||
     gidLower === "tiktok-khmer" ||
     gidLower === "tiktok_khmer" ||
     gidLower === "tiktokkhmer";
-  console.log("[checkout] pay-route", {
-    orderId: order.id,
-    gameId: order.gameId,
-    gameName: order.gameName,
-    isTikTokPay,
-    keySource: isTikTokPay ? "settings" : "env",
-    envReady: rielPay.isReady("env"),
-    settingsReady: rielPay.isReady("settings"),
-    abaReady: khmerSystemPay.isPaymentReady(),
-  });
 
   const payDesc = `${order.gameName || "Topup"} ${order.packName || ""}`.trim() || `Order ${order.id}`;
 
-  if (isTikTokPay) {
-    if (!rielPay.isReady("settings")) {
-      console.error("[checkout] TikTok: missing Admin Settings RielPay key");
-      updateOrder(order.id, { status: "failed", note: "QR error: missing settings API key (TikTok)" });
-      return res.status(502).json({
-        error: "qr_failed",
-        detail: "TikTok Khmer requires RielPay API Key in Admin → Settings",
-        gateway: "rielpay",
-        keySource: "settings",
-      });
+  function bumpPayRotate() {
+    try {
+      const cur = Number(getSettings().payRotateN || 0) || 0;
+      updateSettings({ payRotateN: cur + 1 });
+    } catch (e) {
+      console.warn("[checkout] payRotate bump", e.message);
     }
-    qr = await rielPay.createPayment(order.total, order.id, payDesc, { keySource: "settings" });
+  }
+
+  /** Pick key: TikTok→settings; else slot (n%5): 0..3 env, 4 settings */
+  function pickKeySource() {
+    if (isTikTokPay) return "settings";
+    const n = Number(getSettings().payRotateN || 0) || 0;
+    const slot = ((n % 5) + 5) % 5;
+    return slot === 4 ? "settings" : "env";
+  }
+
+  chosenKeySource = pickKeySource();
+
+  console.log("[checkout] pay-route", {
+    orderId: order.id,
+    gameId: order.gameId,
+    isTikTokPay,
+    keySource: chosenKeySource,
+    rotateN: Number(getSettings().payRotateN || 0) || 0,
+    envReady: rielPay.isReady("env"),
+    settingsReady: rielPay.isReady("settings"),
+  });
+
+  async function tryCreate(source) {
+    if (!rielPay.isReady(source)) {
+      return { success: false, error: source === "settings" ? "missing_settings_key" : "missing_env_key", keySource: source };
+    }
+    return rielPay.createPayment(order.total, order.id, payDesc, { keySource: source });
+  }
+
+  if (isTikTokPay) {
+    qr = await tryCreate("settings");
     usedGateway = "rielpay";
+    chosenKeySource = "settings";
     if (!qr.success) {
-      console.error("[checkout] TikTok QR failed:", qr.error, JSON.stringify(qr.raw || {}));
+      console.error("[checkout] TikTok QR failed:", qr.error);
       updateOrder(order.id, { status: "failed", note: `QR error (settings): ${qr.error}` });
       return res.status(502).json({
         error: "qr_failed",
-        detail: qr.error,
+        detail: qr.error === "missing_settings_key"
+          ? "TikTok Khmer requires RielPay API Key in Admin → Settings"
+          : qr.error,
         code: qr.code || "",
         gateway: "rielpay",
         keySource: "settings",
       });
     }
   } else {
-    // Porpor main services → ONLY Render RIELPAY_API_KEY (never TikTok settings key).
-    // BUGFIX: do NOT silently fall back to Khmer System when env key exists but API fails —
-    // that hid RielPay errors and always showed PHAT SREYMEY ABA QR.
-    if (!rielPay.isReady("env")) {
-      console.error("[checkout] missing RIELPAY_API_KEY on Render");
-      updateOrder(order.id, { status: "failed", note: "QR error: RIELPAY_API_KEY not set on Render" });
-      return res.status(502).json({
-        error: "qr_failed",
-        detail: "ដាក់ RIELPAY_API_KEY លើ Render → Environment រួច Redeploy។ (TikTok ប្រើ key ក្នុង Admin តែប៉ុណ្ណោះ)",
-        gateway: "rielpay",
-        keySource: "env",
-      });
+    // Sequential: prefer chosen source; on env failure retry env up to 3 more times, then settings once
+    const attempts = [];
+    if (chosenKeySource === "env") {
+      attempts.push("env", "env", "env", "env"); // up to 4 env tries this checkout
+      if (rielPay.isReady("settings")) attempts.push("settings");
+    } else {
+      attempts.push("settings");
+      if (rielPay.isReady("env")) attempts.push("env", "env", "env", "env");
     }
-    qr = await rielPay.createPayment(order.total, order.id, payDesc, { keySource: "env" });
-    usedGateway = "rielpay";
-    if (!qr.success) {
-      const err = qr.error || "rielpay_failed";
-      console.error("[checkout] env RielPay failed (no ABA fallback):", err, JSON.stringify(qr.raw || {}).slice(0, 400));
+
+    let lastErr = "no_payment_gateway";
+    for (let i = 0; i < attempts.length; i++) {
+      const src = attempts[i];
+      // skip duplicate consecutive failures of same source after first fail — still allow multi env retries
+      qr = await tryCreate(src);
+      usedGateway = "rielpay";
+      chosenKeySource = src;
+      if (qr.success) break;
+      lastErr = qr.error || lastErr;
+      console.warn("[checkout] pay attempt fail", { i, src, err: lastErr });
+      // small pause between retries
+      await new Promise((r) => setTimeout(r, 200));
+    }
+
+    if (!qr || !qr.success) {
+      console.error("[checkout] all payment attempts failed:", lastErr);
       updateOrder(order.id, {
         status: "failed",
-        note: `QR error (RIELPAY_API_KEY): ${err}`,
-        paymentKeySource: "env",
+        note: `QR error (rotate): ${lastErr}`,
+        paymentKeySource: chosenKeySource,
         paymentGateway: "rielpay",
       });
       return res.status(502).json({
         error: "qr_failed",
-        detail: `RielPay env failed: ${err}`,
-        code: qr.code || "",
+        detail: lastErr,
+        code: (qr && qr.code) || "",
         gateway: "rielpay",
-        keySource: "env",
+        keySource: chosenKeySource,
       });
+    }
+
+    // Admin settings merchant → pending manual path
+    if (chosenKeySource === "settings") {
+      forcePendingManual = true;
     }
   }
   if (!qr || !qr.success) {
@@ -1718,13 +1752,15 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     expiresAt = new Date(minExpiryMs).toISOString();
   }
   const openAba = qr.open_aba_url || "";
+  const keySrc = isTikTokPay ? "settings" : (chosenKeySource || qr.keySource || "env");
+  const pendingManual = !isTikTokPay && (forcePendingManual || keySrc === "settings");
   const updated = updateOrder(order.id, {
     transactionId: qr.transaction_id,
     payCurrency: qr.currency || "USD",
     payAmount: qr.charged_amount != null ? qr.charged_amount : order.total,
     qrImage: qr.qr_image,
     qrString: qr.qr_string,
-    paymentKeySource: isTikTokPay ? "settings" : (qr.keySource || usedGateway === "aba" ? "aba" : "env"),
+    paymentKeySource: keySrc,
     kaiRoute: !!isTikTokPay,
     payUrl: qr.pay_url || "",
     deeplink: qr.deeplink || qr.pay_url || "",
@@ -1733,9 +1769,34 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     payViaKai: false,
     paymentGateway: usedGateway === "aba" ? "aba" : "rielpay",
     method: usedGateway === "aba" ? "aba_khqr" : "aba_payway",
+    status: "pending",
+    needsManual: pendingManual ? true : !!order.needsManual,
+    note: pendingManual
+      ? "PENDING · Pay API = Admin Settings (manual after paid)"
+      : (order.note || ""),
   });
-  auditLog("checkout_create", { orderId: updated.id, total: updated.total, ip: clientIp(req) });
-  try { tg.notifyOrder("new", updated).catch(() => {}); } catch {}
+  try { bumpPayRotate(); } catch {}
+  auditLog("checkout_create", {
+    orderId: updated.id,
+    total: updated.total,
+    ip: clientIp(req),
+    keySource: keySrc,
+    pendingManual,
+  });
+  try {
+    if (pendingManual) {
+      tg.notifyChannel(
+        `⏳ <b>PENDING · Admin Pay API</b>\n` +
+          `🧾 <code>${updated.id}</code>\n` +
+          `🎮 ${updated.gameName || ""} · ${updated.packName || ""}\n` +
+          `💵 <b>$${Number(updated.total || 0).toFixed(2)}</b>\n` +
+          `🔑 keySource: <code>settings</code>\n` +
+          `👤 ${updated.userId || "-"}\n` +
+          `\n⚠️ បង់ហើយ — រង់ចាំ admin fulfill (pending)`
+      ).catch(() => {});
+    }
+    tg.notifyOrder("new", updated).catch(() => {});
+  } catch {}
   if (idemRaw) {
     checkoutIdem.set(`${clientIp(req)}:${idemRaw}`, { orderId: updated.id, at: Date.now() });
   }
