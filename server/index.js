@@ -1999,6 +1999,25 @@ app.post("/api/admin/telegram/test", adminAuth, async (_req, res) => {
   res.json({ ok: true });
 });
 
+/** Fake DDoS / security alert → channel (test only) */
+app.post("/api/admin/security/test-ddos", adminAuth, async (req, res) => {
+  const ip = String(req.body?.ip || req.ip || "175.100.0.0").slice(0, 64);
+  const path = String(req.body?.path || "GET /api/catalog").slice(0, 120);
+  const text =
+    `🚨 <b>PORPOR DDoS FLOOD DETECTED</b> (TEST)\n` +
+    `🌐 IP: <code>${ip}</code>\n` +
+    `🔗 <code>${path}</code>\n` +
+    `📊 Detail: Rate: 101 requests in 10s (limit: 100)\n` +
+    `🛡 Action: IP LOCKED for 20 minutes (simulated)\n` +
+    `💻 Agent: Mozilla/5.0 (Test; Porpor Security)\n` +
+    `🕒 Time: ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7\n` +
+    `\n<i>This is a manual test alert — not a real attack.</i>`;
+  const r = await tg.notifyChannel(text);
+  if (!r.ok) return res.status(400).json({ ok: false, error: r.error || r.raw || "failed" });
+  try { auditLog("security_test_ddos", { ip, path }); } catch {}
+  res.json({ ok: true, sent: true });
+});
+
 app.post("/api/admin/logout", (req, res) => {
   destroySession(req.cookies?.porpor_admin);
   res.clearCookie("porpor_admin", { path: "/" });
