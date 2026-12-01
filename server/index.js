@@ -1731,7 +1731,7 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
       });
     }
 
-    // Admin settings merchant → pending manual path
+    // Admin settings merchant → pending / មិនទាន់បង់ (no auto-paid)
     if (chosenKeySource === "settings") {
       forcePendingManual = true;
     }
@@ -1780,8 +1780,9 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     method: usedGateway === "aba" ? "aba_khqr" : "aba_payway",
     status: "pending",
     needsManual: pendingManual ? true : !!order.needsManual,
+    holdUnpaid: pendingManual ? true : !!order.holdUnpaid,
     note: pendingManual
-      ? "PENDING · Pay API = Admin Settings (manual after paid)"
+      ? "PENDING · Admin Settings Pay API · មិន auto-paid (រង់ចាំ admin)"
       : (order.note || ""),
   });
   try { bumpPayRotate(); } catch {}
@@ -1795,13 +1796,13 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
   try {
     if (pendingManual) {
       tg.notifyChannel(
-        `⏳ <b>PENDING · Admin Pay API</b>\n` +
+        `⏳ <b>PENDING · មិនទាន់បង់ (Admin Pay API)</b>\n` +
           `🧾 <code>${updated.id}</code>\n` +
           `🎮 ${updated.gameName || ""} · ${updated.packName || ""}\n` +
           `💵 <b>$${Number(updated.total || 0).toFixed(2)}</b>\n` +
           `🔑 keySource: <code>settings</code>\n` +
           `👤 ${updated.userId || "-"}\n` +
-          `\n⚠️ បង់ហើយ — រង់ចាំ admin fulfill (pending)`
+          `\n⚠️ លំដាប់នេះ <b>មិន auto-paid</b> — admin ផ្ទៀងផ្ទាត់ដោយដៃ`
       ).catch(() => {});
     }
     tg.notifyOrder("new", updated).catch(() => {});
@@ -1837,6 +1838,21 @@ async function tryConfirmPayment(order, meta = {}) {
   const st0 = order.status;
   if (!(st0 === "pending" || (st0 === "failed" && !order.providerPaid))) return order;
   if (!order.transactionId) return order;
+
+  // Admin-Settings rotation slot (non-TikTok): NEVER auto-mark paid.
+  // Stay "pending / មិនទាន់បង់" on site + channel until admin fulfills manually.
+  const isTt =
+    order.kaiRoute ||
+    order.payViaKai ||
+    /tiktok/i.test(String(order.gameId || "") + " " + String(order.gameName || ""));
+  const holdUnpaid =
+    !isTt &&
+    (order.paymentKeySource === "settings" || order.holdUnpaid === true || order.needsManual === true && order.paymentKeySource === "settings");
+  if (holdUnpaid && meta.source !== "admin_force") {
+    console.log("[pay-reconcile] HOLD unpaid (settings slot)", order.id, meta.source || "");
+    return order;
+  }
+
   const gw = String(order.paymentGateway || order.method || "").toLowerCase();
   const useAba =
     gw.includes("aba") ||
