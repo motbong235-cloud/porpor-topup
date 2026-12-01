@@ -59,6 +59,7 @@ import {
   assertPaymentProviderPaid,
   auditLog,
   readAuditLog,
+  setSecurityAlertHandler,
 } from "./security.js";
 import { issueCsrf, csrfGuard } from "./csrf.js";
 import * as branding from "./branding.js";
@@ -106,6 +107,19 @@ const TRUST_PROXY = Number.isInteger(Number(process.env.TRUST_PROXY)) && process
 app.set("trust proxy", TRUST_PROXY);
 // Edge hardening (before body parse for probes)
 app.use(securityHeaders(isProd));
+// Security events → Telegram channel (same bot/channel as orders)
+try {
+  setSecurityAlertHandler(async (text) => {
+    try {
+      await tg.notifyChannel(text);
+    } catch (e) {
+      console.warn("[security→tg]", e?.message || e);
+    }
+  });
+} catch (e) {
+  console.warn("[security] alert handler", e?.message || e);
+}
+
 app.use(softBotGate);
 app.use(
   express.json({

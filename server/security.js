@@ -10,6 +10,50 @@ import { fileURLToPath } from "url";
 const buckets = new Map(); // key -> { count, resetAt }
 const loginFails = new Map(); // ip -> { n, lockUntil }
 const recentHits = new Map(); // ip -> number[] timestamps (short window flood)
+const ipLocks = new Map(); // ip -> unlockAt ms
+const alertCooldown = new Map(); // eventKey -> last alert ts
+let securityAlertFn = null; // async (text) => void — set from index via setSecurityAlertHandler
+
+/** Register Telegram / channel notifier for security events */
+export function setSecurityAlertHandler(fn) {
+  securityAlertFn = typeof fn === "function" ? fn : null;
+}
+
+function maybeAlert(key, text) {
+  const t0 = now();
+  const last = alertCooldown.get(key) || 0;
+  // one alert per key per 3 minutes
+  if (t0 - last < 3 * 60_000) return;
+  alertCooldown.set(key, t0);
+  auditLog("security_alert", { key, preview: String(text).slice(0, 200) });
+  if (!securityAlertFn) return;
+  Promise.resolve()
+    .then(() => securityAlertFn(text))
+    .catch((e) => console.warn("[security-alert]", e?.message || e));
+}
+
+export function isIpLocked(ip) {
+  const until = ipLocks.get(ip);
+  if (!until) return false;
+  if (now() >= until) {
+    ipLocks.delete(ip);
+    return false;
+  }
+  return true;
+}
+
+export function lockIp(ip, minutes = 20, reason = "flood") {
+  const ms = Math.max(1, Number(minutes) || 20) * 60_000;
+  const until = now() + ms;
+  ipLocks.set(ip, until);
+  auditLog("ip_locked", { ip, minutes, reason, until: new Date(until).toISOString() });
+  return until;
+}
+
+export function unlockIp(ip) {
+  ipLocks.delete(ip);
+  auditLog("ip_unlocked", { ip });
+}
 
 function now() {
   return Date.now();
@@ -47,10 +91,30 @@ export function rateLimit(key, { limit = 60, windowMs = 60_000 } = {}) {
 export function limit(name, opts) {
   return (req, res, next) => {
     const ip = clientIp(req);
+    if (isIpLocked(ip)) {
+      const until = ipLocks.get(ip) || now() + 60_000;
+      const retryAfter = Math.max(1, Math.ceil((until - now()) / 1000));
+      res.setHeader("Retry-After", String(retryAfter));
+      return res.status(429).json({ error: "ip_locked", retryAfter });
+    }
     const r = rateLimit(`${name}:${ip}`, opts);
     if (!r.ok) {
       res.setHeader("Retry-After", String(r.retryAfter));
       auditLog("rate_limited", { name, ip, path: req.path, ua: clientUa(req).slice(0, 80) });
+      // escalate repeated API floods
+      if (name === "api" || name === "global") {
+        const lockUntil = lockIp(ip, 15, `rate_${name}`);
+        maybeAlert(
+          `rate:${ip}`,
+          `🚨 <b>PORPOR RATE LIMIT</b>\n` +
+            `🌐 IP: <code>${ip}</code>\n` +
+            `🔗 ${req.method} <code>${String(req.path || "").slice(0, 80)}</code>\n` +
+            `📊 Bucket: <code>${name}</code>\n` +
+            `🛡 IP LOCKED ~15 min\n` +
+            `💻 UA: <code>${clientUa(req).slice(0, 100)}</code>\n` +
+            `🕒 ${new Date().toISOString()}`
+        );
+      }
       return res.status(429).json({ error: "rate_limited", retryAfter: r.retryAfter });
     }
     next();
@@ -67,6 +131,12 @@ export function globalApiShield(opts = {}) {
   const burstMs = Number(opts.burstMs) || 5_000;
   return (req, res, next) => {
     const ip = clientIp(req);
+    if (isIpLocked(ip)) {
+      const until = ipLocks.get(ip) || now() + 60_000;
+      const retryAfter = Math.max(1, Math.ceil((until - now()) / 1000));
+      res.setHeader("Retry-After", String(retryAfter));
+      return res.status(429).json({ error: "ip_locked", retryAfter });
+    }
     const r1 = rateLimit(`global:${ip}`, { limit: perMin, windowMs: 60_000 });
     if (!r1.ok) {
       res.setHeader("Retry-After", String(r1.retryAfter));
@@ -79,10 +149,23 @@ export function globalApiShield(opts = {}) {
     arr.push(t);
     recentHits.set(ip, arr);
     if (arr.length > burst) {
-      res.setHeader("Retry-After", "5");
+      res.setHeader("Retry-After", "20");
       auditLog("burst_limited", { ip, path: req.path, n: arr.length });
-      return res.status(429).json({ error: "rate_limited", retryAfter: 5 });
+      lockIp(ip, 20, "burst_flood");
+      maybeAlert(
+        `burst:${ip}`,
+        `🚨 <b>PORPOR DDoS FLOOD DETECTED</b>\n` +
+          `🌐 IP: <code>${ip}</code>\n` +
+          `🔗 ${req.method} <code>${String(req.path || req.url || "").slice(0, 100)}</code>\n` +
+          `📊 Detail: Rate: ${arr.length} requests in ${Math.round(burstMs / 1000)}s (limit: ${burst})\n` +
+          `🛡 Action: IP LOCKED for 20 minutes\n` +
+          `💻 Agent: <code>${clientUa(req).slice(0, 120)}</code>\n` +
+          `🕒 Time: ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
+      );
+      return res.status(429).json({ error: "rate_limited", retryAfter: 20 });
     }
+    // also check lock at start of shield
+
     next();
   };
 }
@@ -110,7 +193,15 @@ export function softBotGate(req, res, next) {
     p.includes("/phpmyadmin") ||
     p.includes("/xmlrpc.php")
   ) {
-    auditLog("probe_blocked", { ip: clientIp(req), path: p.slice(0, 120) });
+    const pip = clientIp(req);
+    auditLog("probe_blocked", { ip: pip, path: p.slice(0, 120) });
+    maybeAlert(
+      `probe:${pip}:${p.slice(0, 40)}`,
+      `⚠️ <b>PORPOR PROBE BLOCKED</b>\n` +
+        `🌐 IP: <code>${pip}</code>\n` +
+        `🔗 <code>${p.slice(0, 120)}</code>\n` +
+        `💻 UA: <code>${clientUa(req).slice(0, 80)}</code>`
+    );
     return res.status(404).end();
   }
   next();
