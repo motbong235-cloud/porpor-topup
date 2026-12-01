@@ -170,39 +170,96 @@ export function globalApiShield(opts = {}) {
   };
 }
 
-/** Reject empty / obvious scripted probes on sensitive methods (soft). */
-export function softBotGate(req, res, next) {
-  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
-  const ua = clientUa(req);
-  const path = String(req.path || "");
-  // Allow server-to-server webhooks without UA
-  if (path.startsWith("/api/webhook/")) return next();
-  if (!ua || ua.length < 8) {
-    const ip = clientIp(req);
-    const r = rateLimit(`no_ua:${ip}`, { limit: 15, windowMs: 60_000 });
-    if (!r.ok) {
-      return res.status(429).json({ error: "rate_limited", retryAfter: r.retryAfter });
-    }
+/** Scanner / exploit path fragments (WordPress, PHP, CGI, shells, dumps). */
+const PROBE_FRAGMENTS = [
+  "wp-admin", "wp-login", "wp-content", "wp-includes", "xmlrpc.php",
+  "phpmyadmin", "/pma/", "adminer",
+  "/.env", "/.git", "/.svn", "/.htaccess", "/.aws",
+  "cgi-bin", "php-cgi", "php.cgi",
+  "vendor/phpunit", "eval-stdin", "pearcmd",
+  "actuator", "manager/html", "/solr",
+  "shell.php", "c99.php", "r57.php", "webshell",
+  "at-admin", "administrator",
+  "backup.sql", "dump.sql", "database.sql",
+  "id_rsa", "credentials.json",
+  "allow_url_include", "auto_prepend_file", "php://input",
+  "base64_decode", "shell_exec", "passthru",
+];
+
+const probeHits = new Map(); // ip -> count
+
+function isProbePath(raw) {
+  let p = String(raw || "").toLowerCase();
+  if (!p) return false;
+  try {
+    p = decodeURIComponent(p.replace(/\+/g, " "));
+  } catch {}
+  // path traversal
+  if (p.includes("..") || p.includes("%2e%2e")) return true;
+  // never treat real app routes as probes unless fragment matches
+  for (const f of PROBE_FRAGMENTS) {
+    if (p.includes(f)) return true;
   }
-  // Block common scanner paths early (no route match needed)
-  const p = String(req.url || "").toLowerCase();
-  if (
-    p.includes("/wp-admin") ||
-    p.includes("/wp-login") ||
-    p.includes("/.env") ||
-    p.includes("/phpmyadmin") ||
-    p.includes("/xmlrpc.php")
-  ) {
-    const pip = clientIp(req);
-    auditLog("probe_blocked", { ip: pip, path: p.slice(0, 120) });
-    maybeAlert(
-      `probe:${pip}:${p.slice(0, 40)}`,
-      `⚠️ <b>PORPOR PROBE BLOCKED</b>\n` +
-        `🌐 IP: <code>${pip}</code>\n` +
-        `🔗 <code>${p.slice(0, 120)}</code>\n` +
-        `💻 UA: <code>${clientUa(req).slice(0, 80)}</code>`
-    );
+  // extension traps outside static assets
+  if (/\.(php|asp|aspx|jsp|cgi)(\?|$)/i.test(p) && !p.startsWith("/api/")) return true;
+  return false;
+}
+
+/**
+ * Edge probe + weak-UA gate (all methods).
+ * Blocks scanner noise: cgi-bin, php-cgi, AT-admin, .env, RCE query tricks…
+ */
+export function softBotGate(req, res, next) {
+  const rawUrl = String(req.originalUrl || req.url || "");
+  const pathOnly = String(req.path || "");
+  const ip = clientIp(req);
+  const ua = clientUa(req);
+
+  if (isIpLocked(ip)) {
+    const until = ipLocks.get(ip) || now() + 60_000;
+    const retryAfter = Math.max(1, Math.ceil((until - now()) / 1000));
+    res.setHeader("Retry-After", String(retryAfter));
+    return res.status(429).json({ error: "ip_locked", retryAfter });
+  }
+
+  if (isProbePath(rawUrl) || isProbePath(pathOnly)) {
+    const n = (probeHits.get(ip) || 0) + 1;
+    probeHits.set(ip, n);
+    auditLog("probe_blocked", { ip, path: rawUrl.slice(0, 160), n, ua: ua.slice(0, 80) });
+    if (n >= 3) {
+      lockIp(ip, 30, "probe_scan");
+      maybeAlert(
+        `probe-flood:${ip}`,
+        `🛑 <b>PORPOR ATTACK ATTEMPT BLOCKED</b>\n` +
+          `🌐 IP: <code>${ip}</code>\n` +
+          `🔗 Path: <code>${rawUrl.slice(0, 140)}</code>\n` +
+          `📊 Probes from IP: <b>${n}</b>\n` +
+          `🛡 IP LOCKED 30 minutes\n` +
+          `💻 Device: <code>${ua.slice(0, 100) || "empty"}</code>\n` +
+          `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
+      );
+    } else {
+      maybeAlert(
+        `probe:${ip}:${rawUrl.slice(0, 32)}`,
+        `⚠️ <b>PORPOR PROBE BLOCKED</b>\n` +
+          `🌐 IP: <code>${ip}</code>\n` +
+          `🔗 <code>${rawUrl.slice(0, 140)}</code>\n` +
+          `💻 UA: <code>${ua.slice(0, 80) || "empty"}</code>`
+      );
+    }
     return res.status(404).end();
+  }
+
+  if (pathOnly.startsWith("/api/webhook/")) return next();
+
+  if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS") {
+    if (!ua || ua.length < 8) {
+      const r = rateLimit(`no_ua:${ip}`, { limit: 10, windowMs: 60_000 });
+      if (!r.ok) {
+        lockIp(ip, 10, "no_ua");
+        return res.status(429).json({ error: "rate_limited", retryAfter: r.retryAfter });
+      }
+    }
   }
   next();
 }
@@ -241,8 +298,8 @@ export function securityHeaders(isProd = false) {
   };
 }
 
-const MAX_FAILS = 8;
-const LOCK_MS = 15 * 60 * 1000;
+const MAX_FAILS = 5;
+const LOCK_MS = 20 * 60 * 1000;
 
 export function checkLoginAllowed(ip) {
   const row = loginFails.get(ip);
@@ -281,6 +338,14 @@ setInterval(() => {
     const next = (arr || []).filter((x) => t - x < 10_000);
     if (!next.length) recentHits.delete(k);
     else recentHits.set(k, next);
+  }
+  for (const [k, until] of ipLocks) {
+    if (t >= until) ipLocks.delete(k);
+  }
+  // decay probe counters every prune cycle
+  for (const [k, n] of probeHits) {
+    if (n <= 1) probeHits.delete(k);
+    else probeHits.set(k, Math.max(0, n - 1));
   }
 }, 5 * 60_000).unref?.();
 
