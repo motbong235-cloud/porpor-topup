@@ -36,6 +36,7 @@ export default function AdminLayout({ adminPath = "pp-console" }) {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [password, setPassword] = useState("");
+  const [totp, setTotp] = useState("");
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -78,7 +79,7 @@ export default function AdminLayout({ adminPath = "pp-console" }) {
     try {
       const data = await api("/api/admin/login", {
         method: "POST",
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password, totp: totp || undefined }),
       });
       if (data?.token) {
         try { sessionStorage.setItem("pp_admin_token", data.token); } catch {}
@@ -88,6 +89,7 @@ export default function AdminLayout({ adminPath = "pp-console" }) {
     } catch (e) {
       const code = e?.data?.error || e?.message || "";
       if (code === "locked") setErr("សាកល្បងច្រើនពេក — រង់ចាំបន្តិច");
+      else if (code === "bad_totp") setErr("លេខ TOTP មិនត្រឹមត្រូវ");
       else setErr("ពាក្យសម្ងាត់មិនត្រឹមត្រូវ");
     } finally {
       setLoading(false);
@@ -143,6 +145,18 @@ export default function AdminLayout({ adminPath = "pp-console" }) {
               placeholder="••••••••"
             />
           </label>
+          <label>
+            លេខ 2FA (TOTP)
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={totp}
+              onChange={(e) => setTotp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="000000"
+            />
+          </label>
+          <p style={{ fontSize: 12, opacity: 0.7, margin: 0 }}>បើ Admin បើក TOTP លើ Render — បំពេញ 6 ខ្ទង់ពី Authenticator</p>
           {err ? <div className="ad-login-err">{err}</div> : null}
           <button type="submit" disabled={loading || !password}>
             {loading ? "…" : "ចូលប្រើ"}

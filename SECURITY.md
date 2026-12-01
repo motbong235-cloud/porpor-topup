@@ -23,3 +23,8 @@ App limits alone cannot stop large network DDoS — Cloudflare must proxy traffi
 - Never commit tokens/keys (Telegram bot token, API keys). Use Render env vars. A token that was ever committed must be **revoked** (BotFather → /revoke).
 - A webhook body is never proof of payment — always confirm with the provider API (`tryConfirmPayment`).
 - Set `RIELPAY_WEBHOOK_SECRET` so forged webhooks are rejected at the door as well.
+
+## Admin 2FA (TOTP)
+Set `ADMIN_TOTP_SECRET` (Base32) on Render. Login then requires 6-digit code from Google Authenticator / Aegis.
+See CLOUDFLARE.md for edge protection.
+

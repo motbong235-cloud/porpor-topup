@@ -1,3 +1,4 @@
+import crypto from "crypto";
 /**
  * Rate limiting, IP extraction, login lockout, payment-bypass guards, edge-hardening.
  * In-memory (per Render instance). Pair with Cloudflare (Proxied + WAF + Rate Limit) for DDoS.
@@ -390,4 +391,82 @@ export function readAuditLog(limit = 200) {
   } catch {
     return [];
   }
+}
+
+
+
+/** Base32 TOTP (RFC 6238) — admin 2FA */
+export function totpCode(secretB32, step = 30, digits = 6) {
+  const secret = String(secretB32 || "").replace(/=+$/, "").replace(/\s+/g, "").toUpperCase();
+  if (secret.length < 8) return null;
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const ch of secret) {
+    const v = alphabet.indexOf(ch);
+    if (v < 0) continue;
+    bits += v.toString(2).padStart(5, "0");
+  }
+  const bytes = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) {
+    bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  }
+  if (!bytes.length) return null;
+  const key = Buffer.from(bytes);
+  const counter = Math.floor(Date.now() / 1000 / step);
+  const buf = Buffer.alloc(8);
+  buf.writeUInt32BE(Math.floor(counter / 0x100000000), 0);
+  buf.writeUInt32BE(counter & 0xffffffff, 4);
+  const hmac = crypto.createHmac("sha1", key).update(buf).digest();
+  const off = hmac[hmac.length - 1] & 0xf;
+  const code =
+    ((hmac[off] & 0x7f) << 24) |
+    ((hmac[off + 1] & 0xff) << 16) |
+    ((hmac[off + 2] & 0xff) << 8) |
+    (hmac[off + 3] & 0xff);
+  return String(code % 10 ** digits).padStart(digits, "0");
+}
+
+/** Accept current ±1 window */
+export function verifyAdminTotp(secretB32, code) {
+  const c = String(code || "").replace(/\s+/g, "");
+  if (!/^\d{6}$/.test(c)) return false;
+  const cur = totpCode(secretB32);
+  if (!cur) return false;
+  if (c === cur) return true;
+  // previous/next step
+  const secret = String(secretB32 || "").replace(/=+$/, "").replace(/\s+/g, "").toUpperCase();
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const ch of secret) {
+    const v = alphabet.indexOf(ch);
+    if (v < 0) continue;
+    bits += v.toString(2).padStart(5, "0");
+  }
+  const bytes = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  const key = Buffer.from(bytes);
+  for (const delta of [-1, 1]) {
+    const counter = Math.floor(Date.now() / 1000 / 30) + delta;
+    const buf = Buffer.alloc(8);
+    buf.writeUInt32BE(Math.floor(counter / 0x100000000), 0);
+    buf.writeUInt32BE(counter & 0xffffffff, 4);
+    const hmac = crypto.createHmac("sha1", key).update(buf).digest();
+    const off = hmac[hmac.length - 1] & 0xf;
+    const n =
+      ((hmac[off] & 0x7f) << 24) |
+      ((hmac[off + 1] & 0xff) << 16) |
+      ((hmac[off + 2] & 0xff) << 8) |
+      (hmac[off + 3] & 0xff);
+    if (c === String(n % 1e6).padStart(6, "0")) return true;
+  }
+  return false;
+}
+
+export function adminTotpEnabled() {
+  const s = String(process.env.ADMIN_TOTP_SECRET || "").trim().replace(/\s+/g, "");
+  return s.length >= 16;
+}
+
+export function adminTotpSecret() {
+  return String(process.env.ADMIN_TOTP_SECRET || "").trim().replace(/\s+/g, "");
 }

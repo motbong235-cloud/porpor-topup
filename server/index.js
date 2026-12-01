@@ -63,6 +63,9 @@ import {
   unlockIp,
   lockIp,
   isIpLocked,
+  adminTotpEnabled,
+  adminTotpSecret,
+  verifyAdminTotp,
 } from "./security.js";
 import { issueCsrf, csrfGuard } from "./csrf.js";
 import * as branding from "./branding.js";
@@ -1957,6 +1960,10 @@ app.get("/api/orders/track", async (req, res) => {
   res.json([publicOrder(order)]);
 });
 
+app.get("/api/admin/login-config", limit("login", { limit: 30, windowMs: 60_000 }), (_req, res) => {
+  res.json({ totpEnabled: adminTotpEnabled() });
+});
+
 app.post("/api/admin/login", limit("login", { limit: 10, windowMs: 60_000 }), (req, res) => {
   const ip = clientIp(req);
   const allowed = checkLoginAllowed(ip);
@@ -1971,9 +1978,17 @@ app.post("/api/admin/login", limit("login", { limit: 10, windowMs: 60_000 }), (r
     auditLog("login_fail", { ip, reason: "bad_password" });
     return res.status(401).json({ error: "bad_password" });
   }
+  // Optional admin 2FA: set ADMIN_TOTP_SECRET (base32) on Render
+  if (adminTotpEnabled()) {
+    const code = String(req.body?.totp || req.body?.otp || "").trim();
+    if (!verifyAdminTotp(adminTotpSecret(), code)) {
+      recordLoginFail(ip);
+      auditLog("login_fail", { ip, reason: "bad_totp" });
+      return res.status(401).json({ error: "bad_totp", totpRequired: true });
+    }
+  }
   clearLoginFails(ip);
   const { token, expires } = createSession();
-  // sameSite=lax so mobile browsers / custom domains keep the session cookie
   res.cookie("porpor_admin", token, {
     httpOnly: true,
     sameSite: "lax",
@@ -1982,14 +1997,14 @@ app.post("/api/admin/login", limit("login", { limit: 10, windowMs: 60_000 }), (r
     path: "/",
   });
   const csrf = issueCsrf(res, isProd);
-  auditLog("login_ok", { ip });
+  auditLog("login_ok", { ip, totp: adminTotpEnabled() });
   res.json({
     ok: true,
     expires,
     csrf,
-    token, // fallback for clients that cannot store cookies
+    token,
     weakPassword: isWeakAdminPassword(ADMIN_PASSWORD),
-    totpEnabled: false,
+    totpEnabled: adminTotpEnabled(),
   });
 });
 
