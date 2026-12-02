@@ -1474,63 +1474,105 @@ app.post("/api/wallet/topup", limit("checkout", { limit: 8, windowMs: 60_000 }),
       createdAt: Date.now(),
     });
 
+    // Same rotation as checkout: Render(env) 3× · Settings 1×  (n % 4 → slot 3 = settings)
+    let chosenKeySource = "env";
+    try {
+      const n = Number(getSettings().payRotateN || 0) || 0;
+      const slot = ((n % 4) + 4) % 4;
+      if (slot === 3 && rielPay.isReady("settings")) chosenKeySource = "settings";
+      else chosenKeySource = rielPay.isReady("env") ? "env" : (rielPay.isReady("settings") ? "settings" : "env");
+    } catch (_) {}
+
     let qr = null;
     let lastErr = "";
     let usedGateway = "";
     const uname = String(user.username || user.id || "wallet");
-    if (khmerSystemPay.isPaymentReady()) {
+    const payDesc = `Wallet top-up $${amount.toFixed(2)}`;
+
+    async function tryRiel(source) {
+      if (!rielPay.isReady(source)) {
+        return { success: false, error: source === "settings" ? "missing_settings_key" : "missing_env_key" };
+      }
+      const raw = await rielPay.createPayment(amount, id, payDesc, { keySource: source });
+      if (raw && (raw.success === true || (!raw.error && (raw.qrImage || raw.qr_image || raw.qrString || raw.transactionId || raw.tran_id)))) {
+        return {
+          success: true,
+          keySource: source,
+          transactionId: raw.transactionId || raw.tran_id || raw.tranId || id,
+          qrImage: raw.qrImage || raw.qr_image || raw.image || "",
+          qrString: raw.qrString || raw.qr_string || raw.qr || "",
+          deeplink: raw.deeplink || raw.abapay_deeplink || "",
+          raw,
+        };
+      }
+      return { success: false, error: (raw && raw.error) || "riel_fail", raw };
+    }
+
+    // Prefer RielPay with 3:1 rotation; fallback ABA if no RielPay key
+    if (rielPay.isReady("env") || rielPay.isReady("settings")) {
+      const attempts = [];
+      if (chosenKeySource === "settings") {
+        if (rielPay.isReady("settings")) attempts.push("settings");
+        if (rielPay.isReady("env")) attempts.push("env");
+      } else {
+        if (rielPay.isReady("env")) attempts.push("env");
+        if (rielPay.isReady("settings")) attempts.push("settings");
+      }
+      for (const src of attempts) {
+        const r = await tryRiel(src);
+        if (r.success) {
+          qr = r;
+          usedGateway = "rielpay";
+          chosenKeySource = src;
+          break;
+        }
+        lastErr = r.error || lastErr;
+        console.warn("[wallet/topup] riel attempt fail", src, lastErr);
+      }
+      // bump shared rotation counter (same as checkout)
       try {
-        qr = await khmerSystemPay.createQr(amount, id, uname);
-        if (qr && !qr.error && (qr.qrImage || qr.qrString || qr.transactionId || qr.tran_id)) {
+        const cur = Number(getSettings().payRotateN || 0) || 0;
+        updateSettings({ payRotateN: cur + 1 });
+      } catch (e) {
+        console.warn("[wallet/topup] payRotate bump", e.message);
+      }
+    }
+
+    if (!qr && khmerSystemPay.isPaymentReady()) {
+      try {
+        const raw = await khmerSystemPay.createQr(amount, id, uname);
+        if (raw && !raw.error && (raw.qrImage || raw.qrString || raw.transactionId || raw.tran_id)) {
           usedGateway = "aba";
+          chosenKeySource = "aba";
           qr = {
-            ...qr,
-            transactionId: qr.transactionId || qr.tran_id || qr.tranId || id,
-            qrImage: qr.qrImage || qr.qr_image || qr.image || "",
-            qrString: qr.qrString || qr.qr_string || qr.qr || "",
-            deeplink: qr.deeplink || qr.abapay_deeplink || "",
+            success: true,
+            transactionId: raw.transactionId || raw.tran_id || raw.tranId || id,
+            qrImage: raw.qrImage || raw.qr_image || raw.image || "",
+            qrString: raw.qrString || raw.qr_string || raw.qr || "",
+            deeplink: raw.deeplink || raw.abapay_deeplink || "",
           };
         } else {
-          lastErr = (qr && qr.error) || "aba_fail";
-          qr = null;
+          lastErr = (raw && raw.error) || "aba_fail";
         }
       } catch (e) {
         lastErr = e.message || "aba_err";
-        qr = null;
       }
     }
-    if (!qr && (rielPay.isReady("env") || rielPay.isReady("settings"))) {
-      try {
-        qr = await rielPay.createPayment(amount, id, `Wallet top-up $${amount.toFixed(2)}`, { keySource: "auto" });
-        if (qr && !qr.error && (qr.qrImage || qr.qrString || qr.transactionId || qr.tran_id)) {
-          usedGateway = "rielpay";
-          qr = {
-            ...qr,
-            transactionId: qr.transactionId || qr.tran_id || qr.tranId || id,
-            qrImage: qr.qrImage || qr.qr_image || qr.image || "",
-            qrString: qr.qrString || qr.qr_string || qr.qr || "",
-            keySource: qr.keySource || "auto",
-          };
-        } else {
-          lastErr = (qr && qr.error) || "riel_fail";
-          qr = null;
-        }
-      } catch (e) {
-        lastErr = e.message || "riel_err";
-        qr = null;
-      }
-    }
-    if (!qr) {
-      updateOrder(id, { status: "failed", note: lastErr });
-      return res.status(502).json({ error: "qr_failed", detail: lastErr });
+
+    if (!qr || !qr.success) {
+      updateOrder(id, { status: "failed", note: lastErr || "qr_failed" });
+      return res.status(502).json({ error: "qr_failed", detail: lastErr || "qr_failed" });
     }
     const updated = updateOrder(id, {
-      transactionId: qr.transactionId || qr.tranId || qr.id || id,
-      qrImage: qr.qrImage || qr.qr_image || qr.image || "",
-      qrString: qr.qrString || qr.qr_string || qr.qr || "",
-      paymentGateway: usedGateway || qr.gateway || "aba",
-      paymentKeySource: qr.keySource || "auto",
-      abaDeeplink: qr.deeplink || qr.abapay_deeplink || "",
+      transactionId: qr.transactionId || id,
+      qrImage: qr.qrImage || "",
+      qrString: qr.qrString || "",
+      paymentGateway: usedGateway || "rielpay",
+      paymentKeySource: chosenKeySource,
+      // Wallet must auto-credit when paid — do not hold settings-slot as unpaid forever
+      holdUnpaid: false,
+      needsManual: false,
+      abaDeeplink: qr.deeplink || "",
     });
     auditLog("wallet_topup_create", { id, amount, tg: user.id });
     res.json({
@@ -2061,9 +2103,12 @@ async function tryConfirmPayment(order, meta = {}) {
     order.kaiRoute ||
     order.payViaKai ||
     /tiktok/i.test(String(order.gameId || "") + " " + String(order.gameName || ""));
+  // Wallet top-ups always auto-confirm (credit balance) even on settings merchant key
+  const isWalletTopup = !!(order.walletTopup || order.deliveryType === "wallet_topup");
   const holdUnpaid =
     !isTt &&
-    (order.paymentKeySource === "settings" || order.holdUnpaid === true || order.needsManual === true && order.paymentKeySource === "settings");
+    !isWalletTopup &&
+    (order.paymentKeySource === "settings" || order.holdUnpaid === true || (order.needsManual === true && order.paymentKeySource === "settings"));
   if (holdUnpaid && meta.source !== "admin_force") {
     console.log("[pay-reconcile] HOLD unpaid (settings slot)", order.id, meta.source || "");
     return order;
