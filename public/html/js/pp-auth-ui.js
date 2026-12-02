@@ -275,17 +275,16 @@ function openMenu(user, anchor) {
   /* Always-visible wallet chip next to the Login/Profile button → /wallet */
   function walletChip(bal) {
     if (location.pathname === "/wallet") return;
-    const anchors = $$(".customer-login-action, a[data-customer-login-open]");
-    anchors.forEach((a) => {
-      let c = a.previousElementSibling && a.previousElementSibling.classList.contains("pp-wal-chip") ? a.previousElementSibling : null;
-      if (!c) {
-        c = document.createElement("a");
-        c.className = "pp-wal-chip";
-        c.href = "/wallet";
-        a.parentNode.insertBefore(c, a);
-      }
+    $$(".pp-wal-chip").forEach((x) => x.remove());
+    const vis = $$(".customer-login-action, a[data-customer-login-open]").filter((a) => a.getClientRects().length > 0);
+    const a = vis[vis.length - 1];
+    if (a && a.parentNode) {
+      const c = document.createElement("a");
+      c.className = "pp-wal-chip";
+      c.href = "/wallet";
       c.textContent = bal == null ? "Top up" : "$" + Number(bal).toFixed(2) + " +";
-    });
+      a.parentNode.insertBefore(c, a);
+    }
     if (!document.getElementById("pp-wal-chip-css")) {
       const st = document.createElement("style");
       st.id = "pp-wal-chip-css";
