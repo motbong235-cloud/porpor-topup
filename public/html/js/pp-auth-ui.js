@@ -161,7 +161,21 @@
         msg.style.color = "#5eb0ff";
         if (d.qrImage) {
           qrBox.hidden = false;
-          qrBox.innerHTML = `<img src="${d.qrImage}" alt="KHQR"><p style="font-size:12px;color:#8ba3c4">ABA KHQR · $${Number(d.total).toFixed(2)}</p>`;
+          const amt = Number(d.total || 0).toFixed(2);
+          qrBox.innerHTML = `
+            <div style="background:#f3f6fb;border-radius:16px;padding:12px;text-align:left">
+              <div style="font-size:13px;font-weight:800;color:#0b4f8a;margin-bottom:8px">ABA KHQR</div>
+              <div style="background:#fff;border-radius:14px;overflow:hidden;border:1px solid #e8eef5;box-shadow:0 8px 24px rgba(0,0,0,.08)">
+                <div style="background:#e31b23;color:#fff;text-align:center;font-weight:800;font-size:22px;letter-spacing:.08em;padding:12px 10px 14px;clip-path:polygon(0 0,100% 0,100% 78%,90% 100%,0 100%)">KHQR</div>
+                <div style="padding:14px 16px 6px">
+                  <div style="font-size:13px;color:#334155;font-weight:600">POR POR TOPUP</div>
+                  <div style="font-size:26px;font-weight:800;color:#0f172a">${amt} <span style="font-size:12px;color:#64748b">USD</span></div>
+                  <div style="border-top:1.5px dashed #cbd5e1;margin:12px 0"></div>
+                  <div style="text-align:center"><img src="${d.qrImage}" alt="KHQR" style="width:min(220px,70vw);background:#fff;border-radius:4px"></div>
+                </div>
+                <p style="text-align:center;font-size:11px;color:#94a3b8;line-height:1.4;padding:8px 12px 14px;margin:0">Scan with ABA Mobile, or other Mobile<br>Banking App supporting KHQR</p>
+              </div>
+            </div>`;
         } else if (d.qrString) {
           qrBox.hidden = false;
           qrBox.innerHTML = `<p style="word-break:break-all;font-size:11px">${d.qrString}</p>`;
