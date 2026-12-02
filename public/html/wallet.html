@@ -231,7 +231,25 @@
     </div>
   </div>
 
-  <script src="/html/js/pp-auth-ui.js?v=8" defer></script>
+  <div class="khqr-modal" id="khqr-modal" role="dialog" aria-modal="true" aria-label="KHQR">
+    <div class="khqr-sheet">
+      <div class="khqr-head"><span class="khqr-head-title">ABA KHQR</span><button type="button" class="khqr-close" id="khqr-close" aria-label="Close">&times;</button></div>
+      <div class="khqr-card">
+        <div class="khqr-banner">KHQR</div>
+        <div class="khqr-body">
+          <p class="khqr-merchant" id="khqr-merchant">POR POR TOPUP</p>
+          <p class="khqr-amount" id="khqr-amount">0.00 <span>USD</span></p>
+          <hr class="khqr-dash">
+          <div class="khqr-qr-wrap"><img id="qr-img" alt="KHQR" hidden></div>
+        </div>
+        <div class="khqr-foot">ស្កេន QR ជាមួយ ABA Mobile ឬកម្មវិធីធនាគារ។ ទំព័រនេះនឹងកែ balance ដោយស្វ័យប្រវត្តិ។</div>
+      </div>
+      <p class="khqr-status" id="khqr-status">រង់ចាំការបង់…</p>
+      <div class="khqr-actions"><button type="button" class="btn" id="btn-check">ពិនិត្យការបង់</button><button type="button" class="btn" id="khqr-done">បិទ</button></div>
+    </div>
+  </div>
+
+  <script src="/html/js/pp-auth-ui.js?v=9" defer></script>
   <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -318,6 +336,7 @@
     $("amount").value = b.getAttribute("data-a");
   });
 
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
   $("btn-login").onclick = () => {
     location.href = "/login?return_to=" + encodeURIComponent("/wallet");
   };
@@ -341,7 +360,7 @@
     } catch (_) {}
   }
 
-  $("btn-check").onclick = () => checkStatus();
+  on("btn-check", () => checkStatus());
 
   $("btn-topup").onclick = async () => {
     const amount = Number($("amount").value);
@@ -390,9 +409,9 @@
     $("khqr-modal").classList.remove("show");
     document.body.style.overflow = "";
   }
-  $("khqr-close").onclick = closeKhqr;
-  $("khqr-done").onclick = closeKhqr;
-  $("khqr-modal").addEventListener("click", (e) => {
+  on("khqr-close", closeKhqr);
+  on("khqr-done", closeKhqr);
+  if ($("khqr-modal")) $("khqr-modal").addEventListener("click", (e) => {
     if (e.target === $("khqr-modal")) closeKhqr();
   });
 
