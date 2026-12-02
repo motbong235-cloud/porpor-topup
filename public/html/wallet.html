@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wallet · POR POR TOPUP</title>
+  <meta name="theme-color" content="#082044">
+  <link rel="icon" href="/html/img/porpor-logo.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #070e1a;
+      --card: #0f1728;
+      --line: rgba(29, 106, 223, 0.35);
+      --blue: #1d6adf;
+      --ice: #e8f1ff;
+      --muted: #8ba3c4;
+      --ok: #4ade80;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, rgba(29, 106, 223, 0.22), transparent 55%), var(--bg);
+      color: var(--ice);
+    }
+    a { color: #5eb0ff; text-decoration: none; }
+    .wrap { max-width: 440px; margin: 0 auto; padding: 16px 14px 40px; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 18px;
+    }
+    .back {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--muted); font-weight: 600; font-size: 14px;
+      padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+    }
+    .bal-label { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+    .bal {
+      font-size: 36px; font-weight: 800; letter-spacing: -0.02em;
+      margin: 0 0 4px; color: #fff;
+    }
+    .bal small { font-size: 16px; color: #5eb0ff; font-weight: 700; }
+    .user { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+    h2 { font-size: 15px; margin: 0 0 12px; font-weight: 800; }
+    .amts {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .amts button {
+      border: 1px solid var(--line); background: #0b1220; color: var(--ice);
+      border-radius: 12px; padding: 12px 0; font-weight: 800; cursor: pointer; font-size: 14px;
+    }
+    .amts button:hover, .amts button.on {
+      border-color: #5eb0ff; background: rgba(29, 106, 223, 0.18);
+    }
+    input[type="number"] {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.12); background: #0b1220;
+      color: var(--ice); font-size: 16px; margin-bottom: 12px;
+    }
+    .btn {
+      width: 100%; border: 0; border-radius: 12px; padding: 14px;
+      font-weight: 800; font-size: 15px; cursor: pointer;
+      background: linear-gradient(90deg, #1d6adf, #5eb0ff); color: #041428;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ghost {
+      background: #1a2438; color: var(--ice); border: 1px solid rgba(255,255,255,.1);
+      margin-top: 8px;
+    }
+    .msg { min-height: 1.3em; font-size: 13px; margin: 10px 0 0; color: var(--muted); }
+    .msg.ok { color: var(--ok); }
+    .msg.err { color: var(--err); }
+    .qr-box { text-align: center; margin-top: 14px; display: none; }
+    .qr-box.show { display: block; }
+    .qr-box img {
+      max-width: 240px; width: 100%; border-radius: 14px; background: #fff; padding: 10px;
+    }
+    .hist { list-style: none; margin: 0; padding: 0; }
+    .hist li {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px;
+    }
+    .hist li:last-child { border-bottom: 0; }
+    .hist .amt.credit { color: var(--ok); }
+    .hist .amt.debit { color: #fbbf24; }
+    .hist .meta { color: var(--muted); font-size: 11px; }
+    .login-box { text-align: center; padding: 28px 12px; }
+    .login-box p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <a class="back" href="/">← Home</a>
+      <a class="back" href="/login">Login</a>
+    </div>
+
+    <div id="need-login" class="card login-box hidden">
+      <h2 style="font-size:18px">Wallet</h2>
+      <p>Login ជាមួយ Telegram ដើម្បីមើល balance និងដាក់លុយចូល account។</p>
+      <button type="button" class="btn" id="btn-login">Login Telegram</button>
+    </div>
+
+    <div id="wallet-ui" class="hidden">
+      <div class="card">
+        <p class="bal-label">សមតុល្យ Wallet</p>
+        <p class="bal"><small>$</small><span id="bal">0.00</span></p>
+        <p class="user" id="user-line"></p>
+      </div>
+
+      <div class="card">
+        <h2>ដាក់លុយ (Top up)</h2>
+        <div class="amts" id="amts">
+          <button type="button" data-a="1">$1</button>
+          <button type="button" data-a="2">$2</button>
+          <button type="button" data-a="5">$5</button>
+          <button type="button" data-a="10">$10</button>
+        </div>
+        <input id="amount" type="number" min="1" max="500" step="0.01" placeholder="ចំនួន USD (min $1)" inputmode="decimal">
+        <button type="button" class="btn" id="btn-topup">បង់តាម KHQR</button>
+        <div class="qr-box" id="qr-box">
+          <img id="qr-img" alt="KHQR" hidden>
+          <p id="qr-meta" class="meta" style="color:var(--muted);font-size:12px;margin-top:8px"></p>
+          <button type="button" class="btn btn-ghost" id="btn-check">ពិនិត្យការបង់</button>
+        </div>
+        <p class="msg" id="msg"></p>
+      </div>
+
+      <div class="card">
+        <h2>ប្រវត្តិ</h2>
+        <ul class="hist" id="hist">
+          <li><span class="meta">មិនទាន់មាន</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="/html/js/pp-auth-ui.js?v=6" defer></script>
+  <script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let orderId = "";
+  let poll = null;
+
+  function money(n) {
+    return (Number(n) || 0).toFixed(2);
+  }
+  function setMsg(text, kind) {
+    const el = $("msg");
+    el.textContent = text || "";
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+  function stopPoll() {
+    if (poll) clearInterval(poll);
+    poll = null;
+  }
+
+  async function loadMe() {
+    try {
+      const r = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+      const d = await r.json();
+      if (!d || !d.ok || !d.user) {
+        $("need-login").classList.remove("hidden");
+        $("wallet-ui").classList.add("hidden");
+        return null;
+      }
+      $("need-login").classList.add("hidden");
+      $("wallet-ui").classList.remove("hidden");
+      const name = d.user.username ? "@" + d.user.username : (d.user.first_name || "User");
+      $("user-line").textContent = name;
+      if (d.wallet && d.wallet.balance != null) $("bal").textContent = money(d.wallet.balance);
+      return d.user;
+    } catch {
+      $("need-login").classList.remove("hidden");
+      $("wallet-ui").classList.add("hidden");
+      return null;
+    }
+  }
+
+  async function loadWallet() {
+    try {
+      const r = await fetch("/api/wallet", { credentials: "same-origin", cache: "no-store" });
+      const d = await r.json();
+      if (!r.ok || !d.ok) return;
+      $("bal").textContent = money(d.balance);
+      const hist = $("hist");
+      const rows = Array.isArray(d.history) ? d.history : [];
+      if (!rows.length) {
+        hist.innerHTML = '<li><span class="meta">មិនទាន់មាន</span></li>';
+        return;
+      }
+      hist.innerHTML = rows
+        .slice(0, 20)
+        .map((h) => {
+          const sign = h.type === "credit" ? "+" : "−";
+          const cls = h.type === "credit" ? "credit" : "debit";
+          const when = h.at ? new Date(h.at).toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" }) : "";
+          return (
+            "<li><div><div>" +
+            (h.note || h.type) +
+            '</div><div class="meta">' +
+            when +
+            (h.orderId ? " · " + h.orderId : "") +
+            '</div></div><div class="amt ' +
+            cls +
+            '">' +
+            sign +
+            "$" +
+            money(h.amount) +
+            "</div></li>"
+          );
+        })
+        .join("");
+    } catch (_) {}
+  }
+
+  $("amts").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-a]");
+    if (!b) return;
+    $("amts").querySelectorAll("button").forEach((x) => x.classList.remove("on"));
+    b.classList.add("on");
+    $("amount").value = b.getAttribute("data-a");
+  });
+
+  $("btn-login").onclick = () => {
+    location.href = "/login?return_to=" + encodeURIComponent("/wallet");
+  };
+
+  async function checkStatus() {
+    if (!orderId) return;
+    try {
+      const r = await fetch("/api/wallet/topup/" + encodeURIComponent(orderId) + "/status", {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      const d = await r.json();
+      if (d && d.paid) {
+        stopPoll();
+        $("bal").textContent = money(d.balance);
+        setMsg("✓ បង់រួច · balance បានកែ", "ok");
+        loadWallet();
+      }
+    } catch (_) {}
+  }
+
+  $("btn-check").onclick = () => checkStatus();
+
+  $("btn-topup").onclick = async () => {
+    const amount = Number($("amount").value);
+    if (!(amount >= 1) || amount > 500) {
+      setMsg("ចំនួន $1 – $500", "err");
+      return;
+    }
+    stopPoll();
+    orderId = "";
+    $("qr-box").classList.remove("show");
+    $("qr-img").hidden = true;
+    $("btn-topup").disabled = true;
+    setMsg("កំពុងបង្កើត QR…");
+    try {
+      const r = await fetch("/api/wallet/topup", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount }),
+      });
+      const d = await r.json();
+      if (!r.ok || !d.ok) {
+        setMsg(d.detail || d.error || "បរាជ័យ", "err");
+        return;
+      }
+      orderId = d.orderId;
+      setMsg("ស្កេន KHQR · " + d.orderId);
+      $("qr-box").classList.add("show");
+      if (d.qrImage) {
+        $("qr-img").src = d.qrImage;
+        $("qr-img").hidden = false;
+      }
+      $("qr-meta").textContent = "ABA KHQR · $" + money(d.total);
+      poll = setInterval(checkStatus, 3000);
+    } catch (e) {
+      setMsg("បញ្ហាបណ្តាញ", "err");
+    } finally {
+      $("btn-topup").disabled = false;
+    }
+  };
+
+  loadMe().then((u) => {
+    if (u) loadWallet();
+  });
+})();
+  </script>
+</body>
+</html>

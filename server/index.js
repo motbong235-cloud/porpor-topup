@@ -1462,11 +1462,14 @@ app.post("/api/wallet/topup", limit("checkout", { limit: 8, windowMs: 60_000 }),
       qty: 1,
       unitPrice: amount,
       total: amount,
+      payAmount: amount,
+      payCurrency: "USD",
       playerId: String(user.username || user.id || ""),
       deliveryType: "wallet_topup",
       walletTopup: true,
       tgUserId: String(user.id || ""),
       tgUsername: user.username || "",
+      method: "wallet_topup",
       ip: clientIp(req),
       createdAt: Date.now(),
     });
@@ -3145,6 +3148,9 @@ if (fs.existsSync(DIST)) {
   });
   app.get("/login", (req, res, next) => {
     if (!sendHtml(res, "login.html")) return next();
+  });
+  app.get("/wallet", (req, res, next) => {
+    if (!sendHtml(res, "wallet.html")) return next();
   });
   const SAFE_GAME_ID = /^[A-Za-z0-9_-]+$/;
   // Common typo / legacy plural — never fall through to React admin

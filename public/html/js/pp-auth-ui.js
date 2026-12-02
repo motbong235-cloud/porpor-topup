@@ -207,7 +207,8 @@ function openMenu(user, anchor) {
             <span>Wallet</span>
             <strong id="pp-wallet-bal">$0.00</strong>
           </div>
-          <button type="button" id="pp-acc-wallet">Add wallet</button>
+          <a href="/wallet" id="pp-acc-wallet-page" style="display:block;text-align:center;margin:0 0 8px;color:#5eb0ff;font-size:12px;font-weight:700;text-decoration:none">Open wallet page →</a>
+          <button type="button" id="pp-acc-wallet">Add money (QR)</button>
         </div>
         <button type="button" id="pp-acc-logout">Logout</button>
       </div>`;
@@ -244,7 +245,7 @@ function openMenu(user, anchor) {
         e.preventDefault();
         e.stopPropagation();
         menu.remove();
-        openWalletModal(user);
+        location.href = "/wallet";
       };
     }
     menu.querySelector("#pp-acc-logout").onclick = async () => {
