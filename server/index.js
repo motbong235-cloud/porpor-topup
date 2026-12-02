@@ -117,8 +117,8 @@ app.use(
 app.use(cookieParser());
 app.use(csrfGuard);
 // DDoS / flood shields (per-IP, in-memory — pair with Cloudflare)
-app.use("/api/", globalApiShield({ perMin: 100, burst: 20, burstMs: 5_000 }));
-app.use("/api/", limit("api", { limit: 90, windowMs: 60_000 }));
+app.use("/api/", globalApiShield({ perMin: 400, burst: 80, burstMs: 5_000 }));
+app.use("/api/", limit("api", { limit: 300, windowMs: 60_000 }));
 
 
 function adminAuth(req, res, next) {

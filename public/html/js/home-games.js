@@ -67,14 +67,42 @@
     if (label) label.textContent = games.length + " " + countLabel;
   }
 
-  fetch("/api/catalog", { credentials: "same-origin" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (!d || !Array.isArray(d.games)) return;
-      const open = d.games.filter((g) => g.open !== false);
-      const trending = open.filter((g) => g.hot || g.famous || g.featured);
-      fill(document.querySelector('[data-catalog-section="trending"]'), trending, true, "items");
-      fill(document.querySelector('[data-catalog-section="all"]'), open, false, "games");
-    })
-    .catch(() => {});
+  function showError() {
+    ["trending", "all"].forEach(function (k) {
+      var sec = document.querySelector('[data-catalog-section="' + k + '"]');
+      var grid = sec && sec.querySelector("[data-catalog-grid]");
+      if (grid) {
+        grid.innerHTML =
+          '<div class="pp-game-empty">មិនអាចផ្ទុកបាន ' +
+          '<button type="button" onclick="location.reload()" style="margin-left:8px;padding:6px 14px;border-radius:999px;border:0;font-weight:800;background:#1d6adf;color:#fff;cursor:pointer">ព្យាយាមម្តងទៀត</button></div>';
+      }
+    });
+  }
+
+  function load(n) {
+    fetch("/api/catalog", { credentials: "same-origin" })
+      .then(function (r) {
+        if (r.ok) return r.json();
+        if (n < 4 && (r.status === 429 || r.status >= 500)) {
+          var w = Math.min((Number(r.headers.get("Retry-After")) || 2 * (n + 1)) * 1000, 15000);
+          setTimeout(function () { load(n + 1); }, w);
+          return null;
+        }
+        showError();
+        return null;
+      })
+      .then(function (d) {
+        if (!d || !Array.isArray(d.games)) return;
+        const open = d.games.filter((g) => g.open !== false);
+        const trending = open.filter((g) => g.hot || g.famous || g.featured);
+        fill(document.querySelector('[data-catalog-section="trending"]'), trending, true, "items");
+        fill(document.querySelector('[data-catalog-section="all"]'), open, false, "games");
+      })
+      .catch(function () {
+        if (n < 4) setTimeout(function () { load(n + 1); }, 2000 * (n + 1));
+        else showError();
+      });
+  }
+
+  load(0);
 })();
