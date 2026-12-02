@@ -60,6 +60,7 @@
   const isTT = () => /tiktok/i.test(String(S.game.id) + " " + String(S.game.name));
   const idLabel = () => (isTT() ? "TikTok @username or video link" : S.game.numericId ? "User ID" : "Player ID");
   const idHint = () => S.game.idHintEn || S.game.idHintKm || "";
+  const gameNotes = () => String((S.game && (S.game.notesEn || S.game.notesKm)) || "").trim();
   const zoneLabel = () => S.game.zoneLabelEn || S.game.zoneLabelKm || "Zone ID";
 
   /* ---------- render ---------- */
@@ -610,17 +611,23 @@
   })();
 
   /* ---------- load ---------- */
+  const tmo = (ms) => (typeof AbortSignal !== "undefined" && AbortSignal.timeout ? { signal: AbortSignal.timeout(ms) } : {});
   async function load() {
     if (!gameId) { S.error = "Missing game id."; return render(); }
     root.innerHTML = '<div class="sk-hero"></div><div class="sk-card"><div class="sk-line w40"></div><div class="sk-grid">' + '<div class="sk-tile"></div>'.repeat(6) + '</div></div>';
-    const [r, lk] = await Promise.all([api("/api/catalog"), api("/api/likes")]);
-    S.likes = (lk.data && lk.data.likes) || {};
-    const games = (r.data && r.data.games) || [];
-    S.all = games;
-    S.game = games.find((g) => String(g.id) === gameId) || null;
-    if (!S.game) S.error = "Game not found.";
-    document.title = S.game ? `${S.game.name} · POR POR TOPUP` : "POR POR TOPUP";
-    render();
+    try {
+      const [r, lk] = await Promise.all([api("/api/catalog", tmo(25000)), api("/api/likes", tmo(10000))]);
+      S.likes = (lk.data && lk.data.likes) || {};
+      const games = (r.data && r.data.games) || [];
+      S.all = games;
+      S.game = games.find((g) => String(g.id) === gameId) || null;
+      if (!S.game) S.error = r.ok ? "Game not found." : "Cannot load games. Please try again.";
+      document.title = S.game ? `${S.game.name} · POR POR TOPUP` : "POR POR TOPUP";
+      render();
+    } catch (e) {
+      try { console.error("[game-page]", e); } catch (_) {}
+      root.innerHTML = '<section class="checkout-card"><p>Something went wrong while loading. Please try again.</p><a class="checkout-btn" href="">Reload</a></section>';
+    }
   }
   load();
 })();
