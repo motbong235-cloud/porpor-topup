@@ -1,37 +1,44 @@
-/* Home page game list: shows the services that are open in Admin (from /api/catalog).
-   Trending = games marked featured/hot in Admin. All Games = every open game. */
+/* Home catalog: fill trending + all from /api/catalog. Vanilla, no Alpine. */
 (function () {
   "use strict";
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = (s) =>
+    String(s ?? "").replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+    );
   const money = (n) => "$" + (Number(n) || 0).toFixed(2);
 
-  const style = document.createElement("style");
-  style.textContent =
-    ".pp-game-card{display:block;text-decoration:none;color:#e8f1ff;background:#2d2a29;border:1px solid rgba(29, 106, 223,.22);border-radius:14px;overflow:hidden;min-width:0}" +
-    ".pp-game-card:hover{border-color:#5eb0ff}" +
-    ".pp-game-art{position:relative;aspect-ratio:1/1;background:#242121;display:flex;align-items:center;justify-content:center;overflow:hidden}" +
-    ".pp-game-art img{width:100%;height:100%;object-fit:cover;display:block}" +
-    ".pp-game-mark{font-size:44px;font-weight:800;color:#5eb0ff;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,rgba(94,176,255,.28),transparent 60%),#242121}" +
-    ".pp-game-body{padding:8px 10px 10px;min-width:0}" +
-    ".pp-game-name{font-weight:700;font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-    ".pp-game-from{font-size:11px;color:#b8d4f5;opacity:.85;margin-top:2px}" +
-    ".pp-game-cta{display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#1a1412;background:linear-gradient(90deg,#1d6adf,#5eb0ff)}" +
-    ".pp-game-badge{position:absolute;top:0;left:0;background:#1d6adf;color:#1a1412;font-size:10px;font-weight:800;font-style:italic;padding:2px 8px;border-bottom-right-radius:8px}" +
-    ".pp-game-empty{grid-column:1/-1;color:#b8d4f5;text-align:center;padding:16px 0;opacity:.8}"+
-    ".pp-games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}"+
-    "@media(min-width:560px){.pp-games-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}"+
-    "@media(min-width:900px){.pp-games-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}";
-  document.head.appendChild(style);
+  if (!document.getElementById("pp-home-games-css")) {
+    const style = document.createElement("style");
+    style.id = "pp-home-games-css";
+    style.textContent =
+      ".pp-game-card{display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;min-width:0;opacity:1!important;visibility:visible!important}" +
+      ".pp-game-card:hover{border-color:#5eb0ff}" +
+      ".pp-game-art{position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden}" +
+      ".pp-game-art img{width:100%;height:100%;object-fit:cover;display:block}" +
+      ".pp-game-mark{font-size:40px;font-weight:800;color:#5eb0ff;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,rgba(94,176,255,.28),transparent 60%),#0c1220}" +
+      ".pp-game-body{padding:8px 10px 10px;min-width:0}" +
+      ".pp-game-name{font-weight:700;font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important}" +
+      ".pp-game-from{font-size:11px;color:#b8d4f5;opacity:.9;margin-top:2px}" +
+      ".pp-game-cta{display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)}" +
+      ".pp-game-badge{position:absolute;top:0;left:0;background:#1d6adf;color:#fff;font-size:10px;font-weight:800;font-style:italic;padding:2px 8px;border-bottom-right-radius:8px;z-index:1}" +
+      ".pp-game-empty{grid-column:1/-1;color:#b8d4f5;text-align:center;padding:20px 0}" +
+      "[data-catalog-grid]{min-height:40px}" +
+      "[data-catalog-skeleton]{display:none!important}" +
+      "[data-catalog-loading]{display:none!important}";
+    document.head.appendChild(style);
+  }
 
   function minPrice(g) {
-    const ps = (g.packs || []).filter((p) => p.inStock !== false).map((p) => Number(p.price)).filter((n) => n > 0);
+    const ps = (g.packs || [])
+      .filter((p) => p.inStock !== false)
+      .map((p) => Number(p.price))
+      .filter((n) => n > 0);
     return ps.length ? Math.min(...ps) : null;
   }
 
   function card(g, hot) {
     const from = minPrice(g);
     const mark = esc(String(g.name || "?").trim().charAt(0).toUpperCase());
-    // no-referrer: some image hosts block hot-linking by Referer; onerror → letter mark instead of an empty box
     const art = g.image
       ? `<img src="${esc(g.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-mark="${mark}" onerror="this.onerror=null;var m=document.createElement('span');m.className='pp-game-mark';m.textContent=this.dataset.mark;this.replaceWith(m)">`
       : `<span class="pp-game-mark">${mark}</span>`;
@@ -44,37 +51,76 @@
       </div></a>`;
   }
 
-  function fill(section, games, hot, countLabel) {
-    const grid = section && section.querySelector("[data-catalog-grid]");
-    if (!grid) return;
+  function findGrid(sectionKey) {
+    const section = document.querySelector('[data-catalog-section="' + sectionKey + '"]');
+    if (!section) return null;
+    return (
+      section.querySelector("[data-catalog-grid]") ||
+      (section.matches("[data-catalog-grid]") ? section : null)
+    );
+  }
+
+  function fill(sectionKey, games, hot, countLabel) {
+    const grid = findGrid(sectionKey);
+    if (!grid) {
+      console.warn("[home-games] no grid for", sectionKey);
+      return;
+    }
+    // hide skeletons / loading in this section
+    const root = grid.closest("[data-catalog-section]") || grid.parentElement;
+    if (root) {
+      root.querySelectorAll("[data-catalog-skeleton],[data-catalog-loading]").forEach((el) => {
+        el.hidden = true;
+        el.setAttribute("hidden", "");
+        el.style.display = "none";
+      });
+    }
     grid.innerHTML = games.length
       ? games.map((g) => card(g, hot)).join("")
       : `<div class="pp-game-empty">No games available</div>`;
-    // The count badge sits in the header block just before this section.
-    let el = section.previousElementSibling;
-    let label = null;
-    while (el && !label) {
-      label = el.matches("span.font-semibold") ? el : el.querySelector("span.font-semibold");
-      el = el.previousElementSibling;
-    }
-    if (!label && section.parentElement) {
-      let up = section.parentElement.previousElementSibling;
-      while (up && !label) {
-        label = up.matches("span.font-semibold") ? up : up.querySelector("span.font-semibold");
-        up = up.previousElementSibling;
+    grid.querySelectorAll(".entrance-animate").forEach((el) => el.classList.add("is-visible"));
+
+    // update count badge near section
+    try {
+      let el = root && root.previousElementSibling;
+      let label = null;
+      while (el && !label) {
+        label = el.matches("span.font-semibold") ? el : el.querySelector && el.querySelector("span.font-semibold");
+        el = el.previousElementSibling;
       }
-    }
-    if (label) label.textContent = games.length + " " + countLabel;
+      if (!label && root && root.parentElement) {
+        let up = root.parentElement.previousElementSibling;
+        while (up && !label) {
+          label = up.matches && up.matches("span.font-semibold") ? up : up.querySelector && up.querySelector("span.font-semibold");
+          up = up.previousElementSibling;
+        }
+      }
+      // also search within header siblings of home-catalog-block
+      if (!label && root) {
+        const block = root.closest(".home-catalog-block") || root.parentElement;
+        if (block) label = block.querySelector("span.font-semibold");
+      }
+      if (label) label.textContent = games.length + " " + countLabel;
+    } catch (_) {}
   }
 
-  fetch("/api/catalog", { credentials: "same-origin" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (!d || !Array.isArray(d.games)) return;
-      const open = d.games.filter((g) => g.open !== false);
-      const trending = open.filter((g) => g.hot || g.famous || g.featured);
-      fill(document.querySelector('[data-catalog-section="trending"]'), trending, true, "items");
-      fill(document.querySelector('[data-catalog-section="all"]'), open, false, "games");
-    })
-    .catch(() => {});
+  function run() {
+    fetch("/api/catalog", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("catalog " + r.status))))
+      .then((d) => {
+        const list = Array.isArray(d && d.games) ? d.games : [];
+        const open = list.filter((g) => g && g.open !== false);
+        const trending = open.filter((g) => g.hot || g.famous || g.featured);
+        fill("trending", trending.length ? trending : open.slice(0, 8), true, "items");
+        fill("all", open, false, "games");
+      })
+      .catch((e) => {
+        console.warn("[home-games]", e);
+        fill("trending", [], true, "items");
+        fill("all", [], false, "games");
+      });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
 })();
