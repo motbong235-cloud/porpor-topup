@@ -102,16 +102,15 @@ export function limit(name, opts) {
     if (!r.ok) {
       res.setHeader("Retry-After", String(r.retryAfter));
       auditLog("rate_limited", { name, ip, path: req.path, ua: clientUa(req).slice(0, 80) });
-      // escalate repeated API floods
+      // Alert only. No hard IP lock here: shared IPs (CGNAT / Cloudflare) would lock real customers out.
       if (name === "api" || name === "global") {
-        const lockUntil = lockIp(ip, 15, `rate_${name}`);
         maybeAlert(
           `rate:${ip}`,
           `🚨 <b>PORPOR RATE LIMIT</b>\n` +
             `🌐 IP: <code>${ip}</code>\n` +
             `🔗 ${req.method} <code>${String(req.path || "").slice(0, 80)}</code>\n` +
             `📊 Bucket: <code>${name}</code>\n` +
-            `🛡 IP LOCKED ~15 min\n` +
+            `🛡 Rate limited (no lock)\n` +
             `💻 UA: <code>${clientUa(req).slice(0, 100)}</code>\n` +
             `🕒 ${new Date().toISOString()}`
         );
@@ -125,6 +124,7 @@ export function limit(name, opts) {
 /**
  * Global per-IP shield for all /api traffic (cheap flood filter before heavy handlers).
  * Default: 120 req / 60s + burst 25 / 5s
+ * A normal burst is only throttled (429 + Retry-After). The IP is locked only on an extreme flood (> 3x burst).
  */
 export function globalApiShield(opts = {}) {
   const perMin = Number(opts.perMin) || 120;
@@ -150,23 +150,25 @@ export function globalApiShield(opts = {}) {
     arr.push(t);
     recentHits.set(ip, arr);
     if (arr.length > burst) {
-      res.setHeader("Retry-After", "20");
+      res.setHeader("Retry-After", "5");
       auditLog("burst_limited", { ip, path: req.path, n: arr.length });
-      lockIp(ip, 20, "burst_flood");
-      maybeAlert(
-        `burst:${ip}`,
-        `🚨 <b>PORPOR DDoS FLOOD DETECTED</b>\n` +
-          `🌐 IP: <code>${ip}</code>\n` +
-          `🔗 ${req.method} <code>${String(req.path || req.url || "").slice(0, 100)}</code>\n` +
-          `📊 Detail: Rate: ${arr.length} requests in ${Math.round(burstMs / 1000)}s (limit: ${burst})\n` +
-          `🛡 Action: IP LOCKED for 20 minutes\n` +
-          `💻 Agent: <code>${clientUa(req).slice(0, 120)}</code>\n` +
-          `🕒 Time: ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
-      );
-      return res.status(429).json({ error: "rate_limited", retryAfter: 20 });
+      if (arr.length > burst * 3) {
+        lockIp(ip, 20, "burst_flood");
+        res.setHeader("Retry-After", "20");
+        maybeAlert(
+          `burst:${ip}`,
+          `🚨 <b>PORPOR DDoS FLOOD DETECTED</b>\n` +
+            `🌐 IP: <code>${ip}</code>\n` +
+            `🔗 ${req.method} <code>${String(req.path || req.url || "").slice(0, 100)}</code>\n` +
+            `📊 Detail: Rate: ${arr.length} requests in ${Math.round(burstMs / 1000)}s (limit: ${burst})\n` +
+            `🛡 Action: IP LOCKED for 20 minutes\n` +
+            `💻 Agent: <code>${clientUa(req).slice(0, 120)}</code>\n` +
+            `🕒 Time: ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
+        );
+        return res.status(429).json({ error: "rate_limited", retryAfter: 20 });
+      }
+      return res.status(429).json({ error: "rate_limited", retryAfter: 5 });
     }
-    // also check lock at start of shield
-
     next();
   };
 }
