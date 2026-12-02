@@ -1799,6 +1799,53 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     gidLower === "tiktok_khmer" ||
     gidLower === "tiktokkhmer";
 
+  // Pay with customer wallet (Telegram login required)
+  if (String(body.payMethod || body.paymentMethod || "").toLowerCase() === "wallet") {
+    const tgUser = tg.readTgSession(req.cookies?.porpor_tg);
+    if (!tgUser) {
+      updateOrder(order.id, { status: "failed", note: "wallet requires login" });
+      return res.status(401).json({ error: "login_required", detail: "Login Telegram to pay with wallet" });
+    }
+    const deb = wallet.debit(tgUser, order.total, {
+      orderId: order.id,
+      note: `${order.gameName || ""} ${order.packName || ""}`.trim() || "Purchase",
+    });
+    if (!deb.ok) {
+      updateOrder(order.id, { status: "failed", note: deb.error || "wallet_fail" });
+      return res.status(402).json({
+        error: deb.error === "insufficient" ? "insufficient_wallet" : "wallet_fail",
+        balance: deb.balance,
+        detail: deb.error === "insufficient" ? "Wallet balance too low" : "Wallet payment failed",
+      });
+    }
+    let paid = updateOrder(order.id, {
+      status: "paid",
+      paidAt: Date.now(),
+      providerPaid: true,
+      paymentGateway: "wallet",
+      paymentMethod: "wallet",
+      walletPaid: true,
+      walletBalanceAfter: deb.balance,
+      tgUserId: String(tgUser.id || ""),
+      tgUsername: tgUser.username || "",
+      note: "Paid with wallet",
+    });
+    // Silent — no channel
+    try {
+      paid = await fulfillTopup(paid);
+    } catch (e) {
+      console.warn("[wallet-pay] fulfill", e.message);
+    }
+    auditLog("checkout_wallet", { orderId: paid.id, total: paid.total, bal: deb.balance });
+    return res.json({
+      ok: true,
+      orderId: paid.id,
+      status: paid.status,
+      payment: { method: "wallet", paid: true, balance: deb.balance },
+      wallet: { balance: deb.balance },
+    });
+  }
+
   const payDesc = `${order.gameName || "Topup"} ${order.packName || ""}`.trim() || `Order ${order.id}`;
 
   function bumpPayRotate() {
@@ -1810,13 +1857,13 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     }
   }
 
-  /** Pick key: TikTok→settings; else slot (n%5): 0..3 env, 4 settings */
+  /** Pick key: TikTok→settings; else slot (n%4): 0..2 env, 3 settings (Render 3× · Settings 1×) */
   function pickKeySource() {
     if (isTikTokPay) return "settings";
     const n = Number(getSettings().payRotateN || 0) || 0;
-    const slot = ((n % 5) + 5) % 5;
-    // Slot 4 = Admin Settings merchant — only if key exists
-    if (slot === 4 && rielPay.isReady("settings")) return "settings";
+    const slot = ((n % 4) + 4) % 4;
+    // Slot 3 = Admin Settings merchant — only if key exists
+    if (slot === 3 && rielPay.isReady("settings")) return "settings";
     return "env";
   }
 
@@ -1966,7 +2013,12 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     pendingManual,
   });
   try {
-    tg.notifyOrder("new", updated).catch(() => {});
+    // Channel: skip settings-slot pending + wallet topups
+    if (!pendingManual && !updated.walletTopup && updated.deliveryType !== "wallet_topup") {
+      tg.notifyOrder("new", updated).catch(() => {});
+    } else {
+      console.log("[checkout] skip channel notify", updated.id, pendingManual ? "settings_slot" : "wallet");
+    }
   } catch {}
   if (idemRaw) {
     checkoutIdem.set(`${clientIp(req)}:${idemRaw}`, { orderId: updated.id, at: Date.now() });
@@ -2119,9 +2171,14 @@ async function tryConfirmPayment(order, meta = {}) {
         console.warn("[tiktok] lookup on paid", e.message);
       }
     }
-    try {
-      tg.notifyOrder("paid", updated).catch(() => {});
-    } catch {}
+    // Wallet top-up: no Telegram channel / order bot noise
+    if (!(updated.walletTopup || updated.deliveryType === "wallet_topup")) {
+      try {
+        tg.notifyOrder("paid", updated).catch(() => {});
+      } catch {}
+    } else {
+      console.log("[wallet] paid silent (no channel)", updated.id);
+    }
     if (updated.walletTopup || updated.deliveryType === "wallet_topup") {
       return updated;
     }

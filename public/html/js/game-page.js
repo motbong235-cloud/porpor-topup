@@ -25,7 +25,7 @@
   const S = {
     game: null, error: "", check: null, checkMsg: "", pack: null, qty: 1,
     userId: "", zoneId: "", server: "", coupon: "", discount: 0, couponMsg: "",
-    agreed: false, payErr: "", paying: false, checkoutId: null, timer: null, csrf: "",
+    agreed: false, payMethod: "khqr", payErr: "", paying: false, checkoutId: null, timer: null, csrf: "",
   };
 
   function toast(text) {
@@ -226,15 +226,22 @@
           </section>
           <section class="checkout-card checkout-payment" data-checkout-payment-section>
             <div class="checkout-payment__heading">
-              <div><h3>Payment method</h3><p>Pay with ABA KHQR</p></div>
+              <div><h3>Payment method</h3><p>KHQR ឬ Wallet</p></div>
               <span class="checkout-payment__secure">Secure</span>
             </div>
             <div class="checkout-payment__options" role="radiogroup">
-              <button type="button" class="checkout-payment__option" role="radio" aria-checked="true" data-selected="true">
+              <button type="button" class="checkout-payment__option" role="radio" data-pay="khqr" aria-checked="${S.payMethod!=="wallet"?"true":"false"}" data-selected="${S.payMethod!=="wallet"?"true":"false"}">
                 <span class="checkout-payment__icon checkout-payment__icon--aba"><img src="payments/aba-logo-plain.png" alt="ABA"></span>
                 <span class="checkout-payment__copy">
-                  <span class="checkout-payment__name">ABA PayWay</span>
-                  <span class="checkout-payment__description">Scan the KHQR with the ABA app to pay the full amount.</span>
+                  <span class="checkout-payment__name">ABA KHQR</span>
+                  <span class="checkout-payment__description">Scan KHQR with ABA app</span>
+                </span>
+              </button>
+              <button type="button" class="checkout-payment__option" role="radio" data-pay="wallet" aria-checked="${S.payMethod==="wallet"?"true":"false"}" data-selected="${S.payMethod==="wallet"?"true":"false"}">
+                <span class="checkout-payment__icon" style="display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#1d6adf,#5eb0ff);color:#041428;font-weight:900;font-size:14px">W</span>
+                <span class="checkout-payment__copy">
+                  <span class="checkout-payment__name">Wallet</span>
+                  <span class="checkout-payment__description" id="pp-wallet-pay-hint">Login Telegram · use balance</span>
                 </span>
               </button>
             </div>
@@ -323,6 +330,8 @@
     pack_unavailable: "This package is not available",
     maintenance: "Store is under maintenance",
     not_configured: "Payments are not set up yet",
+    insufficient_wallet: "Wallet balance too low — Add money first",
+    login_required: "Login Telegram to pay with Wallet",
     csrf: "Session expired — please try again",
   };
 
@@ -390,7 +399,8 @@
         server: S.server,
         nickname: S.check ? S.check.nickname : "",
         coupon: S.discount ? S.coupon.trim().toUpperCase() : "",
-        idempotencyKey: `${g.id}-${S.pack.id}-${S.qty}-${playerId}-${S.zoneId.trim()}-${Math.floor(Date.now() / 120000)}`,
+        payMethod: S.payMethod === "wallet" ? "wallet" : "khqr",
+        idempotencyKey: `${g.id}-${S.pack.id}-${S.qty}-${playerId}-${S.zoneId.trim()}-${S.payMethod}-${Math.floor(Date.now() / 120000)}`,
       }),
     });
     S.paying = false;
@@ -409,6 +419,14 @@
       return render();
     }
     const p = d.payment || {};
+    if (p.method === "wallet" || p.paid === true) {
+      S.payErr = "";
+      render();
+      const oid = d.orderId || d.id;
+      if (oid) location.href = "/success?order=" + encodeURIComponent(oid);
+      else S.payErr = "Wallet paid";
+      return render();
+    }
     if (!p.qrImage && !p.qrString) {
       S.payErr = "Payment is not available right now. Please contact support.";
       return render();
@@ -518,6 +536,24 @@
     const cpb = $("#btn-coupon");
     if (cpb) cpb.onclick = applyCoupon;
     const pb = $("#btn-pay");
+    document.querySelectorAll("[data-pay]").forEach((btn) => {
+      btn.onclick = () => {
+        S.payMethod = btn.getAttribute("data-pay") || "khqr";
+        S.payErr = "";
+        render();
+      };
+    });
+    // refresh wallet hint
+    (async () => {
+      const hint = document.getElementById("pp-wallet-pay-hint");
+      if (!hint) return;
+      try {
+        const r = await fetch("/api/wallet", { credentials: "same-origin", cache: "no-store" });
+        const d = await r.json();
+        if (d && d.ok) hint.textContent = "Balance $" + Number(d.balance || 0).toFixed(2);
+        else hint.textContent = "Login Telegram · use balance";
+      } catch {}
+    })();
     if (pb) pb.onclick = () => pay();
     const pbar = $("#btn-pay-bar");
     if (pbar) pbar.onclick = () => pay();
