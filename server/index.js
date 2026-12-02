@@ -951,10 +951,11 @@ app.get("/api/search-games", async (req, res) => {
     const q = String(req.query.q || req.query.query || "").trim().toLowerCase();
     if (q.length < 1) return res.json([]);
     const settings = getSettings();
-    const games = await catalog.getPublicCatalog(settings);
+    let games = await catalog.publicCatalog();
     const tgUser = tg.readTgSession(req.cookies?.porpor_tg);
     const applied = catalog.applyResellerToCatalog(games, settings, tgUser);
-    const list = (applied.games || games || []).filter((g) => {
+    games = applied.games || games || [];
+    const list = games.filter((g) => {
       if (g.open === false) return false;
       const blob = [g.id, g.name, g.nameKm, g.mark, g.code].map((x) => String(x || "").toLowerCase()).join(" ");
       return blob.includes(q);
