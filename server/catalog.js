@@ -233,15 +233,45 @@ export function clearPublicCatalogCache() {
 
 const PUBLIC_CAT_TTL_MS = 15_000;
 
+let _publicInflight = null;
+const SUPPLIER_DEADLINE_MS = 6000;
+const _lastGood = { khmer: [], fox: [], b2g: [] };
+
+/** Race a supplier against a deadline; on slow/failed fall back to its last good list. */
+function withDeadline(key, fn) {
+  const p = Promise.resolve().then(fn).then((v) => {
+    if (Array.isArray(v) && v.length) _lastGood[key] = v;
+    return v;
+  });
+  p.catch(() => {});
+  return Promise.race([
+    p.catch(() => _lastGood[key]),
+    new Promise((r) => setTimeout(() => r(_lastGood[key]), SUPPLIER_DEADLINE_MS)),
+  ]);
+}
+
 export async function publicCatalog() {
   const now = Date.now();
-  if (_publicCatCache.games && now - _publicCatCache.at < PUBLIC_CAT_TTL_MS) {
+  if (_publicCatCache.games) {
+    if (now - _publicCatCache.at < PUBLIC_CAT_TTL_MS) return _publicCatCache.games;
+    // stale: serve instantly, refresh in background
+    if (!_publicInflight) {
+      _publicInflight = buildPublicCatalog().finally(() => { _publicInflight = null; });
+      _publicInflight.catch(() => {});
+    }
     return _publicCatCache.games;
   }
+  if (!_publicInflight) {
+    _publicInflight = buildPublicCatalog().finally(() => { _publicInflight = null; });
+  }
+  return _publicInflight;
+}
+
+async function buildPublicCatalog() {
   const [khmerGames, foxGames, b2gGames] = await Promise.all([
-    storefront().catch(() => []),
-    foxStorefront().catch(() => []),
-    b2gStorefront().catch(() => []),
+    withDeadline("khmer", storefront),
+    withDeadline("fox", foxStorefront),
+    withDeadline("b2g", b2gStorefront),
   ]);
 
   let local = localCatalog()
