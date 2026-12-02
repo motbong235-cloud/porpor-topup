@@ -1348,16 +1348,16 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
 
   <link rel="stylesheet" href="css/porpor-blue-all.css?v=2">
   <link rel="stylesheet" href="css/mobile-ui.css?v=2">
-  <link rel="stylesheet" href="css/premium-home.css?v=2">
+  <link rel="stylesheet" href="css/premium-home.css?v=3">
 <style id="pp-home-force-visible">
 [data-catalog-grid],[data-catalog-section],.pp-game-card,.pp-game-name,.pp-game-art,.entrance-animate{opacity:1!important;visibility:visible!important;transform:none!important}
-[data-catalog-skeleton],[data-catalog-loading]{display:none!important}
+[data-catalog-skeleton hidden style="display:none!important"],[data-catalog-loading]{display:none!important}
 .pp-game-card{animation:none!important}
 </style>
 </head>
 
 
-<body class="bg-daddy-purple font-sans text-daddy-text-light min-h-screen flex flex-col"
+<body data-pp-static-cards="1" class="bg-daddy-purple font-sans text-daddy-text-light min-h-screen flex flex-col"
       x-data="{ mobileSearchOpen: false, ...searchGames() }"
       :class="{ 'overflow-hidden': mobileSearchOpen }">
 
@@ -2286,7 +2286,7 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
 
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-daddy-dark-purple/30 border border-daddy-light-purple/30 text-xs sm:text-sm flex-shrink-0">
                 <svg class="ico text-sm sm:text-base text-daddy-orange" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
-                <span class="font-semibold text-daddy-orange">0 items</span>
+                <span class="font-semibold text-daddy-orange">7 items</span>
             </div>
         </div>
 
@@ -2295,14 +2295,56 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
      data-revision="d7986faeb2ab1d03d09840c5c9bccf982bfc71b0525443ce584ae370a96bbc2b"
      data-next-offset="">
     <section data-catalog-grid class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4">
-        
-    
-    
-    
-    
-    
-    
-    </section>
+<a class="pp-game-card" href="/game/robux-send" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="position:absolute;top:0;left:0;background:#1d6adf;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-bottom-right-radius:8px;z-index:1">TOP</span><img src="/uploads/mwq867nu-e62800d91301.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">ROBUX SEND</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.50</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/tiktok-khmer" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="position:absolute;top:0;left:0;background:#1d6adf;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-bottom-right-radius:8px;z-index:1">TOP</span><img src="/icons/tiktok.svg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">TikTok Khmer</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.99</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_mlbb" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="position:absolute;top:0;left:0;background:#1d6adf;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-bottom-right-radius:8px;z-index:1">TOP</span><img src="/uploads/mwfszl15-f67033f72aa3.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Mobile Legends</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.85</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_free-fire-kh-instant" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="position:absolute;top:0;left:0;background:#1d6adf;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-bottom-right-radius:8px;z-index:1">TOP</span><img src="/uploads/mx1rucwz-4e5cac228327.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Free Fire KH/SG</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.22</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_freefire_like" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="position:absolute;top:0;left:0;background:#1d6adf;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-bottom-right-radius:8px;z-index:1">TOP</span><img src="/uploads/mwft0qcu-61f23c0cd661.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Free Fire Like</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.15</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/b2g_pubgm" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="position:absolute;top:0;left:0;background:#1d6adf;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-bottom-right-radius:8px;z-index:1">TOP</span><img src="https://cdn.camrapidsecure.com/uploaded/img_6abd82c61a602_c463c15b.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">PUBG Mobile</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.36</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/b2g_freefire_bonus" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><span style="position:absolute;top:0;left:0;background:#1d6adf;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-bottom-right-radius:8px;z-index:1">TOP</span><img src="https://cdn.camrapidsecure.com/uploaded/img_6ac8638c8f63d_9075532f.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Free​Fire SG Bonuse</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $1.20</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+</section>
     
     <div data-catalog-sentinel class="home-catalog-sentinel flex items-center justify-center text-sm text-gray-400" role="status" aria-live="polite">
         <span data-catalog-loading hidden>Loading games…</span>
@@ -2336,7 +2378,7 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
 
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-daddy-dark-purple/30 border border-daddy-light-purple/30 text-xs sm:text-sm flex-shrink-0">
                 <svg class="ico text-sm sm:text-base text-daddy-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
-                <span class="font-semibold text-daddy-orange">0 games</span>
+                <span class="font-semibold text-daddy-orange">19 games</span>
             </div>
         </div>
 
@@ -2345,25 +2387,145 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
      data-revision="1fc867e4054b4b9bebb3dd0061240bf4ba1f2f12688d8bee5e1df4ffb2d24e35"
      data-next-offset="13">
     <section data-catalog-grid class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4">
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    </section>
+<a class="pp-game-card" href="/game/robux-send" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mwq867nu-e62800d91301.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">ROBUX SEND</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.50</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/tiktok-khmer" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/icons/tiktok.svg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">TikTok Khmer</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.99</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_mlbb" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mwfszl15-f67033f72aa3.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Mobile Legends</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.85</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_free-fire-kh-instant" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mx1rucwz-4e5cac228327.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Free Fire KH/SG</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.22</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_mlbb_exclusive" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mwqww4kz-e5a7b0331ab2.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Mobile Legends Philippines</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.25</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_freefire_like" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mwft0qcu-61f23c0cd661.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Free Fire Like</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.15</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_blood_strike" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mwfszul4-9435515bc675.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Blood Strike</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.45</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_eafc_kh" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mwqxowov-93edc72a3c13.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">EAFC Mobile Cambodia</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.45</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_zepeto" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mwft51l0-7fdb63e5e45c.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">ZEPETO</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.51</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_magic_chess" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mwft5a68-f924a4c6f895.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Magic Chess: Go Go</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.13</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_hok" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mwft5yyr-2bf7c1302b4c.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Honor of Kings</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.20</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/fox_pubg" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="/uploads/mwft6man-c9b36dde720e.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important"> PUBG Mobile</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.95</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/b2g_freefire_tw" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="https://cdn.camrapidsecure.com/uploaded/img_6abeb7ea8c4c2_ef89fb9c.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Free Fire Taiwan</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.94</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/b2g_freefire_vn" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="https://cdn.camrapidsecure.com/uploaded/img_6ad9b4d109d32_a5d558f9.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Free Fire Vietnam</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.21</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/b2g_freefire_br" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="https://cdn.camrapidsecure.com/uploaded/img_6ade6e3eb9d85_f5827289.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">FreeFire Brazil</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.25</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/b2g_freefire_bd" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="https://cdn.camrapidsecure.com/uploaded/img_6abebb0d3f1d1_6c9aed65.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Free Fire Bangladesh</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.16</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/b2g_pubgm" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="https://cdn.camrapidsecure.com/uploaded/img_6abd82c61a602_c463c15b.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">PUBG Mobile</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.36</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/b2g_freefire_bonus" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="https://cdn.camrapidsecure.com/uploaded/img_6ac8638c8f63d_9075532f.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Free​Fire SG Bonuse</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $1.20</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+<a class="pp-game-card" href="/game/b2g_freefire_eu" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="https://cdn.camrapidsecure.com/uploaded/img_6abd86b316ef6_71afdd2c.webp" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"></div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">Free Fire EU</div>
+    <div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $0.28</div>
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>
+</section>
     
     <div data-catalog-sentinel class="home-catalog-sentinel flex items-center justify-center text-sm text-gray-400" role="status" aria-live="polite">
         <span data-catalog-loading hidden>Loading games…</span>
     </div>
-        <div data-catalog-skeleton hidden class="catalog-skeleton grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4" aria-hidden="true">
+        <div data-catalog-skeleton hidden style="display:none!important" hidden class="catalog-skeleton grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4" aria-hidden="true">
                     <div class="catalog-skeleton-card">
                 <div class="p-3"><div class="catalog-skeleton-image"></div></div>
                 <div class="px-3 pb-3">
@@ -3552,7 +3714,7 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
     var section=document.querySelector('[data-catalog-section="'+key+'"]');
     if(!section) return;
     var grid=section.querySelector('[data-catalog-grid]')||section;
-    section.querySelectorAll('[data-catalog-skeleton],[data-catalog-loading]').forEach(function(el){el.hidden=true;el.style.display='none'});
+    section.querySelectorAll('[data-catalog-skeleton hidden style="display:none!important"],[data-catalog-loading]').forEach(function(el){el.hidden=true;el.style.display='none'});
     grid.innerHTML=games.length?games.map(function(g){return card(g,hot)}).join(''):'<div style="grid-column:1/-1;text-align:center;color:#b8d4f5;padding:16px">No games</div>';
   }
   function run(){
@@ -3570,7 +3732,7 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
 })();
 </script>
 
-    <script src="js/home-games.js?v=20261202b" defer></script>
+    <script src="js/home-games.js?v=20261202c" defer></script>
     <script src="js/entrance-animate.js" defer></script>
   <script src="js/pp-livechat.js?v=3" defer></script>
   <script src="js/pp-auth-ui.js?v=7" defer></script>

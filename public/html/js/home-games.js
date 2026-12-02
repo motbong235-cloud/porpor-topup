@@ -111,13 +111,14 @@
         const list = Array.isArray(d && d.games) ? d.games : [];
         const open = list.filter((g) => g && g.open !== false);
         const trending = open.filter((g) => g.hot || g.famous || g.featured);
-        fill("trending", trending.length ? trending : open.slice(0, 8), true, "items");
-        fill("all", open, false, "games");
+        if (open.length) {
+          fill("trending", trending.length ? trending : open.slice(0, 8), true, "items");
+          fill("all", open, false, "games");
+        }
       })
       .catch((e) => {
         console.warn("[home-games]", e);
-        fill("trending", [], true, "items");
-        fill("all", [], false, "games");
+        // Keep any static/SSR cards already in the HTML — do not wipe to empty
       });
   }
 
