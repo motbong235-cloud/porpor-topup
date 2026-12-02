@@ -37,6 +37,7 @@ import * as rielPay from "./rielPay.js";
 try { rielPay.bindSettings(() => getSettings()); } catch (_) {}
 import * as khmerSystemPay from "./khmerSystemPay.js";
 import * as liveChat from "./liveChat.js";
+import * as wallet from "./wallet.js";
 import * as khmerTopup from "./khmerTopup.js";
 import * as foxTopup from "./foxTopup.js";
 import * as bay2game from "./bay2game.js";
@@ -1427,7 +1428,140 @@ app.get("/api/auth/telegram/callback", limit("tglogin", { limit: 30, windowMs: 6
 app.get("/api/auth/me", (req, res) => {
   const user = tg.readTgSession(req.cookies?.porpor_tg);
   if (!user) return res.json({ ok: false, user: null });
-  res.json({ ok: true, user });
+  const w = wallet.getWallet(user);
+  res.json({ ok: true, user, wallet: { balance: w.balance } });
+});
+
+app.get("/api/wallet", (req, res) => {
+  const user = tg.readTgSession(req.cookies?.porpor_tg);
+  if (!user) return res.status(401).json({ error: "login_required" });
+  const w = wallet.getWallet(user);
+  res.json({ ok: true, balance: w.balance, history: w.history });
+});
+
+/** Create QR top-up into user wallet (min $1). */
+app.post("/api/wallet/topup", limit("checkout", { limit: 8, windowMs: 60_000 }), async (req, res) => {
+  try {
+    const user = tg.readTgSession(req.cookies?.porpor_tg);
+    if (!user) return res.status(401).json({ error: "login_required" });
+    const amount = Math.round((Number(req.body?.amount) || 0) * 100) / 100;
+    if (!(amount >= 1) || amount > 500) {
+      return res.status(400).json({ error: "bad_amount", detail: "Min $1 · Max $500" });
+    }
+    if (!rielPay.isReady("settings") && !rielPay.isReady("env") && !khmerSystemPay.isPaymentReady()) {
+      return res.status(503).json({ error: "not_configured" });
+    }
+    const id = `PORPORW${crypto.randomBytes(5).toString("hex").toUpperCase()}`;
+    const order = createOrder({
+      id,
+      status: "pending",
+      gameId: "wallet-topup",
+      gameName: "Wallet Top-up",
+      packId: "wallet-topup",
+      packName: `Top-up $${amount.toFixed(2)}`,
+      qty: 1,
+      unitPrice: amount,
+      total: amount,
+      playerId: String(user.username || user.id || ""),
+      deliveryType: "wallet_topup",
+      walletTopup: true,
+      tgUserId: String(user.id || ""),
+      tgUsername: user.username || "",
+      ip: clientIp(req),
+      createdAt: Date.now(),
+    });
+
+    let qr = null;
+    let lastErr = "";
+    let usedGateway = "";
+    const uname = String(user.username || user.id || "wallet");
+    if (khmerSystemPay.isPaymentReady()) {
+      try {
+        qr = await khmerSystemPay.createQr(amount, id, uname);
+        if (qr && !qr.error && (qr.qrImage || qr.qrString || qr.transactionId || qr.tran_id)) {
+          usedGateway = "aba";
+          qr = {
+            ...qr,
+            transactionId: qr.transactionId || qr.tran_id || qr.tranId || id,
+            qrImage: qr.qrImage || qr.qr_image || qr.image || "",
+            qrString: qr.qrString || qr.qr_string || qr.qr || "",
+            deeplink: qr.deeplink || qr.abapay_deeplink || "",
+          };
+        } else {
+          lastErr = (qr && qr.error) || "aba_fail";
+          qr = null;
+        }
+      } catch (e) {
+        lastErr = e.message || "aba_err";
+        qr = null;
+      }
+    }
+    if (!qr && (rielPay.isReady("env") || rielPay.isReady("settings"))) {
+      try {
+        qr = await rielPay.createPayment(amount, id, `Wallet top-up $${amount.toFixed(2)}`, { keySource: "auto" });
+        if (qr && !qr.error && (qr.qrImage || qr.qrString || qr.transactionId || qr.tran_id)) {
+          usedGateway = "rielpay";
+          qr = {
+            ...qr,
+            transactionId: qr.transactionId || qr.tran_id || qr.tranId || id,
+            qrImage: qr.qrImage || qr.qr_image || qr.image || "",
+            qrString: qr.qrString || qr.qr_string || qr.qr || "",
+            keySource: qr.keySource || "auto",
+          };
+        } else {
+          lastErr = (qr && qr.error) || "riel_fail";
+          qr = null;
+        }
+      } catch (e) {
+        lastErr = e.message || "riel_err";
+        qr = null;
+      }
+    }
+    if (!qr) {
+      updateOrder(id, { status: "failed", note: lastErr });
+      return res.status(502).json({ error: "qr_failed", detail: lastErr });
+    }
+    const updated = updateOrder(id, {
+      transactionId: qr.transactionId || qr.tranId || qr.id || id,
+      qrImage: qr.qrImage || qr.qr_image || qr.image || "",
+      qrString: qr.qrString || qr.qr_string || qr.qr || "",
+      paymentGateway: usedGateway || qr.gateway || "aba",
+      paymentKeySource: qr.keySource || "auto",
+      abaDeeplink: qr.deeplink || qr.abapay_deeplink || "",
+    });
+    auditLog("wallet_topup_create", { id, amount, tg: user.id });
+    res.json({
+      ok: true,
+      orderId: updated.id,
+      total: amount,
+      balance: wallet.getWallet(user).balance,
+      qrImage: updated.qrImage,
+      qrString: updated.qrString,
+      transactionId: updated.transactionId,
+      abaDeeplink: updated.abaDeeplink || "",
+      paymentGateway: updated.paymentGateway,
+    });
+  } catch (e) {
+    console.error("[wallet/topup]", e);
+    res.status(500).json({ error: "server", detail: e.message });
+  }
+});
+
+app.get("/api/wallet/topup/:id/status", limit("paystatus", { limit: 30, windowMs: 60_000 }), async (req, res) => {
+  const user = tg.readTgSession(req.cookies?.porpor_tg);
+  if (!user) return res.status(401).json({ error: "login_required" });
+  let order = getOrder(req.params.id);
+  if (!order || !order.walletTopup) return res.status(404).json({ error: "not_found" });
+  if (String(order.tgUserId) !== String(user.id)) return res.status(403).json({ error: "forbidden" });
+  order = await tryConfirmPayment(order, { source: "wallet_status", ip: clientIp(req) });
+  const w = wallet.getWallet(user);
+  res.json({
+    ok: true,
+    status: order.status,
+    paid: order.status === "paid" || order.status === "completed",
+    balance: w.balance,
+    orderId: order.id,
+  });
 });
 app.post("/api/auth/logout", (req, res) => {
   res.clearCookie("porpor_tg", { path: "/" });
@@ -1937,6 +2071,29 @@ async function tryConfirmPayment(order, meta = {}) {
       payStatusRaw: pay.status || "paid",
       note: ((fresh.note || "") + (meta.source === "reconcile" ? " | auto-reconcile after client left" : "")).trim(),
     });
+    // Credit customer wallet when this order is a wallet top-up
+    if (updated.walletTopup || updated.deliveryType === "wallet_topup") {
+      try {
+        const tgUser = { id: updated.tgUserId, username: updated.tgUsername };
+        const cr = wallet.credit(tgUser, updated.total, {
+          orderId: updated.id,
+          note: "Wallet top-up",
+        });
+        if (cr.ok) {
+          updated = updateOrder(updated.id, {
+            status: "completed",
+            walletCredited: true,
+            walletBalanceAfter: cr.balance,
+            note: ((updated.note || "") + " | wallet credited").trim(),
+          }) || updated;
+          console.log("[wallet] credited", updated.id, updated.total, "bal", cr.balance);
+        } else {
+          console.warn("[wallet] credit fail", updated.id, cr.error);
+        }
+      } catch (e) {
+        console.warn("[wallet] credit err", e.message);
+      }
+    }
     auditLog("payment_ok", {
       orderId: updated.id,
       total: updated.total,
@@ -1965,6 +2122,9 @@ async function tryConfirmPayment(order, meta = {}) {
     try {
       tg.notifyOrder("paid", updated).catch(() => {});
     } catch {}
+    if (updated.walletTopup || updated.deliveryType === "wallet_topup") {
+      return updated;
+    }
     updated = await fulfillTopup(updated);
     if (updated && updated.status === "delivered") {
       try {

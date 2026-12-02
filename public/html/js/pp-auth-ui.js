@@ -74,41 +74,121 @@
     if (m) m.remove();
     m = document.createElement("div");
     m.id = "pp-wallet-modal";
-    const key = "pp_wallet_" + (user.id || user.username || "u");
-    let saved = "";
-    try { saved = localStorage.getItem(key) || ""; } catch {}
     m.innerHTML = `<div class="pp-wal-back"><div class="pp-wal-card">
-      <h3>Add wallet</h3>
-      <p>ភ្ជាប់លេខទូរស័ព្ទ / ABA account សម្រាប់ទទួលប្រាក់</p>
-      <input id="pp-wal-input" type="text" placeholder="ABA / Phone number" value="${saved.replace(/"/g, "&quot;")}">
+      <h3>Wallet</h3>
+      <p class="pp-wal-bal">Balance: <strong id="pp-wal-live">…</strong></p>
+      <p class="pp-wal-hint">ដាក់លុយចូល account — ប្រើទិញ service បាន</p>
+      <div class="pp-wal-amounts" id="pp-wal-amts">
+        <button type="button" data-a="1">$1</button>
+        <button type="button" data-a="2">$2</button>
+        <button type="button" data-a="5">$5</button>
+        <button type="button" data-a="10">$10</button>
+      </div>
+      <input id="pp-wal-input" type="number" min="1" max="500" step="0.01" placeholder="Amount USD (min 1)" inputmode="decimal">
       <div class="pp-wal-actions">
-        <button type="button" id="pp-wal-save">Save</button>
+        <button type="button" id="pp-wal-save">Add money</button>
         <button type="button" id="pp-wal-close">Close</button>
       </div>
+      <div id="pp-wal-qr" class="pp-wal-qr" hidden></div>
+      <p id="pp-wal-msg" class="pp-wal-msg"></p>
     </div></div>`;
     const st = document.createElement("style");
-    st.textContent = `#pp-wallet-modal{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
-      .pp-wal-card{background:#121820;border:1px solid rgba(29,106,223,.4);border-radius:16px;padding:18px;width:min(360px,92vw)}
+    st.textContent = `#pp-wallet-modal{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
+      .pp-wal-card{background:#121820;border:1px solid rgba(29,106,223,.4);border-radius:16px;padding:18px;width:min(380px,94vw);max-height:90vh;overflow:auto}
       .pp-wal-card h3{margin:0 0 6px;color:#e8f1ff}
-      .pp-wal-card p{margin:0 0 12px;color:#8ba3c4;font-size:13px}
+      .pp-wal-bal{margin:0 0 8px;color:#8ba3c4;font-size:14px}
+      .pp-wal-bal strong{color:#5eb0ff;font-size:18px}
+      .pp-wal-hint{margin:0 0 12px;color:#8ba3c4;font-size:12px}
+      .pp-wal-amounts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+      .pp-wal-amounts button{border:1px solid rgba(29,106,223,.35);background:#0b1220;color:#e8f1ff;border-radius:10px;padding:10px 0;font-weight:800;cursor:pointer}
+      .pp-wal-amounts button:hover{border-color:#5eb0ff}
       #pp-wal-input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0b1220;color:#e8f1ff;margin-bottom:12px}
       .pp-wal-actions{display:flex;gap:8px}
       #pp-wal-save{flex:1;border:0;border-radius:10px;padding:11px;font-weight:800;background:#1d6adf;color:#fff;cursor:pointer}
-      #pp-wal-close{flex:1;border:0;border-radius:10px;padding:11px;font-weight:700;background:#2d2a29;color:#e8f1ff;cursor:pointer}`;
+      #pp-wal-close{flex:1;border:0;border-radius:10px;padding:11px;font-weight:700;background:#2d2a29;color:#e8f1ff;cursor:pointer}
+      .pp-wal-qr{margin-top:14px;text-align:center}
+      .pp-wal-qr img{max-width:220px;width:100%;border-radius:12px;background:#fff;padding:8px}
+      .pp-wal-msg{margin:10px 0 0;font-size:13px;color:#b8d4f5;min-height:1.2em}`;
     m.appendChild(st);
     document.body.appendChild(m);
     const card = m.querySelector(".pp-wal-card");
     if (card) card.onclick = (e) => e.stopPropagation();
     m.querySelector("#pp-wal-close").onclick = (e) => { e.preventDefault(); m.remove(); };
     m.onclick = (e) => { if (e.target === m || e.target.classList.contains("pp-wal-back")) m.remove(); };
-    m.querySelector("#pp-wal-save").onclick = () => {
-      const v = m.querySelector("#pp-wal-input").value.trim();
-      try { localStorage.setItem(key, v); } catch {}
-      m.remove();
+    const input = m.querySelector("#pp-wal-input");
+    const msg = m.querySelector("#pp-wal-msg");
+    const qrBox = m.querySelector("#pp-wal-qr");
+    const live = m.querySelector("#pp-wal-live");
+    m.querySelectorAll("#pp-wal-amts button").forEach((b) => {
+      b.onclick = () => { input.value = b.getAttribute("data-a"); };
+    });
+    async function refreshBal() {
+      try {
+        const r = await fetch("/api/wallet", { credentials: "same-origin", cache: "no-store" });
+        const d = await r.json();
+        if (d && d.ok) live.textContent = "$" + Number(d.balance || 0).toFixed(2);
+        else live.textContent = "$0.00";
+      } catch {
+        live.textContent = "$0.00";
+      }
+    }
+    refreshBal();
+    let pollTimer = null;
+    function stopPoll() { if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
+    m.addEventListener("remove", stopPoll);
+    const obs = new MutationObserver(() => { if (!document.body.contains(m)) { stopPoll(); obs.disconnect(); } });
+    obs.observe(document.body, { childList: true });
+
+    m.querySelector("#pp-wal-save").onclick = async () => {
+      const amount = Number(input.value);
+      if (!(amount >= 1)) { msg.textContent = "Min $1"; msg.style.color = "#f87171"; return; }
+      msg.textContent = "Creating QR…"; msg.style.color = "#b8d4f5";
+      qrBox.hidden = true; qrBox.innerHTML = "";
+      try {
+        const r = await fetch("/api/wallet/topup", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount }),
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) {
+          msg.textContent = d.detail || d.error || "Failed";
+          msg.style.color = "#f87171";
+          return;
+        }
+        msg.textContent = "Scan QR · Order " + d.orderId;
+        msg.style.color = "#5eb0ff";
+        if (d.qrImage) {
+          qrBox.hidden = false;
+          qrBox.innerHTML = `<img src="${d.qrImage}" alt="KHQR"><p style="font-size:12px;color:#8ba3c4">ABA KHQR · $${Number(d.total).toFixed(2)}</p>`;
+        } else if (d.qrString) {
+          qrBox.hidden = false;
+          qrBox.innerHTML = `<p style="word-break:break-all;font-size:11px">${d.qrString}</p>`;
+        }
+        stopPoll();
+        pollTimer = setInterval(async () => {
+          try {
+            const sr = await fetch("/api/wallet/topup/" + encodeURIComponent(d.orderId) + "/status", { credentials: "same-origin" });
+            const sd = await sr.json();
+            if (sd && sd.paid) {
+              stopPoll();
+              live.textContent = "$" + Number(sd.balance || 0).toFixed(2);
+              msg.textContent = "✓ Paid · balance updated";
+              msg.style.color = "#4ade80";
+              const balEl = document.getElementById("pp-wallet-bal");
+              if (balEl) balEl.textContent = "$" + Number(sd.balance || 0).toFixed(2);
+            }
+          } catch (_) {}
+        }, 3000);
+      } catch (e) {
+        msg.textContent = "Network error";
+        msg.style.color = "#f87171";
+      }
     };
   }
 
-  function openMenu(user, anchor) {
+function openMenu(user, anchor) {
     let menu = document.getElementById("pp-account-menu");
     if (menu) menu.remove();
     menu = document.createElement("div");
@@ -151,6 +231,13 @@
     menu.addEventListener("click", (e) => {
       if (e.target === menu) menu.remove();
     });
+    fetch("/api/wallet", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        const el = menu.querySelector("#pp-wallet-bal");
+        if (el && d && d.ok) el.textContent = "$" + Number(d.balance || 0).toFixed(2);
+      })
+      .catch(() => {});
     const walBtn = menu.querySelector("#pp-acc-wallet");
     if (walBtn) {
       walBtn.onclick = (e) => {
