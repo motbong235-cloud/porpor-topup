@@ -879,6 +879,13 @@ app.get("/api/admin/chat/:id", adminAuth, (req, res) => {
   res.json(data);
 });
 
+
+app.post("/api/admin/livechat/wipe", adminAuth, (_req, res) => {
+  const r = liveChat.clearAllThreads();
+  auditLog("chat_clear_all", { via: "livechat_wipe" });
+  res.json({ ok: true, cleared: true, ...r });
+});
+
 app.post("/api/admin/chat/clear-all", adminAuth, (_req, res) => {
   liveChat.clearAllThreads();
   auditLog("chat_clear_all", {});
