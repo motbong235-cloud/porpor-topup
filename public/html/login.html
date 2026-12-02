@@ -1262,80 +1262,72 @@
     <div class="customer-login-brand" aria-hidden="true">
         <img src="img/porpor-logo.svg" alt="" class="customer-login-logo">
     </div>
-    <h1 id="tg-login-title" class="customer-login-title"><svg class="ico" viewBox="0 0 24 24"  aria-hidden="true" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg> Log in</h1>
-    <p class="customer-login-description">Log in with your Telegram account to continue</p>
-    <div id="tg-login-widget" class="tg-login-widget"></div>
+    <h1 id="tg-login-title" class="customer-login-title">ចូលគណនី</h1>
+    <p class="customer-login-description">ចូលដោយប្រើ Telegram ដើម្បីមើលសមតុល្យ ប្រវត្តិទិញ និងបញ្ចូលលុយ</p>
+    <button type="button" id="tg-login-btn" class="tg-btn">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.6 13 1.9 11.5c-1-.3-1-1 .2-1.5L20.4 3c.9-.3 1.7.2 1.5 1.3z"/></svg>
+      <span>ចូលជាមួយ Telegram</span>
+    </button>
     <p id="tg-login-msg" class="tg-login-msg" role="status" hidden></p>
+    <ul class="tg-perks"><li>សុវត្ថិភាព — យើងមិនឃើញពាក្យសម្ងាត់ Telegram របស់អ្នកទេ</li><li>ចូលម្តង ជាប់ ៣០ ថ្ងៃ</li></ul>
+    <details class="tg-alt" id="tg-alt"><summary>ប៊ូតុងមិនដំណើរការ?</summary><div id="tg-login-widget" class="tg-login-widget"></div></details>
     <noscript><p class="tg-login-msg">Telegram login needs JavaScript. Please turn it on and reload.</p></noscript>
 </section>
+<style>
+.tg-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:26px;border:0;border-radius:16px;background:linear-gradient(135deg,#1d6adf,#4aa3ff);color:#fff;font:700 16px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 26px rgba(29,106,223,.45),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s,filter .15s}
+.tg-btn:active{transform:scale(.98)}.tg-btn[disabled]{opacity:.7;cursor:wait}
+.tg-perks{list-style:none;margin:18px 0 0;padding:0;font-size:12.5px;line-height:1.7;color:#bfae92;text-align:left}
+.tg-perks li:before{content:"✓ ";color:#5eb0ff;font-weight:700}
+.tg-alt{margin-top:16px;font-size:13px;color:#bfae92}.tg-alt summary{cursor:pointer;padding:8px}
+.tg-login-widget{margin-top:8px}
+</style>
 <script>
 (function () {
   var box = document.getElementById('tg-login-widget');
   var msg = document.getElementById('tg-login-msg');
-  function fail(text) { msg.textContent = text; msg.hidden = false; }
-  function showOk() {
+  var btn = document.getElementById('tg-login-btn');
+  function fail(text) { msg.textContent = text; msg.hidden = !text; }
+  (function showErr() {
     var q = new URLSearchParams(location.search);
-    if (q.get('tg_login') === 'fail') {
-      var reason = q.get('reason') || 'error';
-      var dom = q.get('domain') || location.hostname;
-      var tip = {
-        bad_hash: 'Bot Token មិនត្រូវ ឬ domain មិន match BotFather',
-        expired: 'Login ផុតកំណត់ — សាកម្ដងទៀត',
-        not_configured: 'ខ្វះ TELEGRAM_BOT_TOKEN លើ Render',
-      }[reason] || reason;
-      fail('Login បរាជ័យ: ' + tip + '. BotFather → /setdomain → ' + dom + ' (គ្មាន https://)');
-    }
-  }
-  showOk();
-  // Preferred: full redirect OAuth (works on mobile)
-  var btn = document.createElement('a');
-  btn.href = '#';
-  btn.className = 'customer-login-provider customer-login-telegram';
-  btn.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:12px;background:#229ed9;color:#fff;font-weight:700;text-decoration:none;margin-bottom:12px';
-  btn.innerHTML = '<span style="font-size:1.2rem">✈</span> Log in with Telegram';
-  btn.addEventListener('click', function (e) {
-    e.preventDefault();
-    fail('');
-    msg.hidden = true;
+    if (q.get('tg_login') !== 'fail') return;
+    var reason = q.get('reason') || 'error';
+    var dom = q.get('domain') || location.hostname;
+    var tip = {
+      bad_hash: 'Bot Token មិនត្រូវ ឬ domain មិន match BotFather',
+      expired: 'Login ផុតកំណត់ — សាកម្ដងទៀត',
+      not_configured: 'ខ្វះ TELEGRAM_BOT_TOKEN លើ Render',
+      no_result: 'Telegram មិនបានបញ្ជូនទិន្នន័យត្រឡប់មកវិញ',
+    }[reason] || reason;
+    fail('Login បរាជ័យ: ' + tip + '. BotFather → /setdomain → ' + dom);
+    document.getElementById('tg-alt').open = true;
+  })();
+  btn.addEventListener('click', function () {
+    fail(''); btn.disabled = true;
     fetch('/api/auth/telegram/start?return_to=' + encodeURIComponent(location.origin + '/'), {
-      credentials: 'include',
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
+      credentials: 'include', headers: { Accept: 'application/json' }, cache: 'no-store',
     })
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (x) {
-        if (!x.ok || !x.d.authorization_url) {
-          return fail((x.d && x.d.error) || 'Telegram login is not ready. Check Bot Token.');
-        }
+        if (!x.ok || !x.d.authorization_url) { btn.disabled = false; return fail((x.d && x.d.error) || 'Telegram login is not ready.'); }
         location.assign(x.d.authorization_url);
       })
-      .catch(function () { fail('Could not start Telegram login. Try again.'); });
+      .catch(function () { btn.disabled = false; fail('មិនអាចចាប់ផ្តើម Login បានទេ។ សាកម្ដងទៀត។'); });
   });
-  box.appendChild(btn);
-  // Also embed official widget (desktop)
+  // Fallback: official widget (query-string callback)
   fetch('/api/auth/telegram/config', { credentials: 'include', cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (!d || !d.ok || !d.botUsername) return;
-      if (!d.hasToken) return fail('Bot Token missing — Admin → Settings → Telegram.');
-      var origin = location.origin;
-      var authUrl = origin + '/api/auth/telegram/callback';
+      if (!d || !d.ok || !d.botUsername || !d.hasToken) return;
       var sc = document.createElement('script');
       sc.src = 'https://telegram.org/js/telegram-widget.js?22';
       sc.async = true;
       sc.setAttribute('data-telegram-login', d.botUsername);
       sc.setAttribute('data-size', 'large');
       sc.setAttribute('data-radius', '12');
-      sc.setAttribute('data-auth-url', authUrl);
+      sc.setAttribute('data-auth-url', location.origin + '/api/auth/telegram/callback');
       sc.setAttribute('data-request-access', 'write');
       box.appendChild(sc);
-      setTimeout(function () {
-        if (!box.querySelector('iframe')) {
-          /* button above still works */
-        }
-      }, 3500);
-    })
-    .catch(function () {});
+    }).catch(function () {});
 })();
 </script>
     </main>
