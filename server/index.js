@@ -1474,10 +1474,10 @@ app.post("/api/wallet/topup", limit("checkout", { limit: 8, windowMs: 60_000 }),
       createdAt: Date.now(),
     });
 
-    // Same rotation as checkout: Render(env) 3× · Settings 1×  (n % 4 → slot 3 = settings)
+    // Wallet top-up: Render 3× · Settings 1× (separate counter from KHQR checkout)
     let chosenKeySource = "env";
     try {
-      const n = Number(getSettings().payRotateN || 0) || 0;
+      const n = Number(getSettings().payRotateWalletN || 0) || 0;
       const slot = ((n % 4) + 4) % 4;
       if (slot === 3 && rielPay.isReady("settings")) chosenKeySource = "settings";
       else chosenKeySource = rielPay.isReady("env") ? "env" : (rielPay.isReady("settings") ? "settings" : "env");
@@ -1531,10 +1531,10 @@ app.post("/api/wallet/topup", limit("checkout", { limit: 8, windowMs: 60_000 }),
       }
       // bump shared rotation counter (same as checkout)
       try {
-        const cur = Number(getSettings().payRotateN || 0) || 0;
-        updateSettings({ payRotateN: cur + 1 });
+        const cur = Number(getSettings().payRotateWalletN || 0) || 0;
+        updateSettings({ payRotateWalletN: cur + 1 });
       } catch (e) {
-        console.warn("[wallet/topup] payRotate bump", e.message);
+        console.warn("[wallet/topup] payRotateWallet bump", e.message);
       }
     }
 
@@ -1902,13 +1902,13 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     }
   }
 
-  /** Pick key: TikTok→settings; else slot (n%4): 0..2 env, 3 settings (Render 3× · Settings 1×) */
+  /** Pick key: TikTok→settings; else KHQR direct (n%5): 0..3 env, 4 settings (Render 4× · Settings 1×) */
   function pickKeySource() {
     if (isTikTokPay) return "settings";
     const n = Number(getSettings().payRotateN || 0) || 0;
-    const slot = ((n % 4) + 4) % 4;
-    // Slot 3 = Admin Settings merchant — only if key exists
-    if (slot === 3 && rielPay.isReady("settings")) return "settings";
+    const slot = ((n % 5) + 5) % 5;
+    // Slot 4 = Admin Settings merchant — only if key exists
+    if (slot === 4 && rielPay.isReady("settings")) return "settings";
     return "env";
   }
 
