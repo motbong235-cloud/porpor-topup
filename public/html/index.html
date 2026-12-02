@@ -3441,7 +3441,7 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
      * - Debounced API calls (300ms)
      * - Minimum 2 characters to search
      */
-    function searchGames() {
+    window.searchGames = function searchGames() {
         return {
             query: "",  // Preserve query text in JavaScript safely.
             results: [],                   // Search results array
@@ -3523,6 +3523,7 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
     <script src="js/home-games.js?v=20261121b" defer></script>
     <script src="js/entrance-animate.js" defer></script>
   <script src="js/pp-livechat.js?v=3" defer></script>
-  <script src="js/pp-auth-ui.js?v=3" defer></script>
+  <script src="js/pp-auth-ui.js?v=4" defer></script>
+  <script src="js/pp-search.js?v=1" defer></script>
 </body>
 </html>

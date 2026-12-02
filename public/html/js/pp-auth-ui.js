@@ -97,7 +97,9 @@
       #pp-wal-close{flex:1;border:0;border-radius:10px;padding:11px;font-weight:700;background:#2d2a29;color:#e8f1ff;cursor:pointer}`;
     m.appendChild(st);
     document.body.appendChild(m);
-    m.querySelector("#pp-wal-close").onclick = () => m.remove();
+    const card = m.querySelector(".pp-wal-card");
+    if (card) card.onclick = (e) => e.stopPropagation();
+    m.querySelector("#pp-wal-close").onclick = (e) => { e.preventDefault(); m.remove(); };
     m.onclick = (e) => { if (e.target === m || e.target.classList.contains("pp-wal-back")) m.remove(); };
     m.querySelector("#pp-wal-save").onclick = () => {
       const v = m.querySelector("#pp-wal-input").value.trim();
@@ -149,6 +151,15 @@
     menu.addEventListener("click", (e) => {
       if (e.target === menu) menu.remove();
     });
+    const walBtn = menu.querySelector("#pp-acc-wallet");
+    if (walBtn) {
+      walBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        menu.remove();
+        openWalletModal(user);
+      };
+    }
     menu.querySelector("#pp-acc-logout").onclick = async () => {
       try {
         await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
