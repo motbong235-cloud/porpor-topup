@@ -879,6 +879,12 @@ app.get("/api/admin/chat/:id", adminAuth, (req, res) => {
   res.json(data);
 });
 
+app.post("/api/admin/chat/clear-all", adminAuth, (_req, res) => {
+  liveChat.clearAllThreads();
+  auditLog("chat_clear_all", {});
+  res.json({ ok: true, cleared: true });
+});
+
 app.post("/api/admin/chat/:id", adminAuth, (req, res) => {
   const type = String(req.body?.type || "text");
   const text = String(req.body?.text || "").trim();
@@ -893,11 +899,6 @@ app.post("/api/admin/chat/:id", adminAuth, (req, res) => {
   res.json({ ok: true, message: msg });
 });
 
-app.post("/api/admin/chat/clear-all", adminAuth, (_req, res) => {
-  liveChat.clearAllThreads();
-  auditLog("chat_clear_all", {});
-  res.json({ ok: true, cleared: true });
-});
 
 app.delete("/api/admin/chat/:id", adminAuth, (req, res) => {
   const ok = liveChat.deleteThread(req.params.id);
