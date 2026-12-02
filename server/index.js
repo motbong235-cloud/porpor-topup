@@ -1322,6 +1322,14 @@ async function resolveTelegramBotId() {
     return _tgBotIdCache.id;
   }
 }
+/** Share the login cookie across apex + www so login survives host changes. */
+function tgCookieDomain(req) {
+  const env = String(process.env.COOKIE_DOMAIN || "").trim();
+  if (env) return env;
+  const host = String(req.headers["x-forwarded-host"] || req.get("host") || "").split(",")[0].trim().split(":")[0].toLowerCase();
+  const m = host.match(/(?:^|\.)(porportopup\.com)$/);
+  return m ? ".porportopup.com" : undefined;
+}
 app.get("/api/auth/telegram/start", limit("tglogin", { limit: 30, windowMs: 60_000 }), async (req, res) => {
   res.set("Cache-Control", "no-store");
   if (!tg.isLoginReady()) return res.status(503).json({ error: "not_configured" });
@@ -1356,6 +1364,7 @@ app.get("/api/auth/telegram/start", limit("tglogin", { limit: 30, windowMs: 60_0
   }
   // Store return path in cookie so callback can bounce user back to game page
   res.cookie("porpor_tg_return", returnTo, {
+    domain: tgCookieDomain(req),
     httpOnly: true,
     sameSite: "lax",
     secure: isProd,
@@ -1376,9 +1385,12 @@ app.get("/api/auth/telegram/start", limit("tglogin", { limit: 30, windowMs: 60_0
   });
 });
 
-function setTgCookie(res, user) {
+function setTgCookie(res, user, req) {
   const token = tg.signTgSession(user);
+  // drop any old host-only cookie so it can't shadow the shared one
+  res.clearCookie("porpor_tg", { path: "/" });
   res.cookie("porpor_tg", token, {
+    domain: req ? tgCookieDomain(req) : undefined,
     httpOnly: true,
     sameSite: "lax",
     secure: isProd,
@@ -1393,13 +1405,26 @@ app.post("/api/auth/telegram", limit("tglogin", { limit: 20, windowMs: 60_000 })
     console.warn("[tg-login]", v.error, req.body?.id);
     return res.status(401).json({ error: v.error || "unauthorized" });
   }
-  setTgCookie(res, v.user);
+  setTgCookie(res, v.user, req);
   auditLog("tg_login", { tgId: v.user.id, username: v.user.username, ip: clientIp(req) });
   res.json({ ok: true, user: v.user });
 });
 
 /** Redirect-based login (more reliable on mobile / when embed widget stays blank) */
 app.get("/api/auth/telegram/callback", limit("tglogin", { limit: 30, windowMs: 60_000 }), (req, res) => {
+  // oauth.telegram.org returns the result in the URL fragment (#tgAuthResult=...), which the
+  // server never sees. Serve a tiny page that reads it and POSTs it to /api/auth/telegram.
+  if (!req.query.hash) {
+    res.set("Cache-Control", "no-store");
+    return res.type("html").send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login…</title>
+<body style="background:#474342;color:#e8f1ff;font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0"><p id="m">កំពុង Login…</p>
+<script>(function(){var m=document.getElementById('m');function bad(r){location.replace('/login.html?tg_login=fail&reason='+encodeURIComponent(r)+'&domain='+encodeURIComponent(location.host));}
+try{var h=new URLSearchParams(location.hash.slice(1)).get('tgAuthResult');if(!h)return bad('no_result');
+var d=JSON.parse(atob(h.replace(/-/g,'+').replace(/_/g,'/')));
+fetch('/api/auth/telegram',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+.then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){if(!x.ok)return bad(x.j&&x.j.error||'fail');location.replace('/?tg_login=ok');}).catch(function(){bad('network')});
+}catch(e){bad('parse')}})();</script></body>`);
+  }
   const v = tg.verifyTelegramLogin(req.query || {});
   if (!v.ok) {
     console.warn("[tg-login-callback]", v.error, req.query?.id);
@@ -1408,7 +1433,7 @@ app.get("/api/auth/telegram/callback", limit("tglogin", { limit: 30, windowMs: 6
       "&domain=" + encodeURIComponent((req.headers["x-forwarded-host"] || req.get("host") || "").toString().split(",")[0].trim())
     );
   }
-  setTgCookie(res, v.user);
+  setTgCookie(res, v.user, req);
   auditLog("tg_login", { tgId: v.user.id, username: v.user.username, ip: clientIp(req), via: "callback" });
   let dest = "/?tg_login=ok";
   try {
@@ -1610,6 +1635,8 @@ app.get("/api/wallet/topup/:id/status", limit("paystatus", { limit: 30, windowMs
 });
 app.post("/api/auth/logout", (req, res) => {
   res.clearCookie("porpor_tg", { path: "/" });
+  const cd = tgCookieDomain(req);
+  if (cd) res.clearCookie("porpor_tg", { path: "/", domain: cd });
   res.json({ ok: true });
 });
 
