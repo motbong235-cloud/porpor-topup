@@ -4,6 +4,12 @@
    hasZone (+ zone label), servers [{value,label}], packs[] grouped by category. */
 (function () {
   "use strict";
+  if (!document.getElementById("pp-kg-notes-css")) {
+    const st = document.createElement("style");
+    st.id = "pp-kg-notes-css";
+    st.textContent = `.kg-notes{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(8,32,68,.55);border:1px solid rgba(29,106,223,.35);color:#b8d4f5;font-size:12px;line-height:1.45}.kg-notes p{margin:0 0 4px}.kg-notes p:last-child{margin:0}`;
+    document.head.appendChild(st);
+  }
 
   const $ = (s, el = document) => el.querySelector(s);
   const root = $("#game-root");
@@ -204,6 +210,7 @@
                 <button type="button" class="checkout-btn checkout-btn--ghost" id="btn-check">${isTT() ? "Check" : "Check ID"}</button>
               </div>
                             <p class="checkout-help ${S.check ? "is-ok" : S.checkSoft ? "is-soft" : "is-err"}" id="check-msg">${S.check ? "✓ " + esc(S.check.nickname) : esc(S.checkMsg)}</p>
+              ${gameNotes() ? `<div class="kg-notes" role="note">${gameNotes().split("\n").map((line) => `<p>${esc(line)}</p>`).join("")}</div>` : ""}
             </div>
             ${hasZone() ? `<div class="checkout-field">
               <label class="checkout-label" for="f-zone">${esc(zoneLabel())}</label>

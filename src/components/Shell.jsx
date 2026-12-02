@@ -199,16 +199,17 @@ export function Shell({ lang, theme, setLang, setTheme, children, settings }) {
 
   const hits = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return games
-      .filter(
-        (g) =>
-          g.open &&
-          (!s ||
-            g.name.toLowerCase().includes(s) ||
-            g.mark.toLowerCase().includes(s) ||
-            g.nameKm.toLowerCase().includes(s)),
-      )
-      .slice(0, 10);
+    const list = Array.isArray(games) ? games : [];
+    return list
+      .filter((g) => {
+        if (g.open === false) return false;
+        if (!s) return true;
+        const blob = [g.id, g.name, g.nameKm, g.mark]
+          .map((x) => String(x || "").toLowerCase())
+          .join(" ");
+        return blob.includes(s);
+      })
+      .slice(0, 12);
   }, [games, q]);
 
   return (

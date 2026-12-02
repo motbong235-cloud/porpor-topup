@@ -1447,13 +1447,13 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
                                      style="display: none;"
                                      class="absolute top-full right-0 left-0 mt-2 bg-daddy-dark-purple rounded-lg shadow-2xl border border-daddy-light-purple/30 overflow-hidden max-h-[70vh] overflow-y-auto">
                                     <template x-for="game in results" :key="game.id">
-                                        <a :href="/game.url || '"
+                                        <a :href="game.url || ('/game/' + game.id)"
                                            :aria-disabled="(!game.status).toString()"
                                            @click="if (!game.status) $event.preventDefault()"
                                            :class="game.status ? 'hover:bg-daddy-purple' : 'opacity-55 grayscale cursor-not-allowed'"
                                            class="flex items-center gap-3 p-3 transition-colors border-b border-daddy-light-purple/10 last:border-0">
                                             <template x-if="game.image_url">
-                                                <img :src="/game.image_url"
+                                                <img :src="game.image_url"
                                                      :alt="game.name"
                                                      class="w-12 h-12 rounded-lg object-cover flex-shrink-0">
                                             </template>
@@ -1547,13 +1547,13 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
                 <p class="text-xs text-daddy-text-darker uppercase font-semibold mb-3 px-1">Results</p>
                 <div class="space-y-2">
                     <template x-for="game in results" :key="game.id">
-                        <a :href="/game.url || '"
+                        <a :href="game.url || ('/game/' + game.id)"
                            :aria-disabled="(!game.status).toString()"
                            @click="if (!game.status) { $event.preventDefault(); return; } mobileSearchOpen = false"
                            :class="game.status ? 'hover:bg-daddy-purple' : 'opacity-55 grayscale cursor-not-allowed'"
                            class="flex items-center gap-3 p-3 bg-daddy-purple/50 rounded-lg transition-colors border border-daddy-light-purple/10">
                             <template x-if="game.image_url">
-                                <img :src="/game.image_url"
+                                <img :src="game.image_url"
                                      :alt="game.name"
                                      class="w-14 h-14 rounded-lg object-cover flex-shrink-0">
                             </template>
@@ -3453,7 +3453,7 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
              * Debounced by Alpine.js @input.debounce.300ms
              */
             async searchGames() {
-                    if (this.query.length < 2) {
+                    if (this.query.trim().length < 1) {
                         this.results = [];
                         this.showResults = false;
                         return;
@@ -3462,12 +3462,14 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
                     this.loading = true;
 
                     try {
-                        const response = await fetch(`/api/search-games?q=${encodeURIComponent(this.query)}`);
-                        this.results = await response.json();
+                        const response = await fetch(`/api/search-games?q=${encodeURIComponent(this.query.trim())}`);
+                        const data = await response.json();
+                        this.results = Array.isArray(data) ? data : [];
                         this.showResults = this.results.length > 0;
                     } catch (error) {
                         console.error('Search error:', error);
                         this.results = [];
+                        this.showResults = false;
                     } finally {
                         this.loading = false;
                     }
@@ -3521,6 +3523,6 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
     <script src="js/home-games.js?v=20261121b" defer></script>
     <script src="js/entrance-animate.js" defer></script>
   <script src="js/pp-livechat.js?v=3" defer></script>
-  <script src="js/pp-auth-ui.js?v=2" defer></script>
+  <script src="js/pp-auth-ui.js?v=3" defer></script>
 </body>
 </html>

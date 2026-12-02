@@ -69,6 +69,43 @@
     });
   }
 
+  function openWalletModal(user) {
+    let m = document.getElementById("pp-wallet-modal");
+    if (m) m.remove();
+    m = document.createElement("div");
+    m.id = "pp-wallet-modal";
+    const key = "pp_wallet_" + (user.id || user.username || "u");
+    let saved = "";
+    try { saved = localStorage.getItem(key) || ""; } catch {}
+    m.innerHTML = `<div class="pp-wal-back"><div class="pp-wal-card">
+      <h3>Add wallet</h3>
+      <p>ភ្ជាប់លេខទូរស័ព្ទ / ABA account សម្រាប់ទទួលប្រាក់</p>
+      <input id="pp-wal-input" type="text" placeholder="ABA / Phone number" value="${saved.replace(/"/g, "&quot;")}">
+      <div class="pp-wal-actions">
+        <button type="button" id="pp-wal-save">Save</button>
+        <button type="button" id="pp-wal-close">Close</button>
+      </div>
+    </div></div>`;
+    const st = document.createElement("style");
+    st.textContent = `#pp-wallet-modal{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+      .pp-wal-card{background:#121820;border:1px solid rgba(29,106,223,.4);border-radius:16px;padding:18px;width:min(360px,92vw)}
+      .pp-wal-card h3{margin:0 0 6px;color:#e8f1ff}
+      .pp-wal-card p{margin:0 0 12px;color:#8ba3c4;font-size:13px}
+      #pp-wal-input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#0b1220;color:#e8f1ff;margin-bottom:12px}
+      .pp-wal-actions{display:flex;gap:8px}
+      #pp-wal-save{flex:1;border:0;border-radius:10px;padding:11px;font-weight:800;background:#1d6adf;color:#fff;cursor:pointer}
+      #pp-wal-close{flex:1;border:0;border-radius:10px;padding:11px;font-weight:700;background:#2d2a29;color:#e8f1ff;cursor:pointer}`;
+    m.appendChild(st);
+    document.body.appendChild(m);
+    m.querySelector("#pp-wal-close").onclick = () => m.remove();
+    m.onclick = (e) => { if (e.target === m || e.target.classList.contains("pp-wal-back")) m.remove(); };
+    m.querySelector("#pp-wal-save").onclick = () => {
+      const v = m.querySelector("#pp-wal-input").value.trim();
+      try { localStorage.setItem(key, v); } catch {}
+      m.remove();
+    };
+  }
+
   function openMenu(user, anchor) {
     let menu = document.getElementById("pp-account-menu");
     if (menu) menu.remove();
@@ -83,6 +120,13 @@
             <p>${user.first_name || ""} ${user.last_name || ""}</p>
           </div>
         </div>
+        <div class="pp-acc-wallet">
+          <div class="pp-acc-wallet-row">
+            <span>Wallet</span>
+            <strong id="pp-wallet-bal">$0.00</strong>
+          </div>
+          <button type="button" id="pp-acc-wallet">Add wallet</button>
+        </div>
         <button type="button" id="pp-acc-logout">Logout</button>
       </div>`;
     const st = document.createElement("style");
@@ -95,6 +139,10 @@
       .pp-acc-card strong{color:#5eb0ff;font-size:14px}
       .pp-acc-card p{margin:2px 0 0;color:#b8d4f5;font-size:12px}
       #pp-acc-logout{width:100%;border:0;border-radius:10px;padding:10px;font-weight:800;cursor:pointer;background:#2d2a29;color:#e8f1ff;border:1px solid rgba(255,255,255,.1)}
+      .pp-acc-wallet{margin:0 0 10px;padding:10px;border-radius:10px;background:rgba(29,106,223,.12);border:1px solid rgba(29,106,223,.28)}
+      .pp-acc-wallet-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#b8d4f5;font-size:12px}
+      .pp-acc-wallet-row strong{color:#e8f1ff;font-size:15px}
+      #pp-acc-wallet{width:100%;border:0;border-radius:10px;padding:9px;font-weight:800;cursor:pointer;background:linear-gradient(90deg,#1d6adf,#5eb0ff);color:#041428}
     `;
     menu.appendChild(st);
     document.body.appendChild(menu);

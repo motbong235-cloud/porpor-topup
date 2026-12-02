@@ -944,6 +944,37 @@ app.post("/api/like", limit("like", { limit: 30, windowMs: 60_000 }), (req, res)
   }
 });
 
+
+/** Alpine header search — shape expected by public/html index (image_url, status, url, code). */
+app.get("/api/search-games", async (req, res) => {
+  try {
+    const q = String(req.query.q || req.query.query || "").trim().toLowerCase();
+    if (q.length < 1) return res.json([]);
+    const settings = getSettings();
+    const games = await catalog.getPublicCatalog(settings);
+    const tgUser = tg.readTgSession(req.cookies?.porpor_tg);
+    const applied = catalog.applyResellerToCatalog(games, settings, tgUser);
+    const list = (applied.games || games || []).filter((g) => {
+      if (g.open === false) return false;
+      const blob = [g.id, g.name, g.nameKm, g.mark, g.code].map((x) => String(x || "").toLowerCase()).join(" ");
+      return blob.includes(q);
+    }).slice(0, 20);
+    res.json(
+      list.map((g) => ({
+        id: g.id,
+        name: g.name || g.nameKm || g.id,
+        code: String(g.mark || g.id || "").slice(0, 8).toUpperCase(),
+        image_url: g.image || g.icon || "",
+        status: g.open !== false,
+        url: "/game/" + encodeURIComponent(g.id),
+      }))
+    );
+  } catch (e) {
+    console.warn("[search-games]", e.message);
+    res.json([]);
+  }
+});
+
 app.get("/api/catalog", async (req, res) => {
   try {
     const settings = getSettings();

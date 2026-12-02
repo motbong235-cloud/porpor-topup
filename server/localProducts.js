@@ -100,8 +100,10 @@ export const DEFAULT_LOCAL_PRODUCTS = [
     banner: "",
     deliveryType: "robux_send",
     requireUsername: true,
-    idHintKm: "បង់រួចទទួល Order ID → ផ្ញើតាម Live Chat → Admin ផ្ញើ Robux (មិន auto)",
-    idHintEn: "After pay get Order ID → Live Chat → Admin sends Robux (not auto)",
+    idHintKm: "បញ្ចូល Username Roblox របស់អ្នកទទួល",
+    idHintEn: "Enter recipient Roblox Username",
+    notesKm: "• បញ្ចូល Roblox Username (មិនមែន Display Name)\n• Robux ចូលគណនីអ្នកក្នុង 1–2 ថ្ងៃ (មិនត្រូវការ Password)\n• ⚠️ អតិបរមា 500 Robux/ថ្ងៃ · លើស 1000 Robux/ថ្ងៃ",
+    notesEn: "• Enter Roblox Username (not Display Name)\n• Robux credited in 1–2 days (no Password needed)\n• ⚠️ Max 500 Robux/day · over 1000 Robux/day limited",
     safetyGuide: {
       enabled: true,
       titleKm: "សូមអានមុនកុម្ម៉ង់",
