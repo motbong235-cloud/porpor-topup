@@ -3252,18 +3252,26 @@ if (fs.existsSync(DIST)) {
       const fp = path.join(htmlRoot, "index.html");
       if (!fs.existsSync(fp)) return next();
       let html = fs.readFileSync(fp, "utf8");
+      let n = 0;
       try {
         const games = await catalog.publicCatalog();
+        n = Array.isArray(games) ? games.length : 0;
         html = injectHomeCatalog(html, games);
+        // marker so we can verify deploy without opening source
+        if (!html.includes("data-pp-ssr=")) {
+          html = html.replace("<body", '<body data-pp-ssr="' + n + '"', 1);
+        }
       } catch (e) {
         console.warn("[home-ssr]", e.message);
       }
       res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
       res.setHeader("Pragma", "no-cache");
+      res.setHeader("X-PP-Home", "ssr-" + n);
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       return res.send(html);
     } catch (e) {
       console.error("[home]", e);
+      res.setHeader("X-PP-Home", "fallback");
       if (!sendHtml(res, "index.html")) return next();
     }
   });
