@@ -3182,6 +3182,64 @@ if (fs.existsSync(DIST)) {
     res.sendFile(fp);
     return true;
   };
+
+  function escHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]),
+    );
+  }
+
+  /** Build static game cards so home works without JS (iOS Safari / blocked scripts). */
+  function ssrGameCards(games, hot) {
+    const list = Array.isArray(games) ? games : [];
+    if (!list.length) {
+      return `<div style="grid-column:1/-1;text-align:center;color:#b8d4f5;padding:20px">No games available</div>`;
+    }
+    return list
+      .map((g) => {
+        const packs = (g.packs || [])
+          .filter((p) => p.inStock !== false)
+          .map((p) => Number(p.price))
+          .filter((n) => n > 0);
+        const from = packs.length ? Math.min(...packs) : null;
+        const mark = escHtml(String(g.name || "?").trim().charAt(0).toUpperCase());
+        const img = g.image
+          ? `<img src="${escHtml(g.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'">`
+          : `<span style="font-size:40px;font-weight:800;color:#5eb0ff;display:flex;align-items:center;justify-content:center;height:100%;width:100%">${mark}</span>`;
+        const badge = hot
+          ? `<span style="position:absolute;top:0;left:0;background:#1d6adf;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-bottom-right-radius:8px;z-index:1">TOP</span>`
+          : "";
+        return `<a class="pp-game-card" href="/game/${encodeURIComponent(g.id)}" style="display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;opacity:1!important;visibility:visible!important">
+  <div class="pp-game-art" style="position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden">${badge}${img}</div>
+  <div class="pp-game-body" style="padding:8px 10px 10px">
+    <div class="pp-game-name" style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8f1ff!important">${escHtml(g.name)}</div>
+    ${from != null ? `<div class="pp-game-from" style="font-size:11px;color:#b8d4f5;margin-top:2px">From $${Number(from).toFixed(2)}</div>` : ""}
+    <span class="pp-game-cta" style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span>
+  </div></a>`;
+      })
+      .join("\n");
+  }
+
+  function injectHomeCatalog(html, games) {
+    const open = (games || []).filter((g) => g && g.open !== false);
+    const trending = open.filter((g) => g.hot || g.famous || g.featured);
+    const trendCards = ssrGameCards(trending.length ? trending : open.slice(0, 8), true);
+    const allCards = ssrGameCards(open, false);
+    let out = html;
+    // Replace empty [data-catalog-grid] insides for trending then all (first match each)
+    out = out.replace(
+      /(<div[^>]*data-catalog-section="trending"[^>]*>[\s\S]*?<section[^>]*data-catalog-grid[^>]*>)([\s\S]*?)(<\/section>)/i,
+      `$1\n${trendCards}\n$3`,
+    );
+    out = out.replace(
+      /(<div[^>]*data-catalog-section="all"[^>]*>[\s\S]*?<section[^>]*data-catalog-grid[^>]*>)([\s\S]*?)(<\/section>)/i,
+      `$1\n${allCards}\n$3`,
+    );
+    // Hide skeletons
+    out = out.replace(/data-catalog-skeleton/g, 'data-catalog-skeleton hidden style="display:none!important"');
+    return out;
+  }
+
   app.use("/html", express.static(htmlRoot, {
     index: false,
     setHeaders: (res, fp) => {
@@ -3189,8 +3247,25 @@ if (fs.existsSync(DIST)) {
       else res.setHeader("Cache-Control", "public, max-age=86400");
     },
   }));
-  app.get(["/", "/index.html"], (req, res, next) => {
-    if (!sendHtml(res, "index.html")) return next();
+  app.get(["/", "/index.html"], async (req, res, next) => {
+    try {
+      const fp = path.join(htmlRoot, "index.html");
+      if (!fs.existsSync(fp)) return next();
+      let html = fs.readFileSync(fp, "utf8");
+      try {
+        const games = await catalog.publicCatalog();
+        html = injectHomeCatalog(html, games);
+      } catch (e) {
+        console.warn("[home-ssr]", e.message);
+      }
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      res.setHeader("Pragma", "no-cache");
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.send(html);
+    } catch (e) {
+      console.error("[home]", e);
+      if (!sendHtml(res, "index.html")) return next();
+    }
   });
   app.get("/login", (req, res, next) => {
     if (!sendHtml(res, "login.html")) return next();
