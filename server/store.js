@@ -130,6 +130,10 @@ export function getSettings() {
   for (const k of LEGACY_KEYS) delete merged[k];
   // Working hours are fixed; also drop the old hours + the old fake sold-counter seed saved in db.json
   merged.deliveryHours = SHOP_HOURS;
+  // Support Telegram is now @kairozen_support — replace the old saved link
+  if (!merged.telegram || /t\.me\/porportopup\/?$/i.test(String(merged.telegram).trim())) {
+    merged.telegram = "https://t.me/kairozen_support";
+  }
   if (Number(merged.tickerSoldBase) === 4000) merged.tickerSoldBase = 0;
   return merged;
 }
