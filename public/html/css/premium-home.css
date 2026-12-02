@@ -20,7 +20,7 @@ section:has(.slide-banner-image){box-shadow:0 30px 70px -36px rgba(59,130,246,.7
 .all-games-heading__row,.featured-heading__row{position:relative}
 .featured-heading__orbit,.all-games-heading__icon-badge,.featured-heading__icon-badge{box-shadow:0 0 0 1px var(--pp-line),0 10px 24px -10px var(--pp-blue)}
 /* game cards */
-.pp-game-card{position:relative;background:linear-gradient(180deg,rgba(18,30,62,.9),rgba(10,17,36,.96))!important;border:1px solid var(--pp-line)!important;border-radius:22px!important;overflow:hidden;box-shadow:0 18px 40px -26px #000,0 1px 0 rgba(255,255,255,.06) inset!important;transition:transform .28s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .28s!important;animation:ppUp .5s both}
+.pp-game-card{position:relative;background:linear-gradient(180deg,rgba(18,30,62,.9),rgba(10,17,36,.96))!important;border:1px solid var(--pp-line)!important;border-radius:22px!important;overflow:hidden;box-shadow:0 18px 40px -26px #000,0 1px 0 rgba(255,255,255,.06) inset!important;transition:transform .28s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .28s!important;animation:none}
 .pp-game-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.1),transparent 35%);opacity:.6}
 .pp-game-card:hover{transform:translateY(-6px)!important;border-color:rgba(96,165,250,.6)!important;box-shadow:0 28px 50px -26px var(--pp-blue),0 0 0 1px rgba(96,165,250,.35)!important}
 .pp-game-art{transition:transform .6s cubic-bezier(.2,.7,.2,1)}.pp-game-card:hover .pp-game-art{transform:scale(1.06)}
@@ -40,3 +40,8 @@ footer a{color:#7db7ff!important}
 header input[type=search],header input[type=text]{background:rgba(255,255,255,.06)!important;border:1px solid var(--pp-line)!important;border-radius:14px!important}
 header input:focus{border-color:var(--pp-blue)!important;box-shadow:0 0 0 4px rgba(59,130,246,.2)!important}
 @media(prefers-reduced-motion:reduce){.pp-game-card{animation:none!important;transition:none!important}}
+
+/* force visible — Safari can leave opacity:0 after failed entrance anim */
+.pp-game-card,.pp-game-name,.pp-game-art{opacity:1!important;visibility:visible!important;transform:none!important}
+.entrance-animate{opacity:1!important;transform:none!important}
+.entrance-animate.is-visible{opacity:1!important}

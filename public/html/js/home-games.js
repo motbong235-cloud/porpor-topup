@@ -11,7 +11,7 @@
     const style = document.createElement("style");
     style.id = "pp-home-games-css";
     style.textContent =
-      ".pp-game-card{display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;min-width:0;opacity:1!important;visibility:visible!important}" +
+      ".pp-game-card{display:block!important;text-decoration:none;color:#e8f1ff!important;background:#121a2b;border:1px solid rgba(29,106,223,.28);border-radius:14px;overflow:hidden;min-width:0;opacity:1!important;visibility:visible!important;animation:none!important;transform:none!important}" +
       ".pp-game-card:hover{border-color:#5eb0ff}" +
       ".pp-game-art{position:relative;aspect-ratio:1/1;background:#0c1220;display:flex;align-items:center;justify-content:center;overflow:hidden}" +
       ".pp-game-art img{width:100%;height:100%;object-fit:cover;display:block}" +

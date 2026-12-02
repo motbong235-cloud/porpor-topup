@@ -3177,7 +3177,8 @@ if (fs.existsSync(DIST)) {
   const sendHtml = (res, name) => {
     const fp = path.join(htmlRoot, name);
     if (!fs.existsSync(fp)) return false;
-    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
     res.sendFile(fp);
     return true;
   };

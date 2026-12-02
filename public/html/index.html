@@ -1348,11 +1348,11 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
 
   <link rel="stylesheet" href="css/porpor-blue-all.css?v=2">
   <link rel="stylesheet" href="css/mobile-ui.css?v=2">
-  <link rel="stylesheet" href="css/premium-home.css?v=1">
+  <link rel="stylesheet" href="css/premium-home.css?v=2">
 <style id="pp-home-force-visible">
-[data-catalog-grid]{opacity:1!important;visibility:visible!important}
-[data-catalog-skeleton]{display:none!important}
-.pp-game-card,.pp-game-name{opacity:1!important;visibility:visible!important}
+[data-catalog-grid],[data-catalog-section],.pp-game-card,.pp-game-name,.pp-game-art,.entrance-animate{opacity:1!important;visibility:visible!important;transform:none!important}
+[data-catalog-skeleton],[data-catalog-loading]{display:none!important}
+.pp-game-card{animation:none!important}
 </style>
 </head>
 
@@ -2657,7 +2657,8 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
                 document.body.style.removeProperty('--install-banner-offset');
             };
 
-            navigator.serviceWorker.register('/sw.js', { scope: '/' })
+            navigator.serviceWorker.getRegistrations().then(function(regs){regs.forEach(function(r){r.update();});}).catch(function(){});
+            navigator.serviceWorker.register('/sw.js?v=20261202b', { scope: '/' })
                 .then(async () => {
                     if (await isInstalled()) {
                         hideBanner();
@@ -3525,7 +3526,51 @@ body.install-app-banner-visible #storefront-footer.storefront-footer--with-suppo
 
     
     <script src="js/site-branding.js" defer></script>
-    <script src="js/home-games.js?v=20261202a" defer></script>
+    
+<script>
+/* Inline catalog bootstrap — works even if deferred home-games.js is blocked/cached */
+(function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]})}
+  function money(n){return "$"+(Number(n)||0).toFixed(2)}
+  function minPrice(g){
+    var ps=(g.packs||[]).filter(function(p){return p.inStock!==false}).map(function(p){return Number(p.price)}).filter(function(n){return n>0});
+    return ps.length?Math.min.apply(null,ps):null;
+  }
+  function card(g,hot){
+    var from=minPrice(g);
+    var mark=esc(String(g.name||"?").trim().charAt(0).toUpperCase());
+    var art=g.image
+      ?'<img src="'+esc(g.image)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">'
+      :'<span style="font-size:36px;font-weight:800;color:#5eb0ff;display:flex;align-items:center;justify-content:center;height:100%">'+mark+'</span>';
+    return '<a href="/game/'+encodeURIComponent(g.id)+'" style="display:block;text-decoration:none;color:#e8f1ff;background:#121a2b;border:1px solid rgba(29,106,223,.3);border-radius:14px;overflow:hidden;opacity:1!important">'
+      +'<div style="aspect-ratio:1;background:#0c1220;position:relative">'+ (hot?'<span style="position:absolute;top:0;left:0;background:#1d6adf;color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-bottom-right-radius:8px;z-index:1">TOP</span>':'') + art +'</div>'
+      +'<div style="padding:8px 10px 10px"><div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(g.name)+'</div>'
+      +(from!=null?'<div style="font-size:11px;color:#b8d4f5;margin-top:2px">From '+money(from)+'</div>':'')
+      +'<span style="display:block;text-align:center;margin-top:8px;padding:7px 0;border-radius:999px;font-weight:800;font-size:12px;color:#041428;background:linear-gradient(90deg,#1d6adf,#5eb0ff)">TOP UP</span></div></a>';
+  }
+  function fill(key, games, hot){
+    var section=document.querySelector('[data-catalog-section="'+key+'"]');
+    if(!section) return;
+    var grid=section.querySelector('[data-catalog-grid]')||section;
+    section.querySelectorAll('[data-catalog-skeleton],[data-catalog-loading]').forEach(function(el){el.hidden=true;el.style.display='none'});
+    grid.innerHTML=games.length?games.map(function(g){return card(g,hot)}).join(''):'<div style="grid-column:1/-1;text-align:center;color:#b8d4f5;padding:16px">No games</div>';
+  }
+  function run(){
+    fetch('/api/catalog',{credentials:'same-origin',cache:'no-store'})
+      .then(function(r){return r.ok?r.json():Promise.reject()})
+      .then(function(d){
+        var open=(d.games||[]).filter(function(g){return g&&g.open!==false});
+        var trending=open.filter(function(g){return g.hot||g.famous||g.featured});
+        fill('trending', trending.length?trending:open.slice(0,8), true);
+        fill('all', open, false);
+      }).catch(function(){});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run);
+  else run();
+})();
+</script>
+
+    <script src="js/home-games.js?v=20261202b" defer></script>
     <script src="js/entrance-animate.js" defer></script>
   <script src="js/pp-livechat.js?v=3" defer></script>
   <script src="js/pp-auth-ui.js?v=7" defer></script>
