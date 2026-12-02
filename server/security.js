@@ -171,20 +171,31 @@ export function globalApiShield(opts = {}) {
   };
 }
 
-/** Scanner / exploit path fragments (WordPress, PHP, CGI, shells, dumps). */
+/** Scanner / exploit path fragments (CMS, env leaks, CGI, shells, dumps). */
 const PROBE_FRAGMENTS = [
+  // WordPress / CMS
   "wp-admin", "wp-login", "wp-content", "wp-includes", "xmlrpc.php",
-  "phpmyadmin", "/pma/", "adminer",
-  "/.env", "/.git", "/.svn", "/.htaccess", "/.aws",
-  "cgi-bin", "php-cgi", "php.cgi",
+  "wordpress", "joomla", "drupal", "magento",
+  // Admin panels / DB tools
+  "phpmyadmin", "/pma/", "adminer", "adminphp",
+  "at-admin", "administrator", "/backend/", "/backend",
+  // Secrets / VCS / cloud
+  "/.env", ".env.", "/.git", "/.svn", "/.hg", "/.htaccess", "/.aws",
+  "docker-compose", "dockerfile", "kubeconfig",
+  "id_rsa", "credentials.json", "secrets.json", "config.json.bak",
+  // CGI / PHP RCE
+  "cgi-bin", "php-cgi", "php.cgi", "phpinfo",
   "vendor/phpunit", "eval-stdin", "pearcmd",
-  "actuator", "manager/html", "/solr",
-  "shell.php", "c99.php", "r57.php", "webshell",
-  "at-admin", "administrator",
-  "backup.sql", "dump.sql", "database.sql",
-  "id_rsa", "credentials.json",
   "allow_url_include", "auto_prepend_file", "php://input",
-  "base64_decode", "shell_exec", "passthru",
+  "base64_decode", "shell_exec", "passthru", "system(",
+  // App servers / frameworks
+  "actuator", "manager/html", "/solr", "struts",
+  "laravel", "telescope", "horizon", "/_debugbar",
+  "server-status", "server-info",
+  // Shells / dumps
+  "shell.php", "c99.php", "r57.php", "webshell", "wso.php",
+  "backup.sql", "dump.sql", "database.sql", ".sql.gz",
+  "web.config", "crossdomain.xml",
 ];
 
 const probeHits = new Map(); // ip -> count
