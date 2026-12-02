@@ -1781,9 +1781,7 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     status: "pending",
     needsManual: pendingManual ? true : !!order.needsManual,
     holdUnpaid: pendingManual ? true : !!order.holdUnpaid,
-    note: pendingManual
-      ? "PENDING · Admin Settings Pay API · មិន auto-paid (រង់ចាំ admin)"
-      : (order.note || ""),
+    note: order.note || "",
   });
   try { bumpPayRotate(); } catch {}
   auditLog("checkout_create", {
@@ -1794,17 +1792,6 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     pendingManual,
   });
   try {
-    if (pendingManual) {
-      tg.notifyChannel(
-        `⏳ <b>PENDING · មិនទាន់បង់ (Admin Pay API)</b>\n` +
-          `🧾 <code>${updated.id}</code>\n` +
-          `🎮 ${updated.gameName || ""} · ${updated.packName || ""}\n` +
-          `💵 <b>$${Number(updated.total || 0).toFixed(2)}</b>\n` +
-          `🔑 keySource: <code>settings</code>\n` +
-          `👤 ${updated.userId || "-"}\n` +
-          `\n⚠️ លំដាប់នេះ <b>មិន auto-paid</b> — admin ផ្ទៀងផ្ទាត់ដោយដៃ`
-      ).catch(() => {});
-    }
     tg.notifyOrder("new", updated).catch(() => {});
   } catch {}
   if (idemRaw) {
