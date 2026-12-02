@@ -1002,7 +1002,41 @@ app.post("/api/verify", limit("verify", { limit: 15, windowMs: 60_000 }), async 
   if (!slug || !playerId) return res.status(400).json({ result: "incomplete", message: "slug and playerId required" });
   try {
     let game = await catalog.findGame(slug);
-    if (!game) return res.status(404).json({ result: "unknown", error: "game_unavailable" });
+    if (!game) {
+      // Fox / Bay2Game games are not in the Khmer storefront — look in the merged public catalog
+      try {
+        game = (await catalog.publicCatalog()).find((g) => String(g.id) === String(slug)) || null;
+      } catch {}
+    }
+    if (!game) return res.status(404).json({ result: "unknown", error: "game_unavailable", message: "Game not found" });
+
+    // Fox Topup: real player lookup
+    if (game.provider === "fox" && foxTopup.isFoxReady()) {
+      try {
+        const d = await foxTopup.checkId(game.foxId || game.slug, playerId, serverId);
+        const x = d && typeof d === "object" ? (d.data && typeof d.data === "object" ? { ...d, ...d.data } : d) : {};
+        const nick = x.nickname || x.username || x.player_name || x.name || x.account_name || x.playerName || "";
+        const bad = x.valid === false || x.success === false || x.found === false || x.status === "error" || x.status === "invalid";
+        if (!bad && (nick || x.valid === true || x.success === true || x.found === true)) {
+          return res.json({ result: "valid", valid: true, nickname: String(nick || playerId), region: x.region || null, provider: "fox" });
+        }
+        if (bad) return res.json({ result: "invalid", valid: false, message: x.message || x.error || "Invalid ID", provider: "fox" });
+        return res.json({ result: "valid", valid: true, soft: true, nickname: String(playerId), message: "ID accepted — you can pay", provider: "fox" });
+      } catch (e) {
+        const st = Number(e.status) || 0;
+        if (st === 400 || st === 404 || st === 422) {
+          return res.json({ result: "invalid", valid: false, message: (e.data && (e.data.message || e.data.error)) || "Invalid ID", provider: "fox" });
+        }
+        console.warn("[verify] fox lookup failed:", e.message);
+        return res.json({ result: "unverified", valid: false, soft: true, nickname: String(playerId), message: "Could not check right now — you can still pay with this ID", provider: "fox" });
+      }
+    }
+    // Bay2Game has no player-lookup endpoint — accept the entered ID
+    if (game.provider === "bay2game") {
+      const raw = String(playerId || "").trim();
+      if (raw.length >= 2) return res.json({ result: "valid", valid: true, soft: true, nickname: raw, message: "ID accepted — you can pay", provider: "bay2game" });
+      return res.json({ result: "invalid", valid: false, message: "Enter a valid ID" });
+    }
     // Closed local product may still be sold via Dino/Khmer on Home — allow Check ID
     if (game.open === false) {
       const slugL0 = String(game.id || slug).toLowerCase();
@@ -1179,7 +1213,15 @@ app.post("/api/verify", limit("verify", { limit: 15, windowMs: 60_000 }), async 
         return res.json({ ...data, result: result === "ok" ? "valid" : result });
       }
     } catch (e) {
-      if (!isRoblox) return res.json({ result: "unknown", error: e.message });
+      if (!isRoblox) {
+        const st = Number(e.status) || 0;
+        if (st === 400 || st === 404 || st === 422) {
+          return res.json({ result: "invalid", valid: false, message: (e.data && (e.data.message || e.data.error)) || "Invalid ID" });
+        }
+        // supplier down / timeout / 5xx: do not block the customer
+        console.warn("[verify] khmer check failed:", slug, e.message);
+        return res.json({ result: "unverified", valid: false, soft: true, nickname: String(playerId), message: "Could not check right now — you can still pay with this ID" });
+      }
     }
 
     if (isRoblox) {
