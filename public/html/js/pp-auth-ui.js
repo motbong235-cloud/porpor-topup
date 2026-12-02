@@ -272,16 +272,40 @@ function openMenu(user, anchor) {
     };
   }
 
+  /* Always-visible wallet chip next to the Login/Profile button → /wallet */
+  function walletChip(bal) {
+    if (location.pathname === "/wallet") return;
+    const anchors = $$(".customer-login-action, a[data-customer-login-open]");
+    anchors.forEach((a) => {
+      let c = a.previousElementSibling && a.previousElementSibling.classList.contains("pp-wal-chip") ? a.previousElementSibling : null;
+      if (!c) {
+        c = document.createElement("a");
+        c.className = "pp-wal-chip";
+        c.href = "/wallet";
+        a.parentNode.insertBefore(c, a);
+      }
+      c.textContent = bal == null ? "Top up" : "$" + Number(bal).toFixed(2) + " +";
+    });
+    if (!document.getElementById("pp-wal-chip-css")) {
+      const st = document.createElement("style");
+      st.id = "pp-wal-chip-css";
+      st.textContent = ".pp-wal-chip{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:36px;padding:0 12px;margin-right:6px;border-radius:999px;background:rgba(29,106,223,.18);border:1px solid rgba(94,176,255,.45);color:#cfe4ff;font:700 13px/1 system-ui,sans-serif;text-decoration:none;white-space:nowrap}.pp-wal-chip:active{transform:scale(.97)}";
+      document.head.appendChild(st);
+    }
+  }
+
   async function refresh() {
     try {
       const r = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
       const d = await r.json();
       paint(d && d.ok && d.user ? d.user : null);
+      walletChip(d && d.ok && d.user && d.wallet ? d.wallet.balance : null);
       if (d && d.ok && d.user) {
         document.documentElement.dataset.tgUser = String(d.user.id || "");
       }
     } catch (_) {
       paint(null);
+      walletChip(null);
     }
   }
 
