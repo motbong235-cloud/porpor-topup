@@ -129,6 +129,18 @@ function GameCard({ g, s, defaultMarkup, isOpen, onToggleOpen, patch }) {
       </div>
 
       <div className="ad-game-guide">
+        <label className="ad-form-grid" style={{ display: "block", marginBottom: 10 }}>
+          <span style={{ display: "block", fontSize: 12, fontWeight: 700, marginBottom: 4, color: "var(--ad-muted, #8ab)" }}>
+            Note ក្រោម username (website) — គ្រប់ service · បន្ទាត់ថ្មី = មួយជួរ
+          </span>
+          <textarea
+            rows={3}
+            style={{ width: "100%", borderRadius: 10, padding: "8px 10px", fontSize: 13 }}
+            value={s.notesKm || ""}
+            placeholder={"• បញ្ចូល ID / Username ឲ្យត្រឹមត្រូវ\n• ពិនិត្យមុនបង់ប្រាក់"}
+            onChange={(e) => patch(g.slug, { notesKm: e.target.value, notesEn: e.target.value })}
+          />
+        </label>
         <GuideEditor value={s.safetyGuide} onChange={(v) => patch(g.slug, { safetyGuide: v })} />
       </div>
 

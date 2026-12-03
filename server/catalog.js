@@ -202,6 +202,8 @@ export async function storefront() {
       open: isOpen,
       showWhenOff: !!s?.showWhenOff,
       safetyGuide: publicGuide(s?.safetyGuide),
+      notesKm: String(s?.notesKm || "").trim(),
+      notesEn: String(s?.notesEn || s?.notesKm || "").trim(),
       hasZone: !!(
         g.hasZone ||
         g.needsZone ||
@@ -214,8 +216,8 @@ export async function storefront() {
       zoneLabelKm: "Zone ID",
       zoneLabelEn: "Zone ID",
       servers: g.servers || [],
-      idHintKm: g.hint,
-      idHintEn: g.hint,
+      idHintKm: String(s?.idHintKm || g.hint || "").trim(),
+      idHintEn: String(s?.idHintEn || s?.idHintKm || g.hint || "").trim(),
       numericId: g.numericId,
       packs: isOpen ? packs : packs, // keep packs for display; checkout blocked by open
     });
@@ -398,6 +400,10 @@ export function sanitizeSelection(input) {
         packPrices[String(pid)] = Math.round(n * 100) / 100;
       }
     }
+    const notesKm = String(v?.notesKm || "").trim().slice(0, 1500);
+    const notesEn = String(v?.notesEn || v?.notesKm || "").trim().slice(0, 1500);
+    const idHintKm = String(v?.idHintKm || "").trim().slice(0, 120);
+    const idHintEn = String(v?.idHintEn || v?.idHintKm || "").trim().slice(0, 120);
     out.games[slug] = {
       enabled: !!v?.enabled,
       showWhenOff: !!v?.showWhenOff,
@@ -413,6 +419,10 @@ export function sanitizeSelection(input) {
       packTags,
       packBonus,
       safetyGuide: cleanGuide(v?.safetyGuide),
+      notesKm: notesKm || undefined,
+      notesEn: notesEn || undefined,
+      idHintKm: idHintKm || undefined,
+      idHintEn: idHintEn || undefined,
     };
   }
   return out;
@@ -519,6 +529,10 @@ export async function foxStorefront() {
       featured: !!(s?.famous || s?.featured),
       provider: "fox",
       safetyGuide: publicGuide(s?.safetyGuide),
+      notesKm: String(s?.notesKm || "").trim(),
+      notesEn: String(s?.notesEn || s?.notesKm || "").trim(),
+      idHintKm: String(s?.idHintKm || "").trim(),
+      idHintEn: String(s?.idHintEn || s?.idHintKm || "").trim(),
       packs,
     });
   }
@@ -583,6 +597,10 @@ export async function b2gStorefront() {
       featured: !!(s.famous || s.featured),
       provider: "bay2game",
       safetyGuide: publicGuide(s.safetyGuide),
+      notesKm: String(s?.notesKm || "").trim(),
+      notesEn: String(s?.notesEn || s?.notesKm || "").trim(),
+      idHintKm: String(s?.idHintKm || "").trim(),
+      idHintEn: String(s?.idHintEn || s?.idHintKm || "").trim(),
       packs,
     });
   }
