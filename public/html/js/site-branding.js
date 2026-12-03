@@ -13,7 +13,7 @@
     const widget = document.querySelector(".floating-support-widget");
     if (!widget) return;
     const links = {
-      telegram: safeLink(s.telegram),
+      telegram: safeLink(s.telegram) || "https://t.me/kairozen_support",
       messenger: safeLink(s.messenger),
     };
     let visible = 0;

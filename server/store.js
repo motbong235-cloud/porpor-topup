@@ -24,7 +24,7 @@ const DEFAULT_SETTINGS = {
   tgChannelId: "-1004493908885",
   announcementKm: "",
   announcementEn: "",
-  supportEmail: "support@porportopup.com",
+  supportEmail: "support@kairozen_support.com",
   maintenance: false,
   /** Site logo (uploaded via Admin → Settings) — "" = use the default "PP" mark */
   logoUrl: "",
@@ -130,9 +130,16 @@ export function getSettings() {
   for (const k of LEGACY_KEYS) delete merged[k];
   // Working hours are fixed; also drop the old hours + the old fake sold-counter seed saved in db.json
   merged.deliveryHours = SHOP_HOURS;
-  // Support Telegram is now @kairozen_support — replace the old saved link
-  if (!merged.telegram || /t\.me\/porportopup\/?$/i.test(String(merged.telegram).trim())) {
-    merged.telegram = "https://t.me/kairozen_support";
+  // Support Telegram: always @kairozen_support (replace any old Porpor / empty / wrong link)
+  {
+    const SUPPORT_TG = "https://t.me/kairozen_support";
+    const tg = String(merged.telegram || "").trim();
+    const isBad =
+      !tg ||
+      /porportopup/i.test(tg) ||
+      /t\.me\/porpor/i.test(tg) ||
+      !/t\.me\/kairozen_support\/?$/i.test(tg);
+    if (isBad) merged.telegram = SUPPORT_TG;
   }
   if (Number(merged.tickerSoldBase) === 4000) merged.tickerSoldBase = 0;
   return merged;
@@ -140,8 +147,18 @@ export function getSettings() {
 
 export function updateSettings(patch) {
   const db = read();
-  db.settings = { ...DEFAULT_SETTINGS, ...db.settings, ...patch };
-  for (const k of LEGACY_KEYS) delete db.settings[k];
+  const next = { ...DEFAULT_SETTINGS, ...db.settings, ...patch };
+  for (const k of LEGACY_KEYS) delete next[k];
+  // Never keep old Porpor support links
+  if (next.telegram != null) {
+    const tg = String(next.telegram || "").trim();
+    if (!tg || /porportopup/i.test(tg) || /t\.me\/porpor/i.test(tg)) {
+      next.telegram = "https://t.me/kairozen_support";
+    } else if (!/^https?:\/\//i.test(tg) && tg) {
+      next.telegram = "https://t.me/" + tg.replace(/^@/, "");
+    }
+  }
+  db.settings = next;
   write(db);
   return db.settings;
 }
