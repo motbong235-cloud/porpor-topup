@@ -60,9 +60,12 @@
   const isTT = () => /tiktok/i.test(String(S.game.id) + " " + String(S.game.name));
   const idLabel = () => (isTT() ? "TikTok @username or video link" : S.game.numericId ? "User ID" : "Player ID");
   const idHint = () => {
-    // Short field hint only — long admin notes belong in notesKm (below input)
+    // Placeholder only (never shown under Player details title)
     const h = String(S.game.idHintEn || S.game.idHintKm || "").trim();
-    if (h.length > 80) return ""; // avoid dumping long text above the input
+    if (!h || h.length > 60) {
+      if (/robux|roblox/i.test(String(S.game.id || "") + String(S.game.name || ""))) return "Roblox username";
+      return "";
+    }
     return h;
   };
   /* Storefront note under username — only from Admin (notesKm / notesEn) */
@@ -214,7 +217,7 @@
                 <div class="kg-chips">${open ? `<span class="kg-chip is-ver">${ICON_CHECK}Verified</span><span class="kg-chip is-inst">${ICON_BOLT}Instant</span><span class="kg-chip is-247">${ICON_HEAD}24/7</span>` : `<span class="kg-chip">Currently unavailable</span>`}</div>
               </div>
             </div>
-            <div class="kg-pd"><span class="kg-pd__ico">${ICON_USER}</span><div><b>Player details</b><small>${esc(hint || "Enter account ID & server")}</small></div></div>
+            <div class="kg-pd"><span class="kg-pd__ico">${ICON_USER}</span><div><b>Player details</b></div></div>
             <div class="checkout-field">
               <div class="checkout-row">
                 <input id="f-user" class="checkout-input" value="${esc(S.userId)}" autocomplete="off" ${g.numericId ? 'inputmode="numeric"' : ""} placeholder="${esc(hint || idLabel())}">

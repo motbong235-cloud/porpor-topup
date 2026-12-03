@@ -100,8 +100,8 @@ export const DEFAULT_LOCAL_PRODUCTS = [
     banner: "",
     deliveryType: "robux_send",
     requireUsername: true,
-    idHintKm: "បញ្ចូល Username Roblox របស់អ្នកទទួល",
-    idHintEn: "Enter recipient Roblox Username",
+    idHintKm: "Roblox username",
+    idHintEn: "Roblox username",
     notesKm: "• បញ្ចូល Roblox Username (មិនមែន Display Name)\n• Robux ចូលគណនីអ្នកក្នុង 1–2 ថ្ងៃ (មិនត្រូវការ Password)\n• ⚠️ អតិបរមា 500 Robux/ថ្ងៃ · លើសពី 1000 Robux/សប្តាហ៍",
     notesEn: "• Enter Roblox Username (not Display Name)\n• Robux credited in 1–2 days (no Password needed)\n• ⚠️ Max 500 Robux/day · over 1000 Robux/week limited",
     safetyGuide: {
@@ -126,8 +126,8 @@ export const DEFAULT_LOCAL_PRODUCTS = [
     hasZone: false,
     servers: [],
     numericId: false,
-    idHintKm: "បញ្ចូល Username Roblox របស់អ្នកទទួល",
-    idHintEn: "Enter recipient Roblox username",
+    idHintKm: "Roblox username",
+    idHintEn: "Roblox username",
     packs: [
       { id: "robux-send-80", name: "80 Robux", nameKm: "80 Robux", price: 0.89, cost: 0.7, category: "Robux", bonus: "" },
       { id: "robux-send-400", name: "400 Robux", nameKm: "400 Robux", price: 4.49, cost: 3.6, category: "Robux", bonus: "" },
