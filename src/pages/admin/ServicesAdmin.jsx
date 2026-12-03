@@ -680,19 +680,27 @@ function LocalServicesPanel() {
                               onChange={(e) => updateAt(i, { blurbKm: e.target.value, blurbEn: e.target.value })}
                             />
                           </label>
-                          {(p.deliveryType === "live_chat" || (!p.deliveryType && needUser)) ? (
-                            <label className="span-2">
-                              Note លើទំព័រ (Live Chat / ដោយដៃ) — អាចកែបាន
-                              <textarea
-                                rows={3}
-                                value={p.idHintKm || ""}
-                                placeholder="យើងខ្ញុំមិនទាមទារ Password… បង់រួចទទួល Order ID រួចផ្ញើតាម Live Chat…"
-                                onChange={(e) =>
-                                  updateAt(i, { idHintKm: e.target.value, idHintEn: e.target.value })
-                                }
-                              />
-                            </label>
-                          ) : null}
+                          <label className="span-2">
+                            Hint ក្នុងប្រអប់ (ខ្លី) — placeholder
+                            <input
+                              value={p.idHintKm || ""}
+                              placeholder="ឧ. បញ្ចូល Username Roblox"
+                              onChange={(e) =>
+                                updateAt(i, { idHintKm: e.target.value, idHintEn: e.target.value })
+                              }
+                            />
+                          </label>
+                          <label className="span-2">
+                            Note ក្រោម username (បង្ហាញលើ website) — Admin កែបាន · បន្ទាត់ថ្មី = មួយ bullet
+                            <textarea
+                              rows={4}
+                              value={p.notesKm || ""}
+                              placeholder={"• បញ្ចូល Roblox Username (មិនមែន Display Name)\n• Robux ចូលក្នុង 1–2 ថ្ងៃ\n• ⚠️ អតិបរមា 500 Robux/ថ្ងៃ"}
+                              onChange={(e) =>
+                                updateAt(i, { notesKm: e.target.value, notesEn: e.target.value })
+                              }
+                            />
+                          </label>
 
                           <GuideEditor value={p.safetyGuide} onChange={(v) => updateAt(i, { safetyGuide: v })} />
                         </div>
