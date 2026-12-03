@@ -130,7 +130,7 @@ try {
 app.use(softBotGate);
 app.use(
   express.json({
-    limit: "1mb",
+    limit: "50mb" /* backups with upload images */,
     // keep the exact bytes of webhook bodies so HMAC signatures can be verified
     verify: (req, _res, buf) => {
       if (String(req.url || "").startsWith("/api/webhook/")) req.rawBody = buf.toString("utf8");

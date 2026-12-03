@@ -427,42 +427,109 @@ export function exportFullBackup() {
   } catch {
     livechat = null;
   }
+  /** File names under uploads/ */
   let uploads = [];
+  /** Actual file bytes as base64 (for server migration restore) */
+  const uploadFiles = {};
+  const MAX_FILE = 3 * 1024 * 1024; // 3MB per file
+  const MAX_TOTAL = 40 * 1024 * 1024; // ~40MB total embedded
+  let totalBytes = 0;
+  const skipped = [];
   try {
     if (fs.existsSync(UPLOAD_DIR)) {
-      uploads = fs.readdirSync(UPLOAD_DIR).filter((f) => !f.startsWith("."));
+      uploads = fs.readdirSync(UPLOAD_DIR).filter((f) => !f.startsWith(".") && !f.endsWith(".tmp"));
+      for (const name of uploads) {
+        try {
+          const fp = path.join(UPLOAD_DIR, name);
+          const st = fs.statSync(fp);
+          if (!st.isFile()) continue;
+          if (st.size > MAX_FILE) {
+            skipped.push({ name, reason: "too_large", size: st.size });
+            continue;
+          }
+          if (totalBytes + st.size > MAX_TOTAL) {
+            skipped.push({ name, reason: "total_limit", size: st.size });
+            continue;
+          }
+          const buf = fs.readFileSync(fp);
+          uploadFiles[name] = buf.toString("base64");
+          totalBytes += st.size;
+        } catch {
+          skipped.push({ name, reason: "read_error" });
+        }
+      }
     }
   } catch {
     uploads = [];
   }
+  // Counts for admin UI
+  const settings = db.settings || {};
+  const serviceStats = {
+    localProducts: Array.isArray(settings.localProducts) ? settings.localProducts.length : 0,
+    orders: Array.isArray(db.orders) ? db.orders.length : 0,
+    giftStockKeys: db.giftStock && typeof db.giftStock === "object" ? Object.keys(db.giftStock).length : 0,
+    resellers: Array.isArray(settings.resellers) ? settings.resellers.length : 0,
+    uploadFilesEmbedded: Object.keys(uploadFiles).length,
+    uploadBytes: totalBytes,
+  };
   return {
-    version: 1,
+    version: 2,
     kind: "porpor-full-backup",
     exportedAt: new Date().toISOString(),
     dataDir: DATA_DIR,
     db,
     livechat,
     uploads,
+    uploadFiles,
+    skippedUploads: skipped,
+    stats: serviceStats,
   };
 }
 
-/** Restore from exportFullBackup payload. Returns summary. */
+/** Restore from exportFullBackup payload. Returns summary. Safe for server migration. */
 export function importFullBackup(payload) {
   if (!payload || typeof payload !== "object") throw new Error("invalid_payload");
   ensure();
-  const summary = { db: false, livechat: false, uploadsListed: 0 };
+  if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
+  const summary = {
+    db: false,
+    livechat: false,
+    uploadsListed: 0,
+    uploadsRestored: 0,
+    uploadsFailed: 0,
+    services: 0,
+    orders: 0,
+  };
+
+  // --- Full db (settings = services, payment flags, resellers, banners, coupons, …) ---
   if (payload.db && typeof payload.db === "object") {
-    write(payload.db);
+    const incoming = payload.db;
+    // Keep structure complete
+    if (!incoming.settings || typeof incoming.settings !== "object") {
+      throw new Error("backup_missing_settings");
+    }
+    write(incoming);
     summary.db = true;
+    summary.services = Array.isArray(incoming.settings?.localProducts)
+      ? incoming.settings.localProducts.length
+      : 0;
+    summary.orders = Array.isArray(incoming.orders) ? incoming.orders.length : 0;
   } else if (payload.settings || payload.orders) {
-    // legacy partial backup from older /api/admin/backup
+    // legacy partial backup
     const db = read();
     if (payload.settings) db.settings = { ...DEFAULT_SETTINGS, ...payload.settings };
     if (Array.isArray(payload.orders)) db.orders = payload.orders;
     if (payload.giftStock && typeof payload.giftStock === "object") db.giftStock = payload.giftStock;
     write(db);
     summary.db = true;
+    summary.services = Array.isArray(db.settings?.localProducts) ? db.settings.localProducts.length : 0;
+    summary.orders = Array.isArray(db.orders) ? db.orders.length : 0;
+  } else {
+    throw new Error("backup_has_no_db");
   }
+
+  // --- Live chat ---
   if (payload.livechat && typeof payload.livechat === "object") {
     const lc = path.join(DATA_DIR, "livechat.json");
     const tmp = lc + ".tmp";
@@ -470,6 +537,31 @@ export function importFullBackup(payload) {
     fs.renameSync(tmp, lc);
     summary.livechat = true;
   }
+
+  // --- Upload files (logos, receipts, service images) ---
   if (Array.isArray(payload.uploads)) summary.uploadsListed = payload.uploads.length;
+  const files = payload.uploadFiles && typeof payload.uploadFiles === "object" ? payload.uploadFiles : {};
+  for (const [name, b64] of Object.entries(files)) {
+    const safe = path.basename(String(name || "")).replace(/[^a-zA-Z0-9._-]/g, "_");
+    if (!safe || safe.startsWith(".")) {
+      summary.uploadsFailed += 1;
+      continue;
+    }
+    try {
+      const buf = Buffer.from(String(b64 || ""), "base64");
+      if (!buf.length || buf.length > 5 * 1024 * 1024) {
+        summary.uploadsFailed += 1;
+        continue;
+      }
+      const dest = path.join(UPLOAD_DIR, safe);
+      const tmp = dest + ".tmp";
+      fs.writeFileSync(tmp, buf);
+      fs.renameSync(tmp, dest);
+      summary.uploadsRestored += 1;
+    } catch {
+      summary.uploadsFailed += 1;
+    }
+  }
+
   return summary;
 }

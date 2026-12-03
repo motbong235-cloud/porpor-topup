@@ -756,11 +756,53 @@ export default function SettingsAdmin() {
       </div>
 
       <section className="ad-card" id="set-backup">
-        <h2>Backup / ទាញ data</h2>
-        <p className="ad-hint">ទាញ file JSON ទុកមុនពេលដូរ server — មាន settings, orders, stock, live chat</p>
-        <a className="ad-btn soft" href="/api/admin/backup" target="_blank" rel="noreferrer">
-          <AIcon name="download" size={15} /> ទាញ Backup ពេញ
-        </a>
+        <h2>Backup / Restore (ផ្លាស់ Server)</h2>
+        <p className="ad-hint">
+          ទាញ JSON ពេញមុនដូរ server — រួមមាន <b>services</b>, settings, orders, stock, live chat, រូប upload។
+          លើ server ថ្មី: login admin → ជ្រើស file → Restore។
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+          <a className="ad-btn soft" href="/api/admin/backup" target="_blank" rel="noreferrer">
+            <AIcon name="download" size={15} /> ទាញ Backup ពេញ
+          </a>
+          <label className="ad-btn soft" style={{ cursor: "pointer" }}>
+            <input
+              type="file"
+              accept="application/json,.json"
+              style={{ display: "none" }}
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (!f) return;
+                if (!window.confirm("Restore backup នេះ? Services / orders / settings នឹងជំនួសទិន្នន័យបច្ចុប្បន្ន។")) return;
+                try {
+                  const text = await f.text();
+                  const payload = JSON.parse(text);
+                  if (payload.kind !== "porpor-full-backup" && !payload.db && !payload.settings) {
+                    alert("File មិនមែន Porpor backup");
+                    return;
+                  }
+                  const j = await api("/api/admin/restore", { method: "POST", body: JSON.stringify(payload) });
+                  const sum = j.summary || {};
+                  alert(
+                    "Restore រួច\n" +
+                      "Services: " + (sum.services ?? "?") + "\n" +
+                      "Orders: " + (sum.orders ?? "?") + "\n" +
+                      "Uploads: " + (sum.uploadsRestored ?? 0) + "\n" +
+                      "Live chat: " + (sum.livechat ? "yes" : "no")
+                  );
+                  window.location.reload();
+                } catch (err) {
+                  alert("Restore error: " + (err?.message || err));
+                }
+              }}
+            />
+            <AIcon name="upload" size={15} /> Restore ពី file JSON
+          </label>
+        </div>
+        <p className="ad-hint" style={{ marginTop: 10 }}>
+          ក្រោយ restore លើ server ថ្មី ត្រូវដាក់ env ដដែល: ADMIN_PASSWORD, TELEGRAM_BOT_TOKEN, payment API keys (Render)។
+        </p>
       </section>
     </form>
   );
