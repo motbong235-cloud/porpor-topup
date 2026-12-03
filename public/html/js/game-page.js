@@ -7,7 +7,7 @@
   if (!document.getElementById("pp-kg-notes-css")) {
     const st = document.createElement("style");
     st.id = "pp-kg-notes-css";
-    st.textContent = `.kg-notes{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(8,32,68,.55);border:1px solid rgba(29,106,223,.35);color:#b8d4f5;font-size:12px;line-height:1.45}.kg-notes p{margin:0 0 4px}.kg-notes p:last-child{margin:0}`;
+    st.textContent = `.kg-notes{margin-top:12px;padding:12px 14px;border-radius:14px;background:#fde8ea;border:1px solid #f5c2c7;color:#9b1c2e;font-size:13px;line-height:1.55}.kg-notes p{margin:0 0 6px;display:flex;gap:6px;align-items:flex-start}.kg-notes p:last-child{margin:0}.kg-notes__ico{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:#e11d48;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}.kg-notes strong{font-weight:700}`;
     document.head.appendChild(st);
   }
 
@@ -60,7 +60,16 @@
   const isTT = () => /tiktok/i.test(String(S.game.id) + " " + String(S.game.name));
   const idLabel = () => (isTT() ? "TikTok @username or video link" : S.game.numericId ? "User ID" : "Player ID");
   const idHint = () => S.game.idHintEn || S.game.idHintKm || "";
-  const gameNotes = () => String((S.game && (S.game.notesEn || S.game.notesKm)) || "").trim();
+  const ROBUX_NOTES_KM = "• បញ្ចូល Roblox Username (មិនមែន Display Name)\n• Robux ចូលគណនីអ្នកក្នុង 1–2 ថ្ងៃ (មិនត្រូវការ Password)\n• ⚠️ អតិបរមា 500 Robux/ថ្ងៃ · លើសពី 1000 Robux/សប្តាហ៍";
+  const gameNotes = () => {
+    const g = S.game;
+    if (!g) return "";
+    const raw = String(g.notesKm || g.notesEn || g.customerNoteKm || g.customerNoteEn || "").trim();
+    if (raw) return raw;
+    const id = String(g.id || "").toLowerCase();
+    if (id.includes("robux") || id.includes("roblox")) return ROBUX_NOTES_KM;
+    return "";
+  };
   const zoneLabel = () => S.game.zoneLabelEn || S.game.zoneLabelKm || "Zone ID";
 
   /* ---------- render ---------- */
@@ -211,7 +220,7 @@
                 <button type="button" class="checkout-btn checkout-btn--ghost" id="btn-check">${isTT() ? "Check" : "Check ID"}</button>
               </div>
                             <p class="checkout-help ${S.check ? "is-ok" : S.checkSoft ? "is-soft" : "is-err"}" id="check-msg">${S.check ? "✓ " + esc(S.check.nickname) : esc(S.checkMsg)}</p>
-              ${gameNotes() ? `<div class="kg-notes" role="note">${gameNotes().split("\n").map((line) => `<p>${esc(line)}</p>`).join("")}</div>` : ""}
+              ${gameNotes() ? `<div class="kg-notes" role="note">${gameNotes().split("\n").filter(Boolean).map((line, i) => `<p>${i === 0 ? `<span class="kg-notes__ico" aria-hidden="true">i</span>` : `<span class="kg-notes__ico" aria-hidden="true" style="visibility:hidden">i</span>`}<span>${esc(line.replace(/^[•\s]+/, "• "))}</span></p>`).join("")}</div>` : ""}
             </div>
             ${hasZone() ? `<div class="checkout-field">
               <label class="checkout-label" for="f-zone">${esc(zoneLabel())}</label>

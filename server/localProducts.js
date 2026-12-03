@@ -102,8 +102,8 @@ export const DEFAULT_LOCAL_PRODUCTS = [
     requireUsername: true,
     idHintKm: "បញ្ចូល Username Roblox របស់អ្នកទទួល",
     idHintEn: "Enter recipient Roblox Username",
-    notesKm: "• បញ្ចូល Roblox Username (មិនមែន Display Name)\n• Robux ចូលគណនីអ្នកក្នុង 1–2 ថ្ងៃ (មិនត្រូវការ Password)\n• ⚠️ អតិបរមា 500 Robux/ថ្ងៃ · លើស 1000 Robux/ថ្ងៃ",
-    notesEn: "• Enter Roblox Username (not Display Name)\n• Robux credited in 1–2 days (no Password needed)\n• ⚠️ Max 500 Robux/day · over 1000 Robux/day limited",
+    notesKm: "• បញ្ចូល Roblox Username (មិនមែន Display Name)\n• Robux ចូលគណនីអ្នកក្នុង 1–2 ថ្ងៃ (មិនត្រូវការ Password)\n• ⚠️ អតិបរមា 500 Robux/ថ្ងៃ · លើសពី 1000 Robux/សប្តាហ៍",
+    notesEn: "• Enter Roblox Username (not Display Name)\n• Robux credited in 1–2 days (no Password needed)\n• ⚠️ Max 500 Robux/day · over 1000 Robux/week limited",
     safetyGuide: {
       enabled: true,
       titleKm: "សូមអានមុនកុម្ម៉ង់",
@@ -301,8 +301,9 @@ function localCatalogAll() {
   return list
     .filter((g) => g && g.id)
     .map((g) => {
-      const dt = normDelivery(g.deliveryType || "stock");
-      const requireUsername = !!g.requireUsername || forced.includes(String(g.id).toLowerCase());
+      const def = DEFAULT_LOCAL_PRODUCTS.find((x) => String(x.id) === String(g.id));
+      const dt = normDelivery(g.deliveryType || (def && def.deliveryType) || "stock");
+      const requireUsername = !!g.requireUsername || !!(def && def.requireUsername) || forced.includes(String(g.id).toLowerCase());
       return {
         id: String(g.id),
         name: String(g.name || g.id),
@@ -336,9 +337,12 @@ function localCatalogAll() {
         supportContact: String(g.supportContact || "https://t.me/kairozen_support").trim().slice(0, 120),
         idHintEn: String(
           g.idHintEn ||
+            (def && def.idHintEn) ||
             (requireUsername ? "Enter your username" : "No username required"),
         ),
-        safetyGuide: cleanGuide(g.safetyGuide, { defaultEnabled: dt === "robux_send" || String(g.id || "").includes("robux") }),
+        notesKm: String(g.notesKm || (def && def.notesKm) || g.customerNoteKm || "").trim().slice(0, 1500),
+        notesEn: String(g.notesEn || (def && def.notesEn) || g.customerNoteEn || "").trim().slice(0, 1500),
+        safetyGuide: cleanGuide(g.safetyGuide || (def && def.safetyGuide), { defaultEnabled: dt === "robux_send" || String(g.id || "").includes("robux") }),
         packs: (Array.isArray(g.packs) ? g.packs : [])
           .map((p) => {
             const id = String(p.id);
