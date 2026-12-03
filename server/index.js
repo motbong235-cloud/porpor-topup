@@ -1976,19 +1976,22 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     if (isTikTokPay) return "settings";
     const n = Number(getSettings().payRotateN || 0) || 0;
     const slot = ((n % 5) + 5) % 5;
-    // Slot 4 = Admin Settings merchant — only if key exists
-    if (slot === 4 && rielPay.isReady("settings")) return "settings";
+    // Slot 4 = Admin Settings merchant (strict — do not silently skip to env)
+    if (slot === 4) return "settings";
     return "env";
   }
 
   chosenKeySource = pickKeySource();
+  const rotateNNow = Number(getSettings().payRotateN || 0) || 0;
+  const rotateSlot = ((rotateNNow % 5) + 5) % 5;
 
   console.log("[checkout] pay-route", {
     orderId: order.id,
     gameId: order.gameId,
     isTikTokPay,
     keySource: chosenKeySource,
-    rotateN: Number(getSettings().payRotateN || 0) || 0,
+    rotateN: rotateNNow,
+    rotateSlot,
     envReady: rielPay.isReady("env"),
     settingsReady: rielPay.isReady("settings"),
   });
@@ -2018,16 +2021,37 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
       });
     }
   } else {
-    // One try primary (rotation slot), one try the other key — do NOT spam 4× same API per order
+    // STRICT rotation:
+    //   - Slot settings → ONLY settings key (no silent fallback to Render)
+    //   - Slot env → env first; fallback settings only if env fails
+    const primary = chosenKeySource;
     const attempts = [];
-    if (chosenKeySource === "settings") {
-      if (rielPay.isReady("settings")) attempts.push("settings");
-      if (rielPay.isReady("env")) attempts.push("env");
+    if (primary === "settings") {
+      attempts.push("settings");
     } else {
-      if (rielPay.isReady("env")) attempts.push("env");
+      attempts.push("env");
+      // soft fallback only when env fails (not when settings was the scheduled slot)
       if (rielPay.isReady("settings")) attempts.push("settings");
     }
-    if (!attempts.length) {
+
+    if (primary === "settings" && !rielPay.isReady("settings")) {
+      console.error("[checkout] settings slot but Admin rielpayApiKey missing — will NOT fall back to Render");
+      updateOrder(order.id, {
+        status: "failed",
+        note: "QR error: settings slot — missing Admin RielPay API key",
+        paymentKeySource: "settings",
+      });
+      return res.status(502).json({
+        error: "qr_failed",
+        detail: "វគ្គ Settings (1/5) · ដាក់ RielPay API Key ក្នុង Admin → Settings ជាមុន",
+        gateway: "rielpay",
+        keySource: "settings",
+        rotateN: rotateNNow,
+        rotateSlot,
+      });
+    }
+
+    if (!attempts.length || (primary === "env" && !rielPay.isReady("env") && !rielPay.isReady("settings"))) {
       updateOrder(order.id, { status: "failed", note: "QR error: no RielPay key (env or settings)" });
       return res.status(502).json({
         error: "qr_failed",
@@ -2043,18 +2067,23 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
       usedGateway = "rielpay";
       if (qr.success) {
         chosenKeySource = src;
+        if (src !== primary) {
+          console.warn("[checkout] used fallback key", { primary, used: src, orderId: order.id });
+        }
         break;
       }
       lastErr = qr.error || lastErr;
       console.warn("[checkout] pay attempt fail", { i, src, err: lastErr });
+      // Settings slot: never fall through to env
+      if (primary === "settings") break;
     }
 
     if (!qr || !qr.success) {
-      console.error("[checkout] all payment attempts failed:", lastErr);
+      console.error("[checkout] payment attempts failed:", lastErr, { primary: chosenKeySource });
       updateOrder(order.id, {
         status: "failed",
-        note: `QR error (rotate): ${lastErr}`,
-        paymentKeySource: chosenKeySource,
+        note: `QR error (rotate ${primary}): ${lastErr}`,
+        paymentKeySource: primary,
         paymentGateway: "rielpay",
       });
       return res.status(502).json({
@@ -2062,7 +2091,9 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
         detail: lastErr,
         code: (qr && qr.code) || "",
         gateway: "rielpay",
-        keySource: chosenKeySource,
+        keySource: primary,
+        rotateN: rotateNNow,
+        rotateSlot,
       });
     }
 
@@ -2732,6 +2763,22 @@ app.get("/api/admin/robux-auto/test", adminAuth, async (_req, res) => {
   } catch (e) {
     res.status(500).json({ error: e.message || String(e) });
   }
+});
+
+app.get("/api/admin/pay-rotate", adminAuth, (_req, res) => {
+  const n = Number(getSettings().payRotateN || 0) || 0;
+  const slot = ((n % 5) + 5) % 5;
+  const next = slot === 4 ? "settings" : "env";
+  res.json({
+    ok: true,
+    payRotateN: n,
+    slot,
+    nextKeySource: next,
+    pattern: "env,env,env,env,settings",
+    envReady: rielPay.isReady("env"),
+    settingsReady: rielPay.isReady("settings"),
+    note: "Slot 0-3 = Render RIELPAY_API_KEY · Slot 4 = Admin Settings rielpayApiKey",
+  });
 });
 
 app.put("/api/admin/settings", adminAuth, (req, res) => {
