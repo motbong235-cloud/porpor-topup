@@ -852,6 +852,7 @@ const B2G_CFG = {
   select: "/api/admin/b2g-selection",
   errHint: "Bay2Game API error — ពិនិត្យ BAY2GAME_API_KEY ក្នុង Render",
   setup: true,
+  envKey: "BAY2GAME_API_KEY",
 };
 const ANAJAK_CFG = {
   label: "Anajak Top Up",
@@ -860,26 +861,30 @@ const ANAJAK_CFG = {
   balance: "/api/admin/anajak/balance",
   select: "/api/admin/anajak-selection",
   errHint: "Anajak API error — ពិនិត្យ ANAJAK_API_KEY + IP whitelist (Render IP)",
-  setup: false,
+  setup: true,
+  envKey: "ANAJAK_API_KEY",
+  extraStep: " · ផ្ញើ Render IP ទៅ Anajak ដើម្បី whitelist",
 };
 
-function B2gSetup({ err, bal, games, sel, enabledCount, onMarkup, onEnableAll }) {
-  const noKey = /not set|not configured/i.test(err || "");
+function B2gSetup({ err, bal, games, sel, enabledCount, onMarkup, onEnableAll, cfg }) {
+  const label = cfg?.label || "Bay2Game";
+  const envKey = cfg?.envKey || "BAY2GAME_API_KEY";
+  const noKey = /not set|not configured|ANAJAK_API_KEY/i.test(err || "");
   const connected = !err && bal && bal.balance != null;
   const hasGames = !!games && games.length > 0;
   const sample = games?.[0]?.packs?.[0];
   const mk = Number(sel.markupPercent) || 0;
   const cost = sample ? Number(sample.cost) || 0 : 0;
   const steps = [
-    { ok: !noKey, t: "ដាក់ API key ក្នុង Render", d: "Render → Environment → BAY2GAME_API_KEY (មិនដាក់ក្នុង chat/repo) រួច Redeploy" },
-    { ok: connected, t: "តភ្ជាប់ជោគជ័យ", d: connected ? `Wallet $${Number(bal.balance).toFixed(2)}${bal.profile?.username ? ` · ${bal.profile.username}` : ""}` : "ចុច «ទាញពី Bay2Game» បន្ទាប់ពី redeploy" },
+    { ok: !noKey && !(err && /not set|not configured/i.test(err)), t: "ដាក់ API key ក្នុង Render", d: `Render → Environment → ${envKey} (មិនដាក់ក្នុង chat/repo) រួច Redeploy` + (cfg?.extraStep || "") },
+    { ok: connected, t: "តភ្ជាប់ជោគជ័យ", d: connected ? `Wallet $${Number(bal.balance).toFixed(2)}${bal.profile?.username ? ` · ${bal.profile.username}` : ""}` : `ចុច «ទាញពី ${label}» បន្ទាប់ពី redeploy` },
     { ok: enabledCount > 0, t: "ជ្រើសហ្គេម + កំណត់ margin", d: enabledCount > 0 ? `កំពុងលក់ ${enabledCount} ហ្គេម` : "ជ្រើស % ខាងក្រោម រួចបើកហ្គេម" },
     { ok: false, t: "សាកល្បងទិញ ១ ដង", d: "ទិញ product តម្លៃទាបពីហាង ដើម្បីបញ្ជាក់ថាដឹកជញ្ជូនបាន" },
   ];
   return (
     <section className="ad-card b2g-setup">
       <div className="b2g-head">
-        <strong>Bay2Game · ដំណើរការរៀបចំ</strong>
+        <strong>{label} · ដំណើរការរៀបចំ</strong>
         <span className={`b2g-badge ${connected ? "ok" : noKey ? "bad" : "wait"}`}>
           {connected ? "● តភ្ជាប់រួច" : noKey ? "● មិនទាន់មាន key" : "● កំពុងពិនិត្យ"}
         </span>
@@ -912,7 +917,7 @@ function B2gSetup({ err, bal, games, sel, enabledCount, onMarkup, onEnableAll })
       {hasGames && sample ? (
         <p className="ad-muted b2g-prev">
           ឧទាហរណ៍៖ {games[0].name} · {sample.name} — ថ្លៃដើម <b>${cost.toFixed(2)}</b> → លក់ <b>${(Math.round(cost * (1 + mk / 100) * 100) / 100).toFixed(2)}</b>
-          {" "}(ចំណេញ ${(Math.round(cost * mk) / 100).toFixed(2)})។ ថ្លៃដើមជា USD ពី Bay2Game។
+          {" "}(ចំណេញ ${(Math.round(cost * mk) / 100).toFixed(2)})។ ថ្លៃដើមជា USD ពី {label}។
         </p>
       ) : null}
     </section>
@@ -943,7 +948,7 @@ function FoxPanel({ cfg = FOX_CFG } = {}) {
       api(cfg.games).then((d) => {
         const list = (d.games || []).map((g) => ({
           ...g,
-          slug: g.slug || g.foxId || g.b2gId || String(g.id || "").replace(/^(fox|b2g)_/, ""),
+          slug: g.slug || g.foxId || g.b2gId || g.anajakId || String(g.id || "").replace(/^(fox|b2g|anajak)_/, ""),
           packs: (g.packs || []).map((p) => ({
             ...p,
             cost: Number(p.cost ?? p.price) || 0,
@@ -960,7 +965,7 @@ function FoxPanel({ cfg = FOX_CFG } = {}) {
         setSavedRev(0);
       }),
       api(cfg.balance).then(setBal).catch(() => setBal(null)),
-    ]).catch((e) => setErr(e.message || cfg.errHint));
+    ]).catch((e) => setErr(e.message || e.data?.error || cfg.errHint));
   }
   useEffect(() => {
     load();
@@ -1070,6 +1075,7 @@ function FoxPanel({ cfg = FOX_CFG } = {}) {
 
       {cfg.setup ? (
         <B2gSetup
+          cfg={cfg}
           err={err}
           bal={bal}
           games={games}

@@ -2566,13 +2566,20 @@ app.get("/api/admin/anajak/balance", adminAuth, async (req, res) => {
 });
 
 app.get("/api/admin/anajak-games", adminAuth, async (req, res) => {
-  if (!anajakTopup.isAnajakReady()) return res.status(503).json({ error: "ANAJAK_API_KEY not set" });
+  if (!anajakTopup.isAnajakReady()) {
+    return res.status(503).json({ error: "ANAJAK_API_KEY not set — Render → Environment → Redeploy" });
+  }
   try {
     const games = await anajakTopup.listGamesGrouped();
     const selection = getSettings().anajakSelection || { markupPercent: 0, games: {} };
     res.json(req.query.raw ? { raw: games, selection } : { games, selection });
   } catch (e) {
-    res.status(502).json({ error: e.message, code: e.code });
+    const msg = e.message || "Anajak API error";
+    // Common: IP not whitelisted
+    const hint = /whitelist|forbidden|403|IP/i.test(msg)
+      ? " — ផ្ញើ Render outbound IP ទៅ Anajak ដើម្បី whitelist"
+      : "";
+    res.status(502).json({ error: msg + hint, code: e.code || "ANAJAK_API" });
   }
 });
 
