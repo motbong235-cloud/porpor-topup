@@ -4,6 +4,7 @@ import { AIcon, api } from "./ui";
 import "./Admin.css";
 import "./AdminTheme.css";
 import "./AdminPro.css";
+import "./AdminDesign.css";
 
 export { api };
 
