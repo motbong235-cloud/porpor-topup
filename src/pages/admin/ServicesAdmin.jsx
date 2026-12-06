@@ -853,6 +853,15 @@ const B2G_CFG = {
   errHint: "Bay2Game API error — ពិនិត្យ BAY2GAME_API_KEY ក្នុង Render",
   setup: true,
 };
+const ANAJAK_CFG = {
+  label: "Anajak Top Up",
+  sub: "Games from Anajak API · enable · markup · anajaktopup.com",
+  games: "/api/admin/anajak-games",
+  balance: "/api/admin/anajak/balance",
+  select: "/api/admin/anajak-selection",
+  errHint: "Anajak API error — ពិនិត្យ ANAJAK_API_KEY + IP whitelist (Render IP)",
+  setup: false,
+};
 
 function B2gSetup({ err, bal, games, sel, enabledCount, onMarkup, onEnableAll }) {
   const noKey = /not set|not configured/i.test(err || "");
@@ -1317,7 +1326,7 @@ export default function ServicesAdmin() {
 
   return (
     <div className="ad-page-services">
-      <PageHead km="សេវាកម្ម" en="Local · Khmer · Fox · Bay2Game" />
+      <PageHead km="សេវាកម្ម" en="Local · Khmer · Fox · Bay2Game · Anajak" />
 
       <div className="ad-svc-tabs" role="tablist">
         <button type="button" role="tab" className={tab === "local" ? "on" : ""} onClick={() => setTab("local")}>
@@ -1332,6 +1341,9 @@ export default function ServicesAdmin() {
         <button type="button" role="tab" className={tab === "b2g" ? "on" : ""} onClick={() => setTab("b2g")}>
           Bay2Game
         </button>
+        <button type="button" role="tab" className={tab === "anajak" ? "on" : ""} onClick={() => setTab("anajak")}>
+          Anajak Top Up
+        </button>
       </div>
 
       {tab === "local" ? <LocalServicesPanel /> : null}
@@ -1339,6 +1351,7 @@ export default function ServicesAdmin() {
       
       {tab === "fox" ? <FoxPanel /> : null}
       {tab === "b2g" ? <FoxPanel key="b2g" cfg={B2G_CFG} /> : null}
+      {tab === "anajak" ? <FoxPanel key="anajak" cfg={ANAJAK_CFG} /> : null}
 
       {tab === "khmer" || tab === "topup" ? (
       <>

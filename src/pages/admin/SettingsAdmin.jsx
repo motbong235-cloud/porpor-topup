@@ -549,19 +549,18 @@ export default function SettingsAdmin() {
           <div>
             <h2>Anajak Top Up</h2>
             <p className="ad-muted" style={{ margin: "4px 0 0" }}>
-              Reseller API · <a href="https://www.anajaktopup.com/" target="_blank" rel="noreferrer">anajaktopup.com</a>
+              Reseller API ·{" "}
+              <a href="https://www.anajaktopup.com/" target="_blank" rel="noreferrer">anajaktopup.com</a>
+              {" "}· បើកហ្គេមនៅ <b>Admin → សេវាកម្ម → Anajak Top Up</b>
             </p>
           </div>
           <span className={`ad-pill ${integStatus?.anajakTopupReady ? "ok" : "off"}`}>
             {integStatus?.anajakTopupReady ? "Ready" : "Not configured"}
           </span>
         </div>
-        <ul className="ad-anajak-points">
-          <li>Env: <code>ANAJAK_API_KEY</code> (Render) · optional <code>ANAJAK_API_URL</code></li>
-          <li>Webhook: <code>/api/webhook/anajak</code> · X-Signature = sha256(body + key)</li>
-          <li>Package ត្រូវមាន <code>productscode</code> + <code>gamecode</code> (ឬ slug)</li>
-          <li>IP whitelist: ផ្ញើ Render outbound IP ទៅ Anajak</li>
-        </ul>
+        <p className="ad-muted" style={{ margin: "0 0 10px", fontSize: 13 }}>
+          Env: <code>ANAJAK_API_KEY</code> · Webhook <code>/api/webhook/anajak</code> · ត្រូវ IP whitelist នៅ Anajak
+        </p>
         <div className="ad-anajak-actions">
           <button
             type="button"
@@ -573,8 +572,8 @@ export default function SettingsAdmin() {
               try {
                 const r = await fetch("/api/admin/anajak/balance", { credentials: "include" });
                 const j = await r.json();
-                if (!r.ok || j.ok === false) throw new Error(j.error || j.msg || `HTTP ${r.status}`);
-                setAnajakInfo(`Balance: $${Number(j.balance ?? j.data?.balance ?? 0).toFixed(2)} ${j.currency || j.data?.currency || "USD"}`);
+                if (!r.ok) throw new Error(j.error || j.msg || `HTTP ${r.status}`);
+                setAnajakInfo(`Balance: $${Number(j.balance ?? 0).toFixed(2)} ${j.currency || "USD"}`);
               } catch (e) {
                 setAnajakInfo(`Error: ${e.message}`);
               } finally {
@@ -584,33 +583,8 @@ export default function SettingsAdmin() {
           >
             {anajakBusy ? "…" : "ពិនិត្យ Balance"}
           </button>
-          <button
-            type="button"
-            className="ad-btn ghost"
-            disabled={anajakBusy}
-            onClick={async () => {
-              setAnajakBusy(true);
-              setAnajakInfo("");
-              try {
-                const r = await fetch("/api/admin/anajak/services", { credentials: "include" });
-                const j = await r.json();
-                if (!r.ok || j.ok === false) throw new Error(j.error || j.msg || `HTTP ${r.status}`);
-                const list = Array.isArray(j.data) ? j.data : (Array.isArray(j.services) ? j.services : []);
-                const n = list.length;
-                setAnajakInfo(`Services: ${n} products` + (n ? ` · e.g. ${list[0]?.service_name || list[0]?.productscode || ""}` : ""));
-              } catch (e) {
-                setAnajakInfo(`Error: ${e.message}`);
-              } finally {
-                setAnajakBusy(false);
-              }
-            }}
-          >
-            Sync service list
-          </button>
         </div>
-        {anajakInfo ? (
-          <pre className="ad-anajak-result">{anajakInfo}</pre>
-        ) : null}
+        {anajakInfo ? <pre className="ad-anajak-result">{anajakInfo}</pre> : null}
       </section>
 
 <section className="ad-card">

@@ -55,6 +55,49 @@ export async function listServices() {
   return Array.isArray(data.data) ? data.data : [];
 }
 
+/** Group flat Anajak products into Fox-style games[{slug,name,packs}] */
+export async function listGamesGrouped() {
+  const items = await listServices();
+  const by = new Map();
+  for (const it of items) {
+    const productscode = String(it.productscode || it.product_code || it.code || it.id || "").trim();
+    if (!productscode) continue;
+    const gamecode = String(it.gamecode || it.game_code || it.category || "other").trim() || "other";
+    const serviceName = String(it.service_name || it.name || productscode).trim();
+    const category = String(it.category || it.gamecode || "Packages").trim();
+    const cost = Number(it.reseller_price ?? it.price ?? it.cost ?? 0);
+    if (!Number.isFinite(cost) || cost <= 0) continue;
+    const status = String(it.status || "active").toLowerCase();
+    if (status && status !== "active") continue;
+    const slug = gamecode.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "other";
+    if (!by.has(slug)) {
+      by.set(slug, {
+        id: `anajak_${slug}`,
+        slug,
+        anajakId: slug,
+        gamecode,
+        name: category && category !== "Packages" ? category : gamecode.replace(/-/g, " "),
+        packs: [],
+      });
+    }
+    const g = by.get(slug);
+    // Prefer human title from first pack's category if game name is slug-like
+    if (it.category && (!g.name || g.name === slug)) g.name = String(it.category);
+    g.packs.push({
+      id: productscode,
+      productscode,
+      name: serviceName,
+      cost,
+      price: cost,
+      category: category || "Packages",
+      inStock: true,
+      gamecode,
+    });
+  }
+  return [...by.values()].filter((g) => g.packs.length).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+
 export async function getBalance() {
   const data = await api("/balance", {});
   return data.data || { balance: 0, currency: "USD" };

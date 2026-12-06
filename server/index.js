@@ -404,6 +404,7 @@ async function fulfillTopup(order) {
     useFox = foxTopup.isFoxReady();
   } else if (pref === "both") {
     const foxSel = settings.foxSelection?.games || {};
+    const anjSel = settings.anajakSelection?.games || {};
     const slug = String(order.gameId || order.foxGame || "");
     const foxEnabled = !!(
       foxSel[slug]?.enabled ||
@@ -412,7 +413,16 @@ async function fulfillTopup(order) {
       order.provider === "fox" ||
       String(order.gameId || "").startsWith("fox_")
     );
+    const anjEnabled = !!(
+      order.topupProvider === "anajak" ||
+      order.provider === "anajak" ||
+      order.anajakProductscode ||
+      String(order.gameId || "").startsWith("anajak_") ||
+      anjSel[slug]?.enabled ||
+      anjSel[String(order.gameId || "").replace(/^anajak_/, "")]?.enabled
+    );
     if (foxEnabled && foxTopup.isFoxReady()) useFox = true;
+    else if (anjEnabled && anajakTopup.isAnajakReady()) useAnajakPref = true;
     else if (khmerTopup.isTopupReady()) useKhmer = true;
     else if (foxTopup.isFoxReady()) useFox = true;
   } else {
@@ -1891,15 +1901,22 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
     foxGame: giftCode ? null : (found.game.provider === "fox" ? (found.game.foxId || String(found.game.id || "").replace(/^fox_/, "")) : null),
     foxProduct: giftCode ? null : (found.game.provider === "fox" ? (found.pack.foxId || found.pack.id) : null),
     b2gProduct: giftCode ? null : (found.game.provider === "bay2game" ? String(found.pack.id) : null),
+    anajakProductscode: giftCode ? null : (found.game.provider === "anajak" ? String(found.pack.productscode || found.pack.id) : null),
+    anajakGamecode: giftCode ? null : (found.game.provider === "anajak" ? String(found.game.gamecode || found.game.slug || "").replace(/^anajak_/, "") : null),
+    productscode: giftCode ? null : (found.game.provider === "anajak" ? String(found.pack.productscode || found.pack.id) : null),
     topupProvider: giftCode
       ? null
       : (found.game.provider === "bay2game"
         ? "bay2game"
-        : found.game.provider === "fox" || String(settings.topupProvider || "").toLowerCase() === "fox"
-          ? "fox"
-          : String(settings.topupProvider || "").toLowerCase() === "both" && found.game.provider === "fox"
+        : found.game.provider === "anajak" || String(settings.topupProvider || "").toLowerCase() === "anajak"
+          ? "anajak"
+          : found.game.provider === "fox" || String(settings.topupProvider || "").toLowerCase() === "fox"
             ? "fox"
-            : null),
+            : String(settings.topupProvider || "").toLowerCase() === "both" && found.game.provider === "fox"
+              ? "fox"
+              : String(settings.topupProvider || "").toLowerCase() === "both" && found.game.provider === "anajak"
+                ? "anajak"
+                : null),
     deliveryType: (() => {
       const dt = String(found.game.deliveryType || "").toLowerCase();
       if (giftCode) {
@@ -2539,13 +2556,38 @@ app.post("/api/webhook/anajak", async (req, res) => {
 
 app.get("/api/admin/anajak/balance", adminAuth, async (req, res) => {
   try {
-    if (!anajakTopup.isAnajakReady()) return res.status(400).json({ ok: false, error: "not_configured" });
+    if (!anajakTopup.isAnajakReady()) return res.status(503).json({ error: "Anajak not configured" });
     const bal = await anajakTopup.getBalance();
-    res.json({ ok: true, ...bal, info: anajakTopup.publicInfo() });
+    const balance = Number(bal.balance ?? bal.data?.balance ?? 0);
+    res.json({ ok: true, balance, currency: bal.currency || bal.data?.currency || "USD", info: anajakTopup.publicInfo() });
   } catch (e) {
-    res.status(502).json({ ok: false, error: e.message });
+    res.status(502).json({ error: e.message });
   }
 });
+
+app.get("/api/admin/anajak-games", adminAuth, async (req, res) => {
+  if (!anajakTopup.isAnajakReady()) return res.status(503).json({ error: "ANAJAK_API_KEY not set" });
+  try {
+    const games = await anajakTopup.listGamesGrouped();
+    const selection = getSettings().anajakSelection || { markupPercent: 0, games: {} };
+    res.json(req.query.raw ? { raw: games, selection } : { games, selection });
+  } catch (e) {
+    res.status(502).json({ error: e.message, code: e.code });
+  }
+});
+
+app.put("/api/admin/anajak-selection", adminAuth, (req, res) => {
+  const body = req.body || {};
+  const cur = getSettings();
+  const anajakSelection = {
+    markupPercent: Number(body.markupPercent) || 0,
+    games: body.games && typeof body.games === "object" ? body.games : (cur.anajakSelection?.games || {}),
+  };
+  updateSettings({ anajakSelection });
+  try { catalog.clearPublicCatalogCache?.(); } catch {}
+  res.json({ ok: true, anajakSelection });
+});
+
 
 app.get("/api/admin/anajak/services", adminAuth, async (req, res) => {
   try {

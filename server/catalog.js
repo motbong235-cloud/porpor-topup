@@ -7,6 +7,7 @@ import { cleanGuide, publicGuide } from "./guide.js";
 import * as khmerTopup from "./khmerTopup.js";
 import * as foxTopup from "./foxTopup.js";
 import * as bay2game from "./bay2game.js";
+import * as anajakTopup from "./anajakTopup.js";
 import { localCatalog, findLocalPack, cleanBanners, DEFAULT_LOCAL_PRODUCTS } from "./localProducts.js";
 
 const TTL = 60_000;
@@ -270,10 +271,11 @@ export async function publicCatalog() {
 }
 
 async function buildPublicCatalog() {
-  const [khmerGames, foxGames, b2gGames] = await Promise.all([
+  const [khmerGames, foxGames, b2gGames, anajakGames] = await Promise.all([
     withDeadline("khmer", storefront),
     withDeadline("fox", foxStorefront),
     withDeadline("b2g", b2gStorefront),
+    withDeadline("anajak", anajakStorefront),
   ]);
 
   let local = localCatalog()
@@ -313,6 +315,12 @@ async function buildPublicCatalog() {
     if (seen.has(id)) continue;
     seen.add(id);
     merged.push({ ...g, packs: g.packs.map(({ cost, ...p }) => p), provider: "bay2game" });
+  }
+  for (const g of anajakGames || []) {
+    const id = String(g.id);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    merged.push({ ...g, packs: g.packs.map(({ cost, ...p }) => p), provider: "anajak" });
   }
   const mergedAll = [...local, ...merged];
   _publicCatCache = { at: Date.now(), games: mergedAll };
@@ -606,3 +614,68 @@ export async function b2gStorefront() {
   }
   return out;
 }
+
+
+/** Anajak Top Up — admin-enabled games (anajakSelection) */
+export async function anajakStorefront() {
+  if (!anajakTopup.isAnajakReady()) return [];
+  const sel = getSettings().anajakSelection || {};
+  const globalMarkup = Number(sel.markupPercent) || 0;
+  let supplier = [];
+  try {
+    supplier = await anajakTopup.listGamesGrouped();
+  } catch (e) {
+    console.warn("[catalog] anajak list failed:", e.message);
+    return [];
+  }
+  const out = [];
+  for (const g of supplier) {
+    const key = g.slug || g.anajakId;
+    const s = sel.games?.[key] || sel.games?.[g.id];
+    if (!s?.enabled) continue;
+    const hasOwn = s.markup !== undefined && s.markup !== null && s.markup !== "" && Number.isFinite(Number(s.markup));
+    const markup = hasOwn ? Number(s.markup) : globalMarkup;
+    const packPrices = s.packPrices || {};
+    const allowed = Array.isArray(s.packages) ? new Set(s.packages.map(String)) : null;
+    const packs = (g.packs || [])
+      .filter((p) => allowed === null || allowed.has(String(p.id)))
+      .map((p) => {
+        const pid = String(p.id);
+        const cost = Number(p.cost) || 0;
+        const fixed = packPrices[pid];
+        const price =
+          fixed != null && Number.isFinite(Number(fixed)) && Number(fixed) >= 0
+            ? Math.round(Number(fixed) * 100) / 100
+            : Math.round(cost * (1 + markup / 100) * 100) / 100;
+        return {
+          ...p,
+          id: pid,
+          productscode: p.productscode || pid,
+          price,
+          cost,
+          bonus: s?.packBonus?.[pid] || p.bonus || "",
+          image: p.image || s?.packImages?.[pid] || g.image || "",
+        };
+      })
+      .filter((p) => p.price > 0);
+    if (!packs.length) continue;
+    out.push({
+      ...g,
+      id: (g.id && String(g.id).startsWith("anajak_")) ? g.id : `anajak_${key}`,
+      anajakId: key,
+      slug: key,
+      name: s?.title || g.name,
+      nameKm: s?.titleKm || g.nameKm || g.name,
+      image: s?.image || g.image || "",
+      open: true,
+      famous: !!(s?.famous || s?.featured),
+      hot: !!(s?.famous || s?.featured),
+      featured: !!(s?.famous || s?.featured),
+      provider: "anajak",
+      hasZone: /mobile.?legends|mlbb|honor.?of.?kings|\bhok\b/i.test(String(g.name) + key),
+      packs,
+    });
+  }
+  return out;
+}
+
