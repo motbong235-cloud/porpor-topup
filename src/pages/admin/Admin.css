@@ -3428,3 +3428,14 @@ html.dark .b2g-dot { background: #3f3f46; color: #e4e4e7; }
 [data-sort="after"] {
   box-shadow: inset 0 -3px 0 0 var(--ad-blue, #1d6adf);
 }
+
+.ad-provider-cards.ad-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 960px) {
+  .ad-provider-cards.ad-provider-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

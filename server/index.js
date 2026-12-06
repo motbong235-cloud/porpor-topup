@@ -40,6 +40,7 @@ import * as liveChat from "./liveChat.js";
 import * as wallet from "./wallet.js";
 import * as khmerTopup from "./khmerTopup.js";
 import * as foxTopup from "./foxTopup.js";
+import * as anajakTopup from "./anajakTopup.js";
 import * as bay2game from "./bay2game.js";
 import * as priceWatch from "./priceWatch.js";
 import * as robloxLookup from "./robloxLookup.js";
@@ -526,6 +527,63 @@ async function fulfillTopup(order) {
     }
   }
 
+  // ── Anajak Top Up ──
+  const useAnajak =
+    anajakTopup.isAnajakReady() &&
+    (order.topupProvider === "anajak" ||
+      order.provider === "anajak" ||
+      order.anajakProductscode ||
+      order.productscode ||
+      String(order.gameId || "").startsWith("anajak_"));
+
+  if (useAnajak) {
+    const productscode = order.anajakProductscode || order.productscode || order.ktPackageId;
+    const gamecode = order.anajakGamecode || order.gamecode || order.gameSlug || order.gameId || "";
+    if (!productscode) {
+      return updateOrder(order.id, {
+        status: "paid",
+        note: "Anajak productscode missing — fulfill manually",
+        needsManual: true,
+      });
+    }
+    const target = order.zoneId
+      ? `${order.userId}|${order.zoneId}`
+      : String(order.userId || order.target || "");
+    const idtrx = String(order.id);
+    const baseUrl = (process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "");
+    const callback = process.env.ANAJAK_CALLBACK || (baseUrl ? baseUrl + "/api/webhook/anajak" : "");
+    updateOrder(order.id, { status: "processing", topupProvider: "anajak" });
+    try {
+      const result = await anajakTopup.placeOrder({
+        productscode,
+        gamecode,
+        target,
+        idtrx,
+        callback: callback.startsWith("http") ? callback : undefined,
+      });
+      const remoteStatus = anajakTopup.summarizeStatus(result.status);
+      return updateOrder(order.id, {
+        status: remoteStatus === "delivered" ? "delivered" : "processing",
+        topupProvider: "anajak",
+        anajakId: result.id || idtrx,
+        anajakStatus: result.status || "processing",
+        providerPaid: true,
+        deliveredAt: remoteStatus === "delivered" ? Date.now() : undefined,
+        note: `Anajak ${result.id || idtrx} · ${result.status || "processing"}`,
+        needsManual: false,
+      });
+    } catch (e) {
+      return updateOrder(order.id, {
+        status: "paid",
+        paidAt: order.paidAt || Date.now(),
+        providerPaid: true,
+        topupProvider: "anajak",
+        note: `Anajak error: ${e.message} — fulfill manually`,
+        needsManual: true,
+      });
+    }
+  }
+
   if (!useKhmer) {
     return updateOrder(order.id, {
       status: "paid",
@@ -682,6 +740,7 @@ app.get("/api/integrations/status", (_req, res) => {
     topupReady: khmerTopup.isTopupReady() || foxTopup.isFoxReady() || bay2game.isBay2GameReady(),
     khmerTopupReady: khmerTopup.isTopupReady(),
     foxTopupReady: foxTopup.isFoxReady(),
+    anajakTopupReady: anajakTopup.isAnajakReady(),
     bay2gameReady: bay2game.isBay2GameReady(),
     topupProvider: s.topupProvider || "khmer",
     autoTopup: !!s.autoTopup,
@@ -2426,6 +2485,72 @@ app.get("/api/checkout/:id/status", limit("paystatus", { limit: 30, windowMs: 60
   }
 
   res.json({ order: publicOrder(order) });
+});
+
+/* ---------- Anajak Top Up webhook ---------- */
+app.post("/api/webhook/anajak", async (req, res) => {
+  try {
+    const raw = req.rawBody || JSON.stringify(req.body || {});
+    const sig = req.get("X-Signature") || req.get("x-signature") || "";
+    if (anajakTopup.isAnajakReady() && sig) {
+      if (!anajakTopup.verifyWebhookSignature(raw, sig)) {
+        console.warn("[anajak webhook] bad signature");
+        return res.status(401).json({ ok: false, error: "invalid_signature" });
+      }
+    }
+    const body = req.body || {};
+    const trx = String(body.trx_id || body.idtrx || body.id || body.order_id || "").trim();
+    const st = anajakTopup.summarizeStatus(body.status);
+    if (!trx) return res.json({ ok: true, matched: false });
+    let order = null;
+    try { order = getOrder(trx); } catch (_) {}
+    if (!order) {
+      console.log("[anajak webhook] no order for", trx);
+      return res.json({ ok: true, matched: false });
+    }
+    if (st === "delivered" && order.status !== "delivered") {
+      const updated = updateOrder(order.id, {
+        status: "delivered",
+        anajakStatus: body.status,
+        deliveredAt: Date.now(),
+        note: body.msg || body.product || order.note || "Anajak delivered",
+        needsManual: false,
+      });
+      try { tg.notifyOrder("delivered", updated || getOrder(order.id)).catch(() => {}); } catch (_) {}
+    } else if (st === "failed") {
+      updateOrder(order.id, {
+        anajakStatus: body.status,
+        note: `Anajak failed: ${body.msg || body.status}`,
+        needsManual: true,
+      });
+    } else {
+      updateOrder(order.id, { anajakStatus: body.status || order.anajakStatus });
+    }
+    return res.json({ ok: true, matched: true });
+  } catch (e) {
+    console.error("[anajak webhook]", e.message);
+    return res.status(200).json({ ok: false });
+  }
+});
+
+app.get("/api/admin/anajak/balance", adminAuth, async (req, res) => {
+  try {
+    if (!anajakTopup.isAnajakReady()) return res.status(400).json({ ok: false, error: "not_configured" });
+    const bal = await anajakTopup.getBalance();
+    res.json({ ok: true, ...bal, info: anajakTopup.publicInfo() });
+  } catch (e) {
+    res.status(502).json({ ok: false, error: e.message });
+  }
+});
+
+app.get("/api/admin/anajak/services", adminAuth, async (req, res) => {
+  try {
+    if (!anajakTopup.isAnajakReady()) return res.status(400).json({ ok: false, error: "not_configured" });
+    const list = await anajakTopup.listServices();
+    res.json({ ok: true, count: list.length, data: list });
+  } catch (e) {
+    res.status(502).json({ ok: false, error: e.message });
+  }
 });
 
 app.get("/api/orders/track", async (req, res) => {

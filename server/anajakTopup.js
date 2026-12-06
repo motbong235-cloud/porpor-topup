@@ -1,0 +1,104 @@
+/**
+ * Anajak Top Up reseller API
+ * Base: https://www.anajaktopup.com/api/v1
+ * Env: ANAJAK_API_KEY, ANAJAK_API_URL, ANAJAK_CALLBACK
+ */
+import crypto from "crypto";
+
+const BASE = (process.env.ANAJAK_API_URL || "https://www.anajaktopup.com/api/v1").replace(/\/$/, "");
+
+function apiKey() {
+  return (process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY || "").trim();
+}
+
+export function isAnajakReady() {
+  return Boolean(apiKey());
+}
+
+async function api(path, body = {}) {
+  if (!isAnajakReady()) {
+    const e = new Error("ANAJAK_API_KEY not set");
+    e.code = "not_configured";
+    throw e;
+  }
+  const payload = { api_key: apiKey(), ...body };
+  const url = `${BASE}${path.startsWith("/") ? path : `/${path}`}`;
+  const r = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "User-Agent": "PorporTopup/1.0 (+anajak)",
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(30000),
+  });
+  const text = await r.text();
+  let data = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { status: false, msg: text.slice(0, 200) || `HTTP ${r.status}` };
+  }
+  if (!r.ok || data.status === false) {
+    const e = new Error(data.msg || data.message || `Anajak HTTP ${r.status}`);
+    e.status = r.status;
+    e.data = data;
+    e.code = "ANAJAK_API";
+    throw e;
+  }
+  return data;
+}
+
+export async function listServices() {
+  const data = await api("/service", {});
+  return Array.isArray(data.data) ? data.data : [];
+}
+
+export async function getBalance() {
+  const data = await api("/balance", {});
+  return data.data || { balance: 0, currency: "USD" };
+}
+
+export async function placeOrder({ productscode, gamecode, target, idtrx, callback }) {
+  const body = {
+    productscode: String(productscode),
+    gamecode: String(gamecode || ""),
+    target: String(target),
+    idtrx: String(idtrx),
+  };
+  const cb = callback || process.env.ANAJAK_CALLBACK || "";
+  if (cb) body.callback = cb;
+  const data = await api("/order", body);
+  return data.data || data;
+}
+
+export async function checkStatus(orderId) {
+  const data = await api("/status", { order_id: String(orderId) });
+  return data.data || data;
+}
+
+export function verifyWebhookSignature(rawBody, signature) {
+  if (!signature || !apiKey()) return false;
+  const expected = crypto.createHash("sha256").update(String(rawBody) + apiKey()).digest("hex");
+  try {
+    const a = Buffer.from(String(signature).toLowerCase());
+    const b = Buffer.from(expected.toLowerCase());
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
+
+export function summarizeStatus(st) {
+  const s = String(st || "").toLowerCase();
+  if (["success", "completed", "done", "delivered"].includes(s)) return "delivered";
+  if (["processing", "pending", "process"].includes(s)) return "processing";
+  if (["failed", "error", "cancel", "cancelled", "refund"].includes(s)) return "failed";
+  return "processing";
+}
+
+export function publicInfo() {
+  return { ready: isAnajakReady(), base: BASE, hasKey: Boolean(apiKey()) };
+}

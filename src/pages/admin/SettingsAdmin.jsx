@@ -549,7 +549,7 @@ export default function SettingsAdmin() {
 
         <div className="ad-provider-split">
           <p className="ad-provider-title">ជ្រើស Top-up provider</p>
-          <div className="ad-provider-cards ad-provider-3">
+          <div className="ad-provider-cards ad-provider-grid">
             {[
               {
                 id: "khmer",
@@ -562,9 +562,14 @@ export default function SettingsAdmin() {
                 desc: "Env: FOX_TOPUP_UID + API_KEY + API_SECRET · topupfoxbot.com",
               },
               {
+                id: "anajak",
+                title: "Anajak Top Up",
+                desc: "Env: ANAJAK_API_KEY · anajaktopup.com · productscode + gamecode",
+              },
+              {
                 id: "both",
                 title: "All providers",
-                desc: "Fox game ដែល enable ប្រើ API របស់វា · ផ្សេងទៀត Khmer",
+                desc: "Fox / Anajak ពេល enable · ផ្សេងទៀត Khmer",
               },
             ].map((opt) => {
               const cur = form.topupProvider || "khmer";
