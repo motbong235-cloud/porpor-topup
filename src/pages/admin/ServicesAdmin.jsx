@@ -856,14 +856,15 @@ const B2G_CFG = {
 };
 const ANAJAK_CFG = {
   label: "Anajak Top Up",
-  sub: "Games from Anajak API · enable · markup · anajaktopup.com",
+  sub: "Games from Anajak API · enable · markup · បំពេញ API key ខាងក្រោម",
   games: "/api/admin/anajak-games",
   balance: "/api/admin/anajak/balance",
   select: "/api/admin/anajak-selection",
-  errHint: "Anajak API error — ពិនិត្យ ANAJAK_API_KEY + IP whitelist (Render IP)",
+  errHint: "Anajak API error — ពិនិត្យ API key ក្នុង tab នេះ + IP whitelist",
   setup: true,
-  envKey: "ANAJAK_API_KEY",
-  extraStep: " · ផ្ញើ Render IP ទៅ Anajak ដើម្បី whitelist",
+  envKey: "ANAJAK_API_KEY (ឬបំពេញក្នុង Admin)",
+  extraStep: " · ឬបំពេញ API key ក្នុងប្រអប់ខាងក្រោម · ផ្ញើ Render IP ទៅ Anajak whitelist",
+  keyForm: true,
 };
 
 function B2gSetup({ err, bal, games, sel, enabledCount, onMarkup, onEnableAll, cfg }) {
@@ -923,6 +924,100 @@ function B2gSetup({ err, bal, games, sel, enabledCount, onMarkup, onEnableAll, c
     </section>
   );
 }
+
+
+function AnajakKeyForm({ onSaved }) {
+  const [key, setKey] = useState("");
+  const [url, setUrl] = useState("https://www.anajaktopup.com/api/v1");
+  const [meta, setMeta] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  function loadCfg() {
+    api("/api/admin/anajak-config")
+      .then((d) => {
+        setMeta(d);
+        if (d.anajakApiUrl) setUrl(d.anajakApiUrl);
+        if (d.hasKey) setKey("••••••••");
+        else setKey("");
+      })
+      .catch((e) => setMsg(e.message || "load failed"));
+  }
+  useEffect(() => {
+    loadCfg();
+  }, []);
+
+  async function save(clear) {
+    setBusy(true);
+    setMsg("");
+    try {
+      const body = { anajakApiUrl: url };
+      if (clear) body.clearKey = true;
+      else if (key && key !== "••••••••") body.anajakApiKey = key;
+      const d = await api("/api/admin/anajak-config", { method: "PUT", body: JSON.stringify(body) });
+      setMeta(d);
+      if (d.hasKey) setKey("••••••••");
+      setMsg(clear ? "លុប key រួច" : "រក្សាទុក API key រួច");
+      toast(clear ? "លុប Anajak key រួច" : "រក្សាទុក Anajak API key រួច", "ok");
+      onSaved?.();
+    } catch (e) {
+      setMsg(e.message || "save failed");
+      toast(e.message || "រក្សាទុកមិនបាន", "bad");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="ad-card ad-anajak-key">
+      <div className="ad-anajak-head" style={{ marginBottom: 12 }}>
+        <div>
+          <strong>API Key · បំពេញក្នុង Admin</strong>
+          <p className="ad-muted" style={{ margin: "4px 0 0", fontSize: 13 }}>
+            ដាក់ key ទីនេះ — មិនចាំបាច់ Render env (បើ env មាន នឹងប្រើជា fallback)
+          </p>
+        </div>
+        <span className={`ad-pill ${meta?.ready ? "ok" : "off"}`}>
+          {meta?.ready ? `Ready · ${meta.source || "admin"}` : "Not configured"}
+        </span>
+      </div>
+      <div className="ad-anajak-fields">
+        <label>
+          <span>API Key</span>
+          <input
+            type="password"
+            autoComplete="off"
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+            placeholder="paste Anajak api_key…"
+          />
+        </label>
+        <label>
+          <span>API URL (optional)</span>
+          <input
+            type="url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="https://www.anajaktopup.com/api/v1"
+          />
+        </label>
+      </div>
+      <div className="ad-anajak-actions" style={{ marginTop: 12 }}>
+        <button type="button" className="ad-btn" disabled={busy} onClick={() => save(false)}>
+          {busy ? "…" : "រក្សាទុក Key"}
+        </button>
+        <button type="button" className="ad-btn ghost" disabled={busy || !meta?.hasKey} onClick={() => save(true)}>
+          លុប Key
+        </button>
+        <button type="button" className="ad-btn soft sm" disabled={busy} onClick={loadCfg}>
+          Refresh
+        </button>
+      </div>
+      {msg ? <p className="ad-muted" style={{ marginTop: 8, fontSize: 13 }}>{msg}</p> : null}
+    </section>
+  );
+}
+
 
 function FoxPanel({ cfg = FOX_CFG } = {}) {
   const [games, setGames] = useState(null);
@@ -1072,6 +1167,8 @@ function FoxPanel({ cfg = FOX_CFG } = {}) {
       <PageHead km={cfg.label} en={cfg.sub}>
         {stateLabel}
       </PageHead>
+
+      {cfg.keyForm ? <AnajakKeyForm onSaved={load} /> : null}
 
       {cfg.setup ? (
         <B2gSetup

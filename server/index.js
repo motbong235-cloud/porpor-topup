@@ -35,6 +35,7 @@ import {
 import * as khmerSystem from "./khmerSystem.js";
 import * as rielPay from "./rielPay.js";
 try { rielPay.bindSettings(() => getSettings()); } catch (_) {}
+try { anajakTopup.bindSettings(() => getSettings()); } catch (_) {}
 import * as khmerSystemPay from "./khmerSystemPay.js";
 import * as liveChat from "./liveChat.js";
 import * as wallet from "./wallet.js";
@@ -2596,6 +2597,44 @@ app.put("/api/admin/anajak-selection", adminAuth, (req, res) => {
 });
 
 
+
+app.get("/api/admin/anajak-config", adminAuth, (_req, res) => {
+  const st = getSettings();
+  const hasAdmin = Boolean(String(st.anajakApiKey || "").trim());
+  const hasEnv = Boolean((process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY || "").trim());
+  res.json({
+    ok: true,
+    hasKey: hasAdmin || hasEnv,
+    source: hasAdmin ? "admin" : hasEnv ? "env" : "none",
+    anajakApiKey: hasAdmin ? "••••••••" : "",
+    anajakApiUrl: st.anajakApiUrl || process.env.ANAJAK_API_URL || "https://www.anajaktopup.com/api/v1",
+    ready: anajakTopup.isAnajakReady(),
+  });
+});
+
+app.put("/api/admin/anajak-config", adminAuth, (req, res) => {
+  const body = req.body || {};
+  const patch = {};
+  const key = body.anajakApiKey != null ? String(body.anajakApiKey).trim() : null;
+  if (key && key !== "••••••••") patch.anajakApiKey = key;
+  if (body.clearKey === true) patch.anajakApiKey = "";
+  if (body.anajakApiUrl != null) {
+    const u = String(body.anajakApiUrl).trim().replace(/\/$/, "");
+    patch.anajakApiUrl = u || "";
+  }
+  if (Object.keys(patch).length) updateSettings(patch);
+  try { catalog.clearPublicCatalogCache?.(); } catch {}
+  const st = getSettings();
+  const hasAdmin = Boolean(String(st.anajakApiKey || "").trim());
+  const hasEnv = Boolean((process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY || "").trim());
+  res.json({
+    ok: true,
+    hasKey: hasAdmin || hasEnv,
+    source: hasAdmin ? "admin" : hasEnv ? "env" : "none",
+    ready: anajakTopup.isAnajakReady(),
+  });
+});
+
 app.get("/api/admin/anajak/services", adminAuth, async (req, res) => {
   try {
     if (!anajakTopup.isAnajakReady()) return res.status(400).json({ ok: false, error: "not_configured" });
@@ -2919,6 +2958,7 @@ app.get("/api/admin/settings", adminAuth, (_req, res) => {
   if (out.robuxCookie) out.robuxCookie = "••••••••";
   if (out.robuxTotpSecret) out.robuxTotpSecret = "••••••••";
   if (out.rielpayApiKey) out.rielpayApiKey = "••••••••";
+  if (out.anajakApiKey) out.anajakApiKey = "••••••••";
   if (out.rielpayWebhookSecret) out.rielpayWebhookSecret = "••••••••";
   // hint UI: env may override
   out._paymentLabel = "ABA PayWay";
@@ -2967,7 +3007,7 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
     "deliveryHours", "tickerSoldBase", "tickerSoldLabel", "resellers", "resellerPrices",
     "tgBotToken", "tgBotUsername", "tgChannelId",
     "robuxAutoEnabled", "robuxCookie", "robuxGroupId", "robuxTotpSecret",
-    "paymentGateway", "rielpayApiKey", "rielpayWebhookSecret",
+    "paymentGateway", "rielpayApiKey", "rielpayWebhookSecret", "anajakApiKey", "anajakApiUrl",
     "specialItems",
   ];
   const patch = {};
@@ -3023,6 +3063,9 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
   // ABA PayWay (RielPay) keys may be set in Admin Settings (or env overrides at runtime)
   if (patch.rielpayApiKey === "" || patch.rielpayApiKey === "••••••••") {
     delete patch.rielpayApiKey; // keep existing
+  }
+  if (patch.anajakApiKey === "" || patch.anajakApiKey === "••••••••") {
+    delete patch.anajakApiKey;
   }
   if (patch.rielpayWebhookSecret === "" || patch.rielpayWebhookSecret === "••••••••") {
     delete patch.rielpayWebhookSecret;

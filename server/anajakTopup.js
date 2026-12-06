@@ -1,18 +1,42 @@
 /**
  * Anajak Top Up reseller API
  * Base: https://www.anajaktopup.com/api/v1
- * Env: ANAJAK_API_KEY, ANAJAK_API_URL, ANAJAK_CALLBACK
+ * Key: Admin Services (anajakApiKey) OR env ANAJAK_API_KEY
  */
 import crypto from "crypto";
 
-const BASE = (process.env.ANAJAK_API_URL || "https://www.anajaktopup.com/api/v1").replace(/\/$/, "");
+let _getSettings = null;
+export function bindSettings(fn) {
+  _getSettings = typeof fn === "function" ? fn : null;
+}
+function settingsBag() {
+  try {
+    return (_getSettings && _getSettings()) || {};
+  } catch {
+    return {};
+  }
+}
+
+function baseUrl() {
+  const fromAdmin = String(settingsBag().anajakApiUrl || "").trim().replace(/\/$/, "");
+  const fromEnv = (process.env.ANAJAK_API_URL || "").trim().replace(/\/$/, "");
+  return fromAdmin || fromEnv || "https://www.anajaktopup.com/api/v1";
+}
 
 function apiKey() {
-  return (process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY || "").trim();
+  const fromAdmin = String(settingsBag().anajakApiKey || "").trim();
+  const fromEnv = (process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY || "").trim();
+  return fromAdmin || fromEnv;
 }
 
 export function isAnajakReady() {
   return Boolean(apiKey());
+}
+
+export function keySource() {
+  if (String(settingsBag().anajakApiKey || "").trim()) return "admin";
+  if ((process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY || "").trim()) return "env";
+  return "none";
 }
 
 async function api(path, body = {}) {
@@ -22,6 +46,7 @@ async function api(path, body = {}) {
     throw e;
   }
   const payload = { api_key: apiKey(), ...body };
+  const BASE = baseUrl();
   const url = `${BASE}${path.startsWith("/") ? path : `/${path}`}`;
   const r = await fetch(url, {
     method: "POST",
@@ -143,5 +168,5 @@ export function summarizeStatus(st) {
 }
 
 export function publicInfo() {
-  return { ready: isAnajakReady(), base: BASE, hasKey: Boolean(apiKey()) };
+  return { ready: isAnajakReady(), base: baseUrl(), hasKey: Boolean(apiKey()), source: keySource() };
 }
