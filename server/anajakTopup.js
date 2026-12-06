@@ -85,15 +85,15 @@ export async function listGamesGrouped() {
   const items = await listServices();
   const by = new Map();
   for (const it of items) {
-    const productscode = String(it.productscode || it.product_code || it.code || it.id || "").trim();
+    const productscode = String(it.productcode || it.productscode || it.product_code || it.code || it.id || "").trim();
     if (!productscode) continue;
     const gamecode = String(it.gamecode || it.game_code || it.category || "other").trim() || "other";
     const serviceName = String(it.service_name || it.name || productscode).trim();
     const category = String(it.category || it.gamecode || "Packages").trim();
     const cost = Number(it.reseller_price ?? it.price ?? it.cost ?? 0);
     if (!Number.isFinite(cost) || cost <= 0) continue;
-    const status = String(it.status || "active").toLowerCase();
-    if (status && status !== "active") continue;
+    const status = String(it.status ?? "active").toLowerCase();
+    if (["inactive", "disabled", "disable", "off", "false", "0", "empty", "out_of_stock", "maintenance"].includes(status)) continue;
     const slug = gamecode.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "other";
     if (!by.has(slug)) {
       by.set(slug, {
@@ -130,6 +130,8 @@ export async function getBalance() {
 
 export async function placeOrder({ productscode, gamecode, target, idtrx, callback }) {
   const body = {
+    // API docs name this field "productcode" (keep legacy alias for safety)
+    productcode: String(productscode),
     productscode: String(productscode),
     gamecode: String(gamecode || ""),
     target: String(target),

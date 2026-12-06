@@ -588,6 +588,16 @@ async function fulfillTopup(order) {
         needsManual: false,
       });
     } catch (e) {
+      if (/idtrx.*exist/i.test(String(e.message || ""))) {
+        // Already sent earlier (retry/double-click): keep processing, webhook will finish it
+        return updateOrder(order.id, {
+          status: "processing",
+          topupProvider: "anajak",
+          providerPaid: true,
+          note: "Anajak: idtrx already exists — waiting webhook",
+          needsManual: false,
+        });
+      }
       return updateOrder(order.id, {
         status: "paid",
         paidAt: order.paidAt || Date.now(),
@@ -2353,11 +2363,10 @@ app.post("/api/webhook/anajak", async (req, res) => {
   try {
     const raw = req.rawBody || JSON.stringify(req.body || {});
     const sig = req.get("X-Signature") || req.get("x-signature") || "";
-    if (anajakTopup.isAnajakReady() && sig) {
-      if (!anajakTopup.verifyWebhookSignature(raw, sig)) {
-        console.warn("[anajak webhook] bad signature");
-        return res.status(401).json({ ok: false, error: "invalid_signature" });
-      }
+    // Signature is mandatory: sha256(raw_body + api_key). Unsigned/forged calls are rejected.
+    if (!anajakTopup.isAnajakReady() || !sig || !req.rawBody || !anajakTopup.verifyWebhookSignature(raw, sig)) {
+      console.warn("[anajak webhook] rejected (missing/bad signature)");
+      return res.status(401).json({ ok: false, error: "invalid_signature" });
     }
     const body = req.body || {};
     const trx = String(body.trx_id || body.idtrx || body.id || body.order_id || "").trim();
@@ -2369,7 +2378,14 @@ app.post("/api/webhook/anajak", async (req, res) => {
       console.log("[anajak webhook] no order for", trx);
       return res.json({ ok: true, matched: false });
     }
-    if (st === "delivered" && order.status !== "delivered") {
+    if (order.topupProvider !== "anajak") {
+      console.warn("[anajak webhook] order is not an Anajak order", order.id);
+      return res.json({ ok: true, matched: false });
+    }
+    if (order.status === "delivered" || order.status === "done") {
+      return res.json({ ok: true, matched: true, duplicate: true });
+    }
+    if (st === "delivered") {
       const updated = updateOrder(order.id, {
         status: "delivered",
         anajakStatus: body.status,
