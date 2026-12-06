@@ -393,11 +393,14 @@ async function fulfillTopup(order) {
     return updateOrder(order.id, { status: "paid", note: "autoTopup disabled — fulfill manually" });
   }
 
-  // Provider: "khmer" | "fox" | "both"
+  // Provider: "khmer" | "fox" | "anajak" | "both"
   const pref = String(settings.topupProvider || order.topupProvider || "khmer").toLowerCase();
   let useFox = false;
   let useKhmer = false;
-  if (pref === "fox") {
+  let useAnajakPref = false;
+  if (pref === "anajak") {
+    useAnajakPref = anajakTopup.isAnajakReady();
+  } else if (pref === "fox") {
     useFox = foxTopup.isFoxReady();
   } else if (pref === "both") {
     const foxSel = settings.foxSelection?.games || {};
@@ -530,7 +533,8 @@ async function fulfillTopup(order) {
   // ── Anajak Top Up ──
   const useAnajak =
     anajakTopup.isAnajakReady() &&
-    (order.topupProvider === "anajak" ||
+    (useAnajakPref ||
+      order.topupProvider === "anajak" ||
       order.provider === "anajak" ||
       order.anajakProductscode ||
       order.productscode ||

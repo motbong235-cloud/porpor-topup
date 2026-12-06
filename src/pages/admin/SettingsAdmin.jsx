@@ -21,6 +21,9 @@ export default function SettingsAdmin() {
   const [testOut, setTestOut] = useState("");
   const [robuxTesting, setRobuxTesting] = useState(false);
   const [robuxTest, setRobuxTest] = useState("");
+  const [anajakBusy, setAnajakBusy] = useState(false);
+  const [anajakInfo, setAnajakInfo] = useState("");
+  const [integStatus, setIntegStatus] = useState(null);
 
   async function testPayment() {
     setTesting(true);
@@ -35,6 +38,10 @@ export default function SettingsAdmin() {
   }
 
   useEffect(() => {
+    fetch("/api/integrations/status", { credentials: "include" })
+      .then((r) => r.json())
+      .then(setIntegStatus)
+      .catch(() => {});
     api("/api/admin/settings")
       .then((s) => setForm({
         ...s,
@@ -537,6 +544,75 @@ export default function SettingsAdmin() {
         ) : null}
       </section>
 
+<section className="ad-card ad-anajak-card">
+        <div className="ad-anajak-head">
+          <div>
+            <h2>Anajak Top Up</h2>
+            <p className="ad-muted" style={{ margin: "4px 0 0" }}>
+              Reseller API · <a href="https://www.anajaktopup.com/" target="_blank" rel="noreferrer">anajaktopup.com</a>
+            </p>
+          </div>
+          <span className={`ad-pill ${integStatus?.anajakTopupReady ? "ok" : "off"}`}>
+            {integStatus?.anajakTopupReady ? "Ready" : "Not configured"}
+          </span>
+        </div>
+        <ul className="ad-anajak-points">
+          <li>Env: <code>ANAJAK_API_KEY</code> (Render) · optional <code>ANAJAK_API_URL</code></li>
+          <li>Webhook: <code>/api/webhook/anajak</code> · X-Signature = sha256(body + key)</li>
+          <li>Package ត្រូវមាន <code>productscode</code> + <code>gamecode</code> (ឬ slug)</li>
+          <li>IP whitelist: ផ្ញើ Render outbound IP ទៅ Anajak</li>
+        </ul>
+        <div className="ad-anajak-actions">
+          <button
+            type="button"
+            className="ad-btn ghost"
+            disabled={anajakBusy}
+            onClick={async () => {
+              setAnajakBusy(true);
+              setAnajakInfo("");
+              try {
+                const r = await fetch("/api/admin/anajak/balance", { credentials: "include" });
+                const j = await r.json();
+                if (!r.ok || j.ok === false) throw new Error(j.error || j.msg || `HTTP ${r.status}`);
+                setAnajakInfo(`Balance: $${Number(j.balance ?? j.data?.balance ?? 0).toFixed(2)} ${j.currency || j.data?.currency || "USD"}`);
+              } catch (e) {
+                setAnajakInfo(`Error: ${e.message}`);
+              } finally {
+                setAnajakBusy(false);
+              }
+            }}
+          >
+            {anajakBusy ? "…" : "ពិនិត្យ Balance"}
+          </button>
+          <button
+            type="button"
+            className="ad-btn ghost"
+            disabled={anajakBusy}
+            onClick={async () => {
+              setAnajakBusy(true);
+              setAnajakInfo("");
+              try {
+                const r = await fetch("/api/admin/anajak/services", { credentials: "include" });
+                const j = await r.json();
+                if (!r.ok || j.ok === false) throw new Error(j.error || j.msg || `HTTP ${r.status}`);
+                const list = Array.isArray(j.data) ? j.data : (Array.isArray(j.services) ? j.services : []);
+                const n = list.length;
+                setAnajakInfo(`Services: ${n} products` + (n ? ` · e.g. ${list[0]?.service_name || list[0]?.productscode || ""}` : ""));
+              } catch (e) {
+                setAnajakInfo(`Error: ${e.message}`);
+              } finally {
+                setAnajakBusy(false);
+              }
+            }}
+          >
+            Sync service list
+          </button>
+        </div>
+        {anajakInfo ? (
+          <pre className="ad-anajak-result">{anajakInfo}</pre>
+        ) : null}
+      </section>
+
 <section className="ad-card">
         <h2>ស្ថានភាពហាង</h2>
         <div className="ad-toggle-row">
@@ -549,7 +625,7 @@ export default function SettingsAdmin() {
 
         <div className="ad-provider-split">
           <p className="ad-provider-title">ជ្រើស Top-up provider</p>
-          <div className="ad-provider-cards ad-provider-grid">
+          <div className="ad-provider-cards ad-provider-4">
             {[
               {
                 id: "khmer",
@@ -564,12 +640,12 @@ export default function SettingsAdmin() {
               {
                 id: "anajak",
                 title: "Anajak Top Up",
-                desc: "Env: ANAJAK_API_KEY · anajaktopup.com · productscode + gamecode",
+                desc: "Env: ANAJAK_API_KEY · anajaktopup.com · productscode លើ package",
               },
               {
                 id: "both",
                 title: "All providers",
-                desc: "Fox / Anajak ពេល enable · ផ្សេងទៀត Khmer",
+                desc: "Fox / Anajak តាម game · ផ្សេងទៀត Khmer",
               },
             ].map((opt) => {
               const cur = form.topupProvider || "khmer";
@@ -592,7 +668,7 @@ export default function SettingsAdmin() {
             })}
           </div>
           <p className="ad-muted" style={{ marginTop: 8 }}>
-            ចុចជ្រើស → រួចចុច <b>រក្សាទុកការកំណត់</b>។ Both = Fox សម្រាប់ game ដែល enable ក្នុង tab រៀងៗ · ផ្សេងទៀត Khmer។
+            ចុចជ្រើស → រួចចុច <b>រក្សាទុកការកំណត់</b>។ Anajak = ប្រើ ANAJAK_API_KEY + productscode លើ package។ Both = Fox/Anajak តាម game · ផ្សេងទៀត Khmer។
           </p>
         </div>
         <div className="ad-toggle-row">
