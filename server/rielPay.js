@@ -52,27 +52,20 @@ function settingsBag() {
  * - auto: env only (do not mix TikTok merchant key)
  */
 export function apiKey(source = "auto") {
-  const fromAdmin = clean(settingsBag().rielpayApiKey || "");
-  const fromEnv = clean(process.env.RIELPAY_API_KEY || "");
-  if (source === "settings") return fromAdmin;
-  if (source === "env") return fromEnv;
-  return fromEnv;
+  // Single payment key: Render env RIELPAY_API_KEY only (Admin Settings key is ignored).
+  void source;
+  return clean(process.env.RIELPAY_API_KEY || "");
 }
 
 export function webhookSecret(source = "auto") {
-  const fromAdmin = clean(settingsBag().rielpayWebhookSecret || "");
-  const fromEnv = clean(process.env.RIELPAY_WEBHOOK_SECRET || "");
-  if (source === "settings") return fromAdmin;
-  if (source === "env") return fromEnv;
-  // Prefer env; fall back to admin so TikTok webhooks still verify
-  return fromEnv || fromAdmin;
+  void source;
+  return clean(process.env.RIELPAY_WEBHOOK_SECRET || "");
 }
 
 /** Secrets to try when verifying webhooks (order/env + TikTok settings). */
 export function webhookSecrets() {
-  const a = clean(settingsBag().rielpayWebhookSecret || "");
   const e = clean(process.env.RIELPAY_WEBHOOK_SECRET || "");
-  return [...new Set([e, a].filter(Boolean))];
+  return e ? [e] : [];
 }
 
 export function isReady(source = "auto") {
