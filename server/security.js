@@ -202,6 +202,141 @@ export function globalApiShield(opts = {}) {
   };
 }
 
+/**
+ * Limit concurrent in-flight requests per IP (slowloris / connection flood).
+ * Extreme concurrency → progressive lock.
+ */
+const inFlight = new Map(); // ip -> count
+
+export function concurrencyGuard({ max = 30 } = {}) {
+  const maxN = Math.max(5, Number(max) || 30);
+  return (req, res, next) => {
+    const ip = clientIp(req);
+    if (isIpLocked(ip)) {
+      const until = ipLocks.get(ip) || now() + 60_000;
+      const retryAfter = Math.max(1, Math.ceil((until - now()) / 1000));
+      res.setHeader("Retry-After", String(retryAfter));
+      return res.status(429).json({ error: "ip_locked", retryAfter });
+    }
+    const n = (inFlight.get(ip) || 0) + 1;
+    if (n > maxN) {
+      auditLog("concurrency_limited", { ip, n, path: req.path });
+      if (n > maxN * 2) {
+        const large = n > maxN * 4;
+        const prog = progressiveLockMinutes(ip, large ? 360 : 120, large ? 168 : 72);
+        lockIp(ip, prog.minutes, large ? "ddos_large" : "concurrency_flood");
+        maybeAlert(
+          `conc:${ip}`,
+          `🚨 <b>PORPOR ${large ? "LARGE DDoS" : "CONNECTION FLOOD"}</b>\n` +
+            `🌐 IP: <code>${ip}</code>\n` +
+            `🔗 ${req.method} <code>${String(req.path || "").slice(0, 100)}</code>\n` +
+            `📊 Concurrent: <b>${n}</b> (limit ${maxN})\n` +
+            `📈 Strike <b>#${prog.strikes}</b>\n` +
+            `🛡 IP LOCKED <b>${prog.minutes}</b> min\n` +
+            `💻 <code>${clientUa(req).slice(0, 100)}</code>\n` +
+            `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
+        );
+      }
+      res.setHeader("Retry-After", "5");
+      return res.status(429).json({ error: "rate_limited", retryAfter: 5 });
+    }
+    inFlight.set(ip, n);
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      const c = (inFlight.get(ip) || 1) - 1;
+      if (c <= 0) inFlight.delete(ip);
+      else inFlight.set(ip, c);
+    };
+    res.on("finish", done);
+    res.on("close", done);
+    next();
+  };
+}
+
+/**
+ * Site-wide shield (HTML + static + API).
+ * Lighter than globalApiShield — stops page/static floods before they burn CPU.
+ */
+export function siteShield(opts = {}) {
+  const perMin = Number(opts.perMin) || 180;
+  const burst = Number(opts.burst) || 40;
+  const burstMs = Number(opts.burstMs) || 5_000;
+  return (req, res, next) => {
+    const ip = clientIp(req);
+    if (isIpLocked(ip)) {
+      const until = ipLocks.get(ip) || now() + 60_000;
+      const retryAfter = Math.max(1, Math.ceil((until - now()) / 1000));
+      res.setHeader("Retry-After", String(retryAfter));
+      return res.status(429).json({ error: "ip_locked", retryAfter });
+    }
+    const r1 = rateLimit(`site:${ip}`, { limit: perMin, windowMs: 60_000 });
+    if (!r1.ok) {
+      res.setHeader("Retry-After", String(r1.retryAfter));
+      return res.status(429).json({ error: "rate_limited", retryAfter: r1.retryAfter });
+    }
+    const t = now();
+    const key = `siteburst:${ip}`;
+    let arr = recentHits.get(key);
+    if (!arr) arr = [];
+    arr = arr.filter((x) => t - x < burstMs);
+    arr.push(t);
+    recentHits.set(key, arr);
+    if (arr.length > burst) {
+      res.setHeader("Retry-After", "5");
+      auditLog("site_burst", { ip, path: req.path, n: arr.length });
+      if (arr.length > burst * 3) {
+        const large = arr.length > burst * 8;
+        const prog = progressiveLockMinutes(ip, large ? 360 : 120, large ? 168 : 72);
+        lockIp(ip, prog.minutes, large ? "ddos_large" : "site_flood");
+        maybeAlert(
+          `siteburst:${ip}`,
+          `🚨 <b>PORPOR ${large ? "LARGE DDoS" : "SITE FLOOD"}</b>\n` +
+            `🌐 IP: <code>${ip}</code>\n` +
+            `🔗 ${req.method} <code>${String(req.path || req.url || "").slice(0, 100)}</code>\n` +
+            `📊 ${arr.length} req / ${Math.round(burstMs / 1000)}s (site limit ${burst})\n` +
+            `📈 Strike <b>#${prog.strikes}</b>\n` +
+            `🛡 IP LOCKED <b>${prog.minutes}</b> min\n` +
+            `💻 <code>${clientUa(req).slice(0, 100)}</code>\n` +
+            `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
+        );
+        return res.status(429).json({ error: "rate_limited", retryAfter: Math.min(prog.minutes * 60, 86400) });
+      }
+      return res.status(429).json({ error: "rate_limited", retryAfter: 5 });
+    }
+    next();
+  };
+}
+
+/** Locked IPs + strikes (admin dashboard). */
+export function listLockedIps() {
+  const out = [];
+  for (const [ip, until] of ipLocks) {
+    if (until > now()) {
+      const s = lockStrikes.get(ip);
+      out.push({
+        ip,
+        until: new Date(until).toISOString(),
+        remainingSec: Math.max(0, Math.ceil((until - now()) / 1000)),
+        strikes: s?.n || 0,
+      });
+    }
+  }
+  out.sort((a, b) => b.remainingSec - a.remainingSec);
+  return out;
+}
+
+export function getSecurityStats() {
+  return {
+    locked: listLockedIps(),
+    probeIpCount: probeHits.size,
+    strikeIpCount: lockStrikes.size,
+    inFlightIps: inFlight.size,
+    rateBuckets: buckets.size,
+  };
+}
+
 /** Scanner / exploit path fragments (CMS, env leaks, CGI, shells, dumps). */
 const PROBE_FRAGMENTS = [
   // WordPress / CMS

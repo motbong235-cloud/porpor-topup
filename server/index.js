@@ -56,6 +56,8 @@ import {
   globalApiShield,
   softBotGate,
   securityHeaders,
+  concurrencyGuard,
+  siteShield,
   checkLoginAllowed,
   recordLoginFail,
   clearLoginFails,
@@ -66,6 +68,8 @@ import {
   unlockIp,
   lockIp,
   isIpLocked,
+  listLockedIps,
+  getSecurityStats,
   adminTotpEnabled,
   adminTotpSecret,
   verifyAdminTotp,
@@ -131,6 +135,9 @@ try {
 }
 
 app.use(softBotGate);
+// Layer: concurrent connections + site-wide flood (HTML/static/API)
+app.use(concurrencyGuard({ max: 30 }));
+app.use(siteShield({ perMin: 180, burst: 40, burstMs: 5_000 }));
 app.use(
   express.json({
     limit: "50mb" /* backups with upload images */,
@@ -142,7 +149,7 @@ app.use(
 );
 app.use(cookieParser());
 app.use(csrfGuard);
-// DDoS / flood shields (per-IP, in-memory — pair with Cloudflare)
+// DDoS / flood shields on API (stricter) — pair with Cloudflare at edge
 app.use("/api/", globalApiShield({ perMin: 100, burst: 20, burstMs: 5_000 }));
 app.use("/api/", limit("api", { limit: 90, windowMs: 60_000 }));
 
@@ -2595,6 +2602,22 @@ app.post("/api/admin/security/unlock-ip", adminAuth, (req, res) => {
   unlockIp(ip);
   try { auditLog("admin_unlock_ip", { ip }); } catch {}
   res.json({ ok: true, ip, locked: isIpLocked(ip) });
+});
+
+/** Live DDoS / lock status for admin */
+app.get("/api/admin/security/status", adminAuth, (_req, res) => {
+  res.json({ ok: true, ...getSecurityStats(), flow: [
+    "1. Cloudflare edge (Bot Fight / WAF / Rate Limit)",
+    "2. softBotGate — probes & secret paths (.env, .git)",
+    "3. concurrencyGuard — max concurrent req/IP",
+    "4. siteShield — site-wide req/min + burst",
+    "5. globalApiShield — stricter /api burst + progressive lock",
+    "6. route limit() — login, checkout, pay status",
+  ]});
+});
+
+app.get("/api/admin/security/locked", adminAuth, (_req, res) => {
+  res.json({ ok: true, locked: listLockedIps() });
 });
 
 app.post("/api/admin/logout", (req, res) => {
