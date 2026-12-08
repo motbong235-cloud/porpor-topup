@@ -12,7 +12,24 @@ const buckets = new Map(); // key -> { count, resetAt }
 const loginFails = new Map(); // ip -> { n, lockUntil }
 const recentHits = new Map(); // ip -> number[] timestamps (short window flood)
 const ipLocks = new Map(); // ip -> unlockAt ms
+const lockStrikes = new Map(); // ip -> { n, lastAt } — repeat offenders get longer bans
 const alertCooldown = new Map(); // eventKey -> last alert ts
+
+/** Progressive lock: same IP again → longer ban (cap 72h). */
+export function progressiveLockMinutes(ip, baseMinutes = 30) {
+  const base = Math.max(1, Number(baseMinutes) || 30);
+  const row = lockStrikes.get(ip) || { n: 0, lastAt: 0 };
+  // decay: if quiet > 7 days, reset strike counter
+  if (row.lastAt && now() - row.lastAt > 7 * 24 * 60 * 60 * 1000) {
+    row.n = 0;
+  }
+  row.n = Math.min((row.n || 0) + 1, 8);
+  row.lastAt = now();
+  lockStrikes.set(ip, row);
+  // 1→base, 2→2x, 3→4x, 4→8x … cap 72h
+  const mins = Math.min(base * Math.pow(2, row.n - 1), 72 * 60);
+  return { minutes: Math.round(mins), strikes: row.n };
+}
 let securityAlertFn = null; // async (text) => void — set from index via setSecurityAlertHandler
 
 /** Register Telegram / channel notifier for security events */
@@ -153,7 +170,8 @@ export function globalApiShield(opts = {}) {
       res.setHeader("Retry-After", "5");
       auditLog("burst_limited", { ip, path: req.path, n: arr.length });
       if (arr.length > burst * 3) {
-        lockIp(ip, 20, "burst_flood");
+        const _bp = progressiveLockMinutes(ip, 20);
+        lockIp(ip, _bp.minutes, "burst_flood");
         res.setHeader("Retry-After", "20");
         maybeAlert(
           `burst:${ip}`,
@@ -262,28 +280,30 @@ export function softBotGate(req, res, next) {
     auditLog("probe_blocked", { ip, path: rawUrl.slice(0, 160), n, ua: ua.slice(0, 80), secret: !!secret });
     // Secret paths (.env, .git, keys): lock on FIRST hit — never allow enumeration
     if (secret) {
-      lockIp(ip, 60, "secret_probe");
+      const prog = progressiveLockMinutes(ip, 60);
+      lockIp(ip, prog.minutes, "secret_probe");
       maybeAlert(
         `secret-probe:${ip}`,
         `🛑 <b>PORPOR SECRET PROBE BLOCKED</b>\n` +
           `🌐 IP: <code>${ip}</code>\n` +
           `🔗 Path: <code>${rawUrl.slice(0, 140)}</code>\n` +
-          `📊 Probes: <b>${n}</b> · secret path\n` +
-          `🛡 IP LOCKED 60 minutes\n` +
+          `📊 Probes: <b>${n}</b> · secret path · strike <b>#${prog.strikes}</b>\n` +
+          `🛡 IP LOCKED <b>${prog.minutes}</b> minutes\n` +
           `💻 Device: <code>${ua.slice(0, 100) || "empty"}</code>\n` +
           `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
       );
       return res.status(404).end();
     }
     if (n >= 3) {
-      lockIp(ip, 30, "probe_scan");
+      const prog = progressiveLockMinutes(ip, 30);
+      lockIp(ip, prog.minutes, "probe_scan");
       maybeAlert(
         `probe-flood:${ip}`,
         `🛑 <b>PORPOR ATTACK ATTEMPT BLOCKED</b>\n` +
           `🌐 IP: <code>${ip}</code>\n` +
           `🔗 Path: <code>${rawUrl.slice(0, 140)}</code>\n` +
-          `📊 Probes from IP: <b>${n}</b>\n` +
-          `🛡 IP LOCKED 30 minutes\n` +
+          `📊 Probes from IP: <b>${n}</b> · strike <b>#${prog.strikes}</b>\n` +
+          `🛡 IP LOCKED <b>${prog.minutes}</b> minutes\n` +
           `💻 Device: <code>${ua.slice(0, 100) || "empty"}</code>\n` +
           `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
       );
@@ -396,6 +416,10 @@ setInterval(() => {
   for (const [k, n] of probeHits) {
     if (n <= 1) probeHits.delete(k);
     else probeHits.set(k, Math.max(0, n - 1));
+  }
+  // drop strike records idle > 14 days
+  for (const [k, row] of lockStrikes) {
+    if (!row?.lastAt || now() - row.lastAt > 14 * 24 * 60 * 60 * 1000) lockStrikes.delete(k);
   }
 }, 5 * 60_000).unref?.();
 
