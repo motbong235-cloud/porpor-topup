@@ -114,6 +114,7 @@ const app = express();
 // Number of proxy hops in front of the app: Render = 1 (default). Behind Cloudflare + Render set TRUST_PROXY=2.
 const TRUST_PROXY = Number.isInteger(Number(process.env.TRUST_PROXY)) && process.env.TRUST_PROXY !== "" ? Number(process.env.TRUST_PROXY) : 1;
 app.set("trust proxy", TRUST_PROXY);
+app.disable("x-powered-by");
 // Edge hardening (before body parse for probes)
 app.use(securityHeaders(isProd));
 // Security events → Telegram channel (same bot/channel as orders)
@@ -3259,6 +3260,7 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 app.use(
   "/uploads",
   express.static(UPLOAD_DIR, {
+    dotfiles: "deny",
     index: false,
     maxAge: "30d",
     immutable: true,
@@ -3349,6 +3351,7 @@ if (fs.existsSync(DIST)) {
   app.use(
     express.static(DIST, {
       index: false,
+      dotfiles: "deny",
       maxAge: isProd ? "7d" : 0,
       setHeaders: (res, filePath) => {
         const f = path.basename(filePath);
@@ -3433,6 +3436,7 @@ if (fs.existsSync(DIST)) {
   }
 
   app.use("/html", express.static(htmlRoot, {
+    dotfiles: "deny",
     index: false,
     setHeaders: (res, fp) => {
       if (/\.(js|css|html)$/i.test(fp)) res.setHeader("Cache-Control", "no-cache");

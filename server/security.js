@@ -181,10 +181,12 @@ const PROBE_FRAGMENTS = [
   // Admin panels / DB tools
   "phpmyadmin", "/pma/", "adminer", "adminphp",
   "at-admin", "administrator", "/backend/", "/backend",
-  // Secrets / VCS / cloud
-  "/.env", ".env.", "/.git", "/.svn", "/.hg", "/.htaccess", "/.aws",
-  "docker-compose", "dockerfile", "kubeconfig",
-  "id_rsa", "credentials.json", "secrets.json", "config.json.bak",
+  // Secrets / VCS / cloud — never expose
+  "/.env", ".env.", ".env/", "env.production", "env.local", "env.development",
+  "/.git", "/.svn", "/.hg", "/.htaccess", "/.aws", "/.ssh",
+  "docker-compose", "dockerfile", "kubeconfig", ".npmrc", ".netrc",
+  "id_rsa", "id_ed25519", "credentials.json", "secrets.json", "config.json.bak",
+  "service-account", "firebase-adminsdk", "google-services.json",
   // CGI / PHP RCE
   "cgi-bin", "php-cgi", "php.cgi", "phpinfo",
   "vendor/phpunit", "eval-stdin", "pearcmd",
@@ -199,6 +201,23 @@ const PROBE_FRAGMENTS = [
   "backup.sql", "dump.sql", "database.sql", ".sql.gz",
   "web.config", "crossdomain.xml",
 ];
+
+/** Paths that must never leak — lock IP on first hit (not after 3 probes). */
+const SECRET_FRAGMENTS = [
+  "/.env", ".env.", ".env/", "env.production", "env.local", "env.development", "env.staging",
+  "/.git", "/.svn", "/.aws", "/.ssh", "id_rsa", "id_ed25519",
+  "credentials.json", "secrets.json", "service-account", "firebase-adminsdk",
+  ".npmrc", ".netrc", "kubeconfig",
+];
+
+function isSecretPath(raw) {
+  let p = String(raw || "").toLowerCase();
+  if (!p) return false;
+  try {
+    p = decodeURIComponent(p.replace(/\+/g, " "));
+  } catch {}
+  return SECRET_FRAGMENTS.some((f) => p.includes(f));
+}
 
 const probeHits = new Map(); // ip -> count
 
@@ -239,7 +258,23 @@ export function softBotGate(req, res, next) {
   if (isProbePath(rawUrl) || isProbePath(pathOnly)) {
     const n = (probeHits.get(ip) || 0) + 1;
     probeHits.set(ip, n);
-    auditLog("probe_blocked", { ip, path: rawUrl.slice(0, 160), n, ua: ua.slice(0, 80) });
+    const secret = isSecretPath(rawUrl) || isSecretPath(pathOnly);
+    auditLog("probe_blocked", { ip, path: rawUrl.slice(0, 160), n, ua: ua.slice(0, 80), secret: !!secret });
+    // Secret paths (.env, .git, keys): lock on FIRST hit — never allow enumeration
+    if (secret) {
+      lockIp(ip, 60, "secret_probe");
+      maybeAlert(
+        `secret-probe:${ip}`,
+        `🛑 <b>PORPOR SECRET PROBE BLOCKED</b>\n` +
+          `🌐 IP: <code>${ip}</code>\n` +
+          `🔗 Path: <code>${rawUrl.slice(0, 140)}</code>\n` +
+          `📊 Probes: <b>${n}</b> · secret path\n` +
+          `🛡 IP LOCKED 60 minutes\n` +
+          `💻 Device: <code>${ua.slice(0, 100) || "empty"}</code>\n` +
+          `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
+      );
+      return res.status(404).end();
+    }
     if (n >= 3) {
       lockIp(ip, 30, "probe_scan");
       maybeAlert(
@@ -281,6 +316,7 @@ export function softBotGate(req, res, next) {
 /** Standard browser security headers */
 export function securityHeaders(isProd = false) {
   return (_req, res, next) => {
+    res.removeHeader("X-Powered-By");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("X-Frame-Options", "DENY");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
