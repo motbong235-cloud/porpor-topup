@@ -15,20 +15,24 @@ const ipLocks = new Map(); // ip -> unlockAt ms
 const lockStrikes = new Map(); // ip -> { n, lastAt } — repeat offenders get longer bans
 const alertCooldown = new Map(); // eventKey -> last alert ts
 
-/** Progressive lock: same IP again → longer ban (cap 72h). */
-export function progressiveLockMinutes(ip, baseMinutes = 30) {
+/**
+ * Progressive lock: same IP again → longer ban.
+ * @param maxCapHours default 72; large DDoS can pass 168 (7 days)
+ */
+export function progressiveLockMinutes(ip, baseMinutes = 30, maxCapHours = 72) {
   const base = Math.max(1, Number(baseMinutes) || 30);
+  const capH = Math.max(1, Number(maxCapHours) || 72);
   const row = lockStrikes.get(ip) || { n: 0, lastAt: 0 };
   // decay: if quiet > 7 days, reset strike counter
   if (row.lastAt && now() - row.lastAt > 7 * 24 * 60 * 60 * 1000) {
     row.n = 0;
   }
-  row.n = Math.min((row.n || 0) + 1, 8);
+  row.n = Math.min((row.n || 0) + 1, 10);
   row.lastAt = now();
   lockStrikes.set(ip, row);
-  // 1→base, 2→2x, 3→4x, 4→8x … cap 72h
-  const mins = Math.min(base * Math.pow(2, row.n - 1), 72 * 60);
-  return { minutes: Math.round(mins), strikes: row.n };
+  // 1→base, 2→2x, 3→4x … up to maxCapHours
+  const mins = Math.min(base * Math.pow(2, row.n - 1), capH * 60);
+  return { minutes: Math.round(mins), strikes: row.n, capHours: capH };
 }
 let securityAlertFn = null; // async (text) => void — set from index via setSecurityAlertHandler
 
@@ -169,21 +173,28 @@ export function globalApiShield(opts = {}) {
     if (arr.length > burst) {
       res.setHeader("Retry-After", "5");
       auditLog("burst_limited", { ip, path: req.path, n: arr.length });
+      // Extreme flood = large DDoS; strong flood = normal DDoS
       if (arr.length > burst * 3) {
-        const _bp = progressiveLockMinutes(ip, 20);
-        lockIp(ip, _bp.minutes, "burst_flood");
-        res.setHeader("Retry-After", "20");
+        const large = arr.length > burst * 8;
+        // large: base 6h, cap 7d · normal flood: base 2h, cap 3d
+        const baseMin = large ? 360 : 120;
+        const capH = large ? 168 : 72;
+        const prog = progressiveLockMinutes(ip, baseMin, capH);
+        lockIp(ip, prog.minutes, large ? "ddos_large" : "burst_flood");
+        const retrySec = Math.min(prog.minutes * 60, 86400);
+        res.setHeader("Retry-After", String(retrySec));
         maybeAlert(
           `burst:${ip}`,
-          `🚨 <b>PORPOR DDoS FLOOD DETECTED</b>\n` +
+          `🚨 <b>PORPOR ${large ? "LARGE DDoS" : "DDoS FLOOD"} DETECTED</b>\n` +
             `🌐 IP: <code>${ip}</code>\n` +
             `🔗 ${req.method} <code>${String(req.path || req.url || "").slice(0, 100)}</code>\n` +
-            `📊 Detail: Rate: ${arr.length} requests in ${Math.round(burstMs / 1000)}s (limit: ${burst})\n` +
-            `🛡 Action: IP LOCKED for 20 minutes\n` +
+            `📊 Rate: <b>${arr.length}</b> req / ${Math.round(burstMs / 1000)}s (limit ${burst})\n` +
+            `📈 Strike <b>#${prog.strikes}</b>\n` +
+            `🛡 IP LOCKED <b>${prog.minutes}</b> min (~${(prog.minutes / 60).toFixed(1)}h, cap ${capH}h)\n` +
             `💻 Agent: <code>${clientUa(req).slice(0, 120)}</code>\n` +
-            `🕒 Time: ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
+            `🕒 ${new Date().toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh" })} UTC+7`
         );
-        return res.status(429).json({ error: "rate_limited", retryAfter: 20 });
+        return res.status(429).json({ error: "rate_limited", retryAfter: retrySec });
       }
       return res.status(429).json({ error: "rate_limited", retryAfter: 5 });
     }
