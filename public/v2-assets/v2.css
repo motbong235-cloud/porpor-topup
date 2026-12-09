@@ -353,3 +353,24 @@ html,body{overflow-x:hidden}
   .tg-login-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .nav{gap:8px}
 }
+
+
+/* Logo mark — website logo as circular header icon */
+.logo .mark{
+  width:40px;height:40px;border-radius:50%;object-fit:cover;
+  border:2px solid #fff;background:#fff;flex:none;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.logo .wm{font-size:18px;letter-spacing:.3px}
+/* Telegram / account chip full on mobile */
+.tg-login-btn{
+  max-width:none !important;
+  flex-shrink:0;
+}
+.tg-login-btn .tg-avatar{
+  width:22px;height:22px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(255,255,255,.5);
+}
+@media(max-width:520px){
+  .tg-login-btn{padding:8px 12px;max-width:min(70vw,220px)}
+  .tg-login-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+}

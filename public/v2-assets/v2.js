@@ -59,13 +59,24 @@
     try { localStorage.setItem("v2theme", root.dataset.theme); } catch (e) {}
   };
 
-  // login state
+  // login state — full Telegram account chip (avatar + name + balance)
   fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
     var b = document.getElementById("authBtn");
     if (!b || !d || !d.ok || !d.user) return;
-    var name = d.user.first_name || d.user.username || d.user.name || "Account";
+    var u = d.user;
+    var name = u.first_name || u.username || u.name || "Account";
     var bal = d.wallet && d.wallet.balance != null ? " · " + window.V2.money(d.wallet.balance) : "";
-    b.href = "/wallet"; b.classList.add("in"); b.querySelector("span").textContent = name + bal;
+    var photo = u.photo_url || u.photoUrl || "";
+    b.href = "/wallet";
+    b.classList.add("in");
+    b.setAttribute("title", name + (u.username ? " @" + u.username : ""));
+    if (photo) {
+      b.innerHTML = '<img class="tg-avatar" src="' + window.V2.esc(photo) + '" alt="">' +
+        '<span>' + window.V2.esc(name) + bal + '</span>';
+    } else {
+      var sp = b.querySelector("span");
+      if (sp) sp.textContent = name + bal;
+    }
   }).catch(function () {});
 
   // search: filter on home, otherwise jump to home with ?q=
