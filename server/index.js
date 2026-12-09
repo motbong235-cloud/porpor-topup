@@ -2846,8 +2846,8 @@ app.get("/api/admin/settings", adminAuth, (_req, res) => {
   out._tgTokenEnvSet = !!(process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN);
   out._anajakEnvSet = !!(process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY);
   out._tgTokenHint = out._tgTokenEnvSet
-    ? "Token កំពុងប្រើពី Render Environment — កុំដាក់ក្នុង Admin"
-    : "សូមដាក់ TELEGRAM_BOT_TOKEN ក្នុង Render Environment តែប៉ុណ្ណោះ";
+    ? "Render env មាន token — runtime ប្រើ env មុន Admin Settings"
+    : "បំពេញ Bot Token + Channel ID ក្នុង Admin Settings រួច Save";
   res.json(out);
 });
 
@@ -2924,14 +2924,10 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
       .slice(0, 200);
   }
   if (patch.tgBotToken !== undefined) {
-    // Prefer Render env — do not persist token to disk/backup when env is set
-    if (process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN) {
-      delete patch.tgBotToken;
-    } else {
-      const tok = String(patch.tgBotToken || "").trim().slice(0, 200);
-      if (!tok || tok.includes("•")) delete patch.tgBotToken;
-      else patch.tgBotToken = tok;
-    }
+    // Allow Admin Settings save (env still wins at runtime in botToken())
+    const tok = String(patch.tgBotToken || "").trim().slice(0, 200);
+    if (!tok || tok.includes("•")) delete patch.tgBotToken;
+    else patch.tgBotToken = tok;
   }
   for (const k of ["kaiBotToken", "kaiOrderBotToken"]) {
     if (patch[k] !== undefined) {

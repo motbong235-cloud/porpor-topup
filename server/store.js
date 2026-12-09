@@ -150,10 +150,7 @@ export function maskSettings(s) {
 export function clearDiskSecretsWhenEnvSet() {
   try {
     const patch = {};
-    if ((process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN || "").trim()) {
-      patch.tgBotToken = "";
-    }
-    if ((process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY || "").trim()) {
+    // tgBotToken: keep Admin Settings value (env still preferred at runtime)\n    if ((process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY || "").trim()) {
       patch.anajakApiKey = "";
     }
     if ((process.env.RIELPAY_API_KEY || "").trim()) {

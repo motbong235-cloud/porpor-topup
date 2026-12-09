@@ -314,21 +314,29 @@ export default function SettingsAdmin() {
               autoComplete="off"
             />
           </Field>
-          <Field label="Bot Token" hint="ទុកទទេ = រក្សា token ចាស់">
+          <Field label="Bot Token" hint="ទុកទទេ = រក្សា token ចាស់ · Order notify ប្រើ token នេះ">
             <input
               type="password"
-              value={form.tgBotToken || ""}
+              value={form.tgBotToken === "••••••••" ? "" : (form.tgBotToken || "")}
               onChange={(e) => set("tgBotToken", e.target.value)}
-              placeholder={form.tgBotToken ? "••••••••" : "123456:AAH…"}
+              placeholder="123456:AAH…"
               autoComplete="new-password"
+            />
+          </Field>
+          <Field label="Channel ID (Order notify)" hint="ឧ. -1004493908885 — channel Porpor topup">
+            <input
+              value={form.tgChannelId || ""}
+              onChange={(e) => set("tgChannelId", e.target.value)}
+              placeholder="-1004493908885"
+              autoComplete="off"
             />
           </Field>
         </div>
         <p className="ad-hint" style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 6 }}>
           <AIcon name={form.tgBotUsername ? "check" : "alert"} size={15} />
           {form.tgBotUsername
-            ? `Username: @${String(form.tgBotUsername).replace(/^@/, "")}${form.tgBotToken ? " · Token មាន" : " · Token (បើមានរួច កុំបំពេញម្តងទៀត)"}`
-            : "បំពេញ Bot Username + Token រួច Save"}
+            ? `Username: @${String(form.tgBotUsername).replace(/^@/, "")} · Channel: ${form.tgChannelId || "(default)"}`
+            : "បំពេញ Bot Username + Token + Channel ID រួច Save"}
         </p>
         <p className="ad-hint" style={{ marginTop: 6 }}>
           <b>សំខាន់:</b> BotFather → <code>/setdomain</code> ត្រូវដាក់ <code>www.porportopup.com</code>
