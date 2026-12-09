@@ -3420,23 +3420,29 @@ if (fs.existsSync(DIST)) {
     return true;
   };
 
-  // New navy/blue storefront (public/html/v2). Default ON; set STOREFRONT_V2=0 to fall back.
-  const useV2 = () => String(process.env.STOREFRONT_V2 ?? "1") !== "0";
+  // FORCE navy/blue v2 storefront — always try public + dist (ignore STOREFRONT_V2 off unless explicit "0")
+  const useV2 = () => String(process.env.STOREFRONT_V2 ?? "1").trim() !== "0";
+  const v2Candidates = (name) => [
+    path.join(ROOT, "public", "html", "v2", name),
+    path.join(DIST, "html", "v2", name),
+    path.join(HTML_FALLBACK, "v2", name),
+    path.join(htmlRoot, "v2", name),
+  ];
   const sendV2 = (res, name) => {
-    if (!useV2()) return false;
-    // Try htmlRoot first, then public fallback (covers incomplete dist)
-    const tries = [
-      path.join(htmlRoot, "v2", name),
-      path.join(HTML_FALLBACK, "v2", name),
-    ];
-    for (const fp of tries) {
+    if (!useV2()) {
+      console.warn("[storefront] STOREFRONT_V2=0 — using legacy pages");
+      return false;
+    }
+    for (const fp of v2Candidates(name)) {
       if (!fs.existsSync(fp)) continue;
       res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
       res.setHeader("Pragma", "no-cache");
       res.setHeader("X-PP-Home", "v2");
-      res.sendFile(fp);
+      res.setHeader("X-PP-V2-File", fp.replace(ROOT, ""));
+      res.sendFile(path.resolve(fp));
       return true;
     }
+    console.error("[storefront] v2 missing for", name, "tried", v2Candidates(name));
     return false;
   };
 
@@ -3497,6 +3503,15 @@ if (fs.existsSync(DIST)) {
     return out;
   }
 
+  // Serve public/html first so /html/v2/assets always resolves
+  app.use("/html", express.static(path.join(ROOT, "public", "html"), {
+    dotfiles: "deny",
+    index: false,
+    setHeaders: (res, fp) => {
+      if (/\.(js|css|html)$/i.test(fp)) res.setHeader("Cache-Control", "no-cache");
+      else res.setHeader("Cache-Control", "public, max-age=86400");
+    },
+  }));
   app.use("/html", express.static(htmlRoot, {
     dotfiles: "deny",
     index: false,
@@ -3507,6 +3522,7 @@ if (fs.existsSync(DIST)) {
   }));
   app.get(["/", "/index.html"], async (req, res, next) => {
     if (sendV2(res, "index.html")) return;
+    console.error("[storefront] v2 index FAILED — legacy SSR fallback");
     try {
       const fp = path.join(htmlRoot, "index.html");
       if (!fs.existsSync(fp)) return next();
@@ -3574,6 +3590,10 @@ if (fs.existsSync(DIST)) {
 
   app.get("*", (req, res, next) => {
     if (req.path.startsWith("/api")) return next();
+    // Never redirect away from HTML storefront assets (v2 CSS/JS/images)
+    if (req.path.startsWith("/html/") || req.path === "/html") {
+      return res.status(404).type("text").send("not found");
+    }
     // Public React pages (invoice / track / support) — serve SPA, do NOT redirect home
     const publicSpa = [
       "/success",
