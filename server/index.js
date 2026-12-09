@@ -3655,6 +3655,34 @@ if (fs.existsSync(DIST)) {
     if (id && SAFE_GAME_ID.test(id)) return res.redirect(301, "/game/" + encodeURIComponent(id) + "?id=" + encodeURIComponent(id));
     return res.redirect(301, "/");
   });
+  // Clean URLs for v2 track / reseller pages
+  app.get(["/orders", "/track-order"], (_req, res) => {
+    const tries = [
+      path.join(ROOT, "public", "html", "v2", "orders.html"),
+      path.join(DIST, "html", "v2", "orders.html"),
+    ];
+    for (const fp of tries) {
+      if (fs.existsSync(fp)) {
+        res.setHeader("Cache-Control", "no-cache");
+        return res.sendFile(path.resolve(fp));
+      }
+    }
+    return res.redirect(302, "/track");
+  });
+  app.get("/reseller-desk", (_req, res) => {
+    const tries = [
+      path.join(ROOT, "public", "html", "v2", "reseller.html"),
+      path.join(DIST, "html", "v2", "reseller.html"),
+    ];
+    for (const fp of tries) {
+      if (fs.existsSync(fp)) {
+        res.setHeader("Cache-Control", "no-cache");
+        return res.sendFile(path.resolve(fp));
+      }
+    }
+    return res.redirect(302, "/reseller");
+  });
+
   app.get("/html/index.html", (_req, res) => res.redirect(301, "/"));
   app.get(["/html", "/html/"], (_req, res) => res.redirect(301, "/"));
 

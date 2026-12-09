@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var page = document.body.getAttribute("data-page") || "home";
-  var SUPPORT = "https://t.me/porportopupii";
+  var SUPPORT = "https://t.me/kairozen_support";
   var esc = function (s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -30,8 +30,8 @@
       '<a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.svg" alt="PORPOR TOPUP"><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
       '<nav class="links" aria-label="Main">' +
       '<a href="/" class="' + on("home").trim() + (page === "game" ? " on" : "") + '">' + icons.home + "Home</a>" +
-      '<a href="/html/v2/orders.html" class="' + on("orders").trim() + '">' + icons.orders + "Track Order</a>" +
-      '<a href="/html/v2/reseller.html" class="' + on("reseller").trim() + '">' + icons.reseller + "Reseller</a>" +
+      '<a href="/orders" class="' + on("orders").trim() + '">' + icons.orders + "Track Order</a>" +
+      '<a href="/reseller-desk" class="' + on("reseller").trim() + '">' + icons.reseller + "Reseller</a>" +
       '<a href="' + SUPPORT + '" target="_blank" rel="noopener">' + icons.chat + "Live Chat</a></nav>" +
       '<input class="search" id="q" placeholder="Search games or products…" aria-label="Search games or products">' +
       '<button class="pill" id="theme" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 14.5A8.5 8.5 0 1112.5 3 7 7 0 0021 14.5z"/></svg></button>' +
@@ -120,13 +120,24 @@
         }
       });
       try {
-        document.title = name;
+        if (page === "home") document.title = name;
       } catch (e) {}
     }
   }
   fetch("/api/settings", { credentials: "same-origin", cache: "no-store" })
     .then(function (r) { return r.json(); })
-    .then(applyBranding)
+    .then(function (cfg) {
+      applyBranding(cfg);
+      if (cfg && cfg.telegram) {
+        var tg = String(cfg.telegram).trim();
+        if (tg && !/^https?:\/\//i.test(tg)) tg = "https://t.me/" + tg.replace(/^@/, "");
+        document.querySelectorAll('a[href*="t.me/"], a.chat').forEach(function (a) {
+          if (/porportopupii|kairozen_support|t\.me\//i.test(a.href) || a.classList.contains("chat")) {
+            a.href = tg;
+          }
+        });
+      }
+    })
     .catch(function () {});
 
 
