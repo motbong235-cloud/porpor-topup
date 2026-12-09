@@ -472,12 +472,37 @@ export function exportFullBackup() {
     uploadFilesEmbedded: Object.keys(uploadFiles).length,
     uploadBytes: totalBytes,
   };
+  // Deep-clone db and STRIP secrets — backups go to Telegram; never embed tokens
+  const SECRET_KEYS = new Set([
+    "tgBotToken", "kaiBotToken", "kaiOrderBotToken", "orderBotToken",
+    "robuxCookie", "robuxTotpSecret",
+    "rielpayApiKey", "rielpayWebhookSecret", "anajakApiKey",
+    "kaiAbaKey", "adminPassword", "adminTotpSecret",
+    "paywayApiKey", "paywayMerchant", "jlaApiKey", "barayApiKey",
+  ]);
+  function scrub(obj) {
+    if (!obj || typeof obj !== "object") return obj;
+    if (Array.isArray(obj)) return obj.map(scrub);
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) {
+      if (SECRET_KEYS.has(k)) {
+        out[k] = v ? "[REDACTED]" : "";
+        continue;
+      }
+      // nested settings blobs
+      if (v && typeof v === "object") out[k] = scrub(v);
+      else out[k] = v;
+    }
+    return out;
+  }
+  const safeDb = scrub(JSON.parse(JSON.stringify(db)));
   return {
     version: 2,
     kind: "porpor-full-backup",
     exportedAt: new Date().toISOString(),
     dataDir: DATA_DIR,
-    db,
+    secretsRedacted: true,
+    db: safeDb,
     livechat,
     uploads,
     uploadFiles,

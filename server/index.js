@@ -2832,16 +2832,19 @@ app.get("/api/admin/rielpay-test", adminAuth, async (_req, res) => {
 
 app.get("/api/admin/settings", adminAuth, (_req, res) => {
   const s = getSettings() || {};
-  // never send full cookie to browser listing — mask in GET
+  // never send secrets to browser — mask in GET
   const out = { ...s };
-  if (out.robuxCookie) out.robuxCookie = "••••••••";
-  if (out.robuxTotpSecret) out.robuxTotpSecret = "••••••••";
-  if (out.rielpayApiKey) out.rielpayApiKey = "••••••••";
-  if (out.anajakApiKey) out.anajakApiKey = "••••••••";
-  if (out.rielpayWebhookSecret) out.rielpayWebhookSecret = "••••••••";
-  // hint UI: env may override
+  const mask = (k) => { if (out[k]) out[k] = "••••••••"; };
+  [
+    "robuxCookie", "robuxTotpSecret", "rielpayApiKey", "anajakApiKey", "rielpayWebhookSecret",
+    "tgBotToken", "kaiBotToken", "kaiOrderBotToken", "kaiAbaKey",
+  ].forEach(mask);
   out._paymentLabel = "ABA PayWay";
   out._rielpayEnvSet = !!(process.env.RIELPAY_API_KEY && String(process.env.RIELPAY_API_KEY).length >= 8);
+  out._tgTokenEnvSet = !!(process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN);
+  out._tgTokenHint = out._tgTokenEnvSet
+    ? "Token កំពុងប្រើពី Render Environment (សុវត្ថិភាពជាង) — កុំដាក់ក្នុង Admin"
+    : "សូមដាក់ TELEGRAM_BOT_TOKEN ក្នុង Render Environment តែប៉ុណ្ណោះ";
   res.json(out);
 });
 
@@ -2918,10 +2921,21 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
       .slice(0, 200);
   }
   if (patch.tgBotToken !== undefined) {
-    const tok = String(patch.tgBotToken || "").trim().slice(0, 200);
-    // empty string would wipe a previously saved token on accidental re-save
-    if (!tok) delete patch.tgBotToken;
-    else patch.tgBotToken = tok;
+    // Prefer Render env — do not persist token to disk/backup when env is set
+    if (process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN) {
+      delete patch.tgBotToken;
+    } else {
+      const tok = String(patch.tgBotToken || "").trim().slice(0, 200);
+      if (!tok || tok.includes("•")) delete patch.tgBotToken;
+      else patch.tgBotToken = tok;
+    }
+  }
+  for (const k of ["kaiBotToken", "kaiOrderBotToken"]) {
+    if (patch[k] !== undefined) {
+      const tok = String(patch[k] || "").trim().slice(0, 200);
+      if (!tok || tok.includes("•")) delete patch[k];
+      else patch[k] = tok;
+    }
   }
   if (patch.robuxCookie !== undefined) {
     const c = String(patch.robuxCookie || "").trim();
