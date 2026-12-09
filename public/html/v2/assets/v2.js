@@ -19,11 +19,11 @@
     var on = function (p) { return page === p ? " on" : ""; };
     header.outerHTML =
       '<header><div class="wrap nav">' +
-      '<a class="logo" href="index.html"><img class="mark" src="../img/porpor-logo.svg" alt="PORPOR TOPUP"><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
+      '<a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.svg" alt="PORPOR TOPUP"><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
       '<nav class="links" aria-label="Main">' +
-      '<a href="index.html" class="' + on("home").trim() + (page === "game" ? " on" : "") + '">' + icons.home + 'Home</a>' +
-      '<a href="orders.html" class="' + on("orders").trim() + '">' + icons.orders + 'Track Order</a>' +
-      '<a href="reseller.html" class="' + on("reseller").trim() + '">' + icons.reseller + 'Reseller</a>' +
+      '<a href="/" class="' + on("home").trim() + (page === "game" ? " on" : "") + '">' + icons.home + 'Home</a>' +
+      '<a href="/html/v2/orders.html" class="' + on("orders").trim() + '">' + icons.orders + 'Track Order</a>' +
+      '<a href="/html/v2/reseller.html" class="' + on("reseller").trim() + '">' + icons.reseller + 'Reseller</a>' +
       '<a href="' + SUPPORT + '" target="_blank" rel="noopener">' + icons.chat + 'Live Chat</a></nav>' +
       '<input class="search" id="q" placeholder="Search games or products…" aria-label="Search games or products">' +
       '<button class="pill" id="theme" type="button" aria-label="Toggle theme">☾</button>' +
@@ -40,9 +40,9 @@
       '<div>🎧<b>ជំនួយ ២៤/៧</b>24/7 Support</div>' +
       '<div>💳<b>ទូទាត់ប្រាក់</b>KHQR | ABA</div></div></div>' +
       '<footer id="contact"><div class="wrap"><div class="cols">' +
-      '<div><a class="logo" href="index.html"><img class="mark" src="../img/porpor-logo.svg" alt="PORPOR TOPUP"><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
+      '<div><a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.svg" alt="PORPOR TOPUP"><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
       '<p style="margin-top:12px;color:rgba(255,255,255,.7)">លឿន · សុវត្ថិភាព · ទុកចិត្តបាន</p></div>' +
-      '<div><h4>Quick Links</h4><ul><li><a href="index.html">Home</a></li><li><a href="orders.html">Orders</a></li><li><a href="reseller.html">Reseller</a></li><li><a href="#contact">Contact</a></li></ul></div>' +
+      '<div><h4>Quick Links</h4><ul><li><a href="/">Home</a></li><li><a href="/html/v2/orders.html">Orders</a></li><li><a href="/html/v2/reseller.html">Reseller</a></li><li><a href="#contact">Contact</a></li></ul></div>' +
       '<div><h4>Legal</h4><a href="/legal/terms">Terms and Conditions</a><a href="/legal/privacy">Privacy Policy</a></div>' +
       '<div><h4>ទាក់ទងមកកាន់យើង · Contact Us</h4><a href="' + SUPPORT + '" target="_blank" rel="noopener">Telegram: @porportopupii</a></div>' +
       '</div><div class="accept">WE ACCEPT<br><span style="background:#005e7b">ABA</span><span style="background:#e1232e">KHQR</span></div></div>' +
@@ -73,6 +73,6 @@
   if (q) {
     var pre = new URLSearchParams(location.search).get("q");
     if (pre && page === "home") q.value = pre;
-    if (page !== "home") q.addEventListener("keydown", function (e) { if (e.key === "Enter") location.href = "index.html?q=" + encodeURIComponent(q.value); });
+    if (page !== "home") q.addEventListener("keydown", function (e) { if (e.key === "Enter") location.href = "/?q=" + encodeURIComponent(q.value); });
   }
 })();

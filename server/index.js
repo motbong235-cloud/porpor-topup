@@ -3408,6 +3408,17 @@ if (fs.existsSync(DIST)) {
     return true;
   };
 
+  // New navy/blue storefront (public/html/v2). Default ON; set STOREFRONT_V2=0 on Render to fall back to the old pages.
+  const useV2 = () => String(process.env.STOREFRONT_V2 ?? "1") !== "0";
+  const sendV2 = (res, name) => {
+    const fp = path.join(htmlRoot, "v2", name);
+    if (!useV2() || !fs.existsSync(fp)) return false;
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.setHeader("X-PP-Home", "v2");
+    res.sendFile(fp);
+    return true;
+  };
+
   function escHtml(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]),
@@ -3474,6 +3485,7 @@ if (fs.existsSync(DIST)) {
     },
   }));
   app.get(["/", "/index.html"], async (req, res, next) => {
+    if (sendV2(res, "index.html")) return;
     try {
       const fp = path.join(htmlRoot, "index.html");
       if (!fs.existsSync(fp)) return next();
@@ -3524,6 +3536,7 @@ if (fs.existsSync(DIST)) {
     }
     const fp = path.join(htmlRoot, "game.html");
     if (!fs.existsSync(fp)) return next();
+    if (req.query.id && sendV2(res, "game.html")) return;
     if (!req.query.id) {
       return res.redirect(302, "/game/" + encodeURIComponent(id) + "?id=" + encodeURIComponent(id));
     }

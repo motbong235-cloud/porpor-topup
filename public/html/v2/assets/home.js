@@ -22,7 +22,7 @@
     count.textContent = list.length + " games";
     grid.innerHTML = list.map(function (g) {
       var from = minPrice(g), mark = E(String(g.name || "?").trim().charAt(0).toUpperCase());
-      return '<a class="game" href="game.html?id=' + encodeURIComponent(g.id) + '"><div class="img">' +
+      return '<a class="game" href="/game/' + encodeURIComponent(g.id) + '"><div class="img">' +
         (g.image ? '<img src="' + E(g.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + mark +
         '</div><p>' + E(g.name) + '</p>' + (from != null ? "<small>From " + M(from) + "</small>" : "") + '<span class="buy">ទិញឥឡូវ</span></a>';
     }).join("") || '<p class="empty-msg">No games found.</p>';
