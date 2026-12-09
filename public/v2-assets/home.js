@@ -5,7 +5,7 @@
   document.querySelectorAll(".promo-copy").forEach(function (btn) {
     btn.onclick = function () {
       var code = btn.dataset.code, old = btn.textContent;
-      function done() { btn.textContent = "បានចម្លង ✓"; btn.classList.add("copied"); setTimeout(function () { btn.textContent = old; btn.classList.remove("copied"); }, 1800); }
+      function done() { btn.textContent = "បានចម្លង"; btn.classList.add("copied"); setTimeout(function () { btn.textContent = old; btn.classList.remove("copied"); }, 1800); }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function () {});
       else { var t = document.createElement("textarea"); t.value = code; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); }
     };

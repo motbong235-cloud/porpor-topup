@@ -34,7 +34,7 @@
       '<a href="/html/v2/reseller.html" class="' + on("reseller").trim() + '">' + icons.reseller + "Reseller</a>" +
       '<a href="' + SUPPORT + '" target="_blank" rel="noopener">' + icons.chat + "Live Chat</a></nav>" +
       '<input class="search" id="q" placeholder="Search games or products…" aria-label="Search games or products">' +
-      '<button class="pill" id="theme" type="button" aria-label="Toggle theme">☾</button>' +
+      '<button class="pill" id="theme" type="button" aria-label="Toggle theme"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 14.5A8.5 8.5 0 1112.5 3 7 7 0 0021 14.5z"/></svg></button>' +
       /* Telegram zone — full button when guest */
       '<a class="tg-login-btn" id="authBtn" href="/login" aria-label="Login with Telegram">' +
       tgIcon +
@@ -46,10 +46,10 @@
   if (foot) {
     foot.outerHTML =
       '<div class="band"><div class="wrap">' +
-      "<div><b>⚡ Fast</b><span>Instant delivery</span></div>" +
-      "<div><b>🛡 Secure</b><span>Protected payment</span></div>" +
-      "<div><b>💬 Support</b><span>Live chat 24/7</span></div>" +
-      "<div><b>💎 Premium</b><span>Best rates</span></div>" +
+      '<div><b><svg class="band-ico" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Fast</b><span>Instant delivery</span></div>' +
+      '<div><b><svg class="band-ico" viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg> Secure</b><span>Protected payment</span></div>' +
+      '<div><b><svg class="band-ico" viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg> Support</b><span>Live chat 24/7</span></div>' +
+      '<div><b><svg class="band-ico" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9l4-6zM2 9h20"/></svg> Premium</b><span>Best rates</span></div>' +
       "</div></div>" +
       '<footer class="wrap foot">' +
       '<div><a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.svg" alt=""><span class="wm">PORPOR <b>TOPUP</b></span></a>' +

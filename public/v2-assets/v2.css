@@ -438,3 +438,20 @@ html,body{overflow-x:hidden}
   .tg-login-btn .tg-login-text b{font-size:12px;max-width:38vw}
   .tg-login-btn .tg-login-text small{font-size:9px}
 }
+
+
+/* Icon helpers (no emoji) */
+.sec h2 i.ico,.sec h2 .ico{
+  width:32px;height:32px;border-radius:10px;background:var(--blue-main);
+  display:grid;place-items:center;box-shadow:0 3px 0 var(--blue-navy);color:#fff;
+}
+.sec h2 .ico svg{width:16px;height:16px;display:block}
+.feat span.ico{
+  width:40px;height:40px;border-radius:12px;background:var(--blue-soft);
+  color:var(--blue-main);display:grid;place-items:center;flex:none;
+}
+.feat span.ico svg{width:20px;height:20px}
+.band-ico{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:4px;display:inline-block}
+.badges span svg{display:inline-block;vertical-align:-2px;margin-right:3px;stroke:currentColor;fill:none;stroke-width:2}
+.pkg-ico svg{display:block;margin:auto;color:var(--blue-main)}
+.pill svg{display:block}
