@@ -3395,6 +3395,26 @@ if (fs.existsSync(DIST)) {
     }),
   );
 
+  // v2 static assets (outside /html so catch-all never redirects them)
+  app.use(
+    "/v2-assets",
+    express.static(path.join(ROOT, "public", "v2-assets"), {
+      dotfiles: "deny",
+      setHeaders: (res, fp) => {
+        if (/\.(js|css)$/i.test(fp)) res.setHeader("Cache-Control", "no-cache");
+      },
+    }),
+  );
+  app.use(
+    "/v2-assets",
+    express.static(path.join(DIST, "v2-assets"), {
+      dotfiles: "deny",
+      setHeaders: (res, fp) => {
+        if (/\.(js|css)$/i.test(fp)) res.setHeader("Cache-Control", "no-cache");
+      },
+    }),
+  );
+
   // ---- HTML storefront — prefer tree that has v2 (navy UX) ----
   const HTML_SITE = path.join(DIST, "html");
   const HTML_FALLBACK = path.join(ROOT, "public", "html");
@@ -3521,33 +3541,39 @@ if (fs.existsSync(DIST)) {
     },
   }));
   app.get(["/", "/index.html"], async (req, res, next) => {
+    // ALWAYS prefer full navy UX (v2). Read file as text so we can stamp a marker.
+    const tries = [
+      path.join(ROOT, "public", "html", "v2", "index.html"),
+      path.join(DIST, "html", "v2", "index.html"),
+      path.join(htmlRoot, "v2", "index.html"),
+    ];
+    for (const fp of tries) {
+      if (!fs.existsSync(fp)) continue;
+      try {
+        let html = fs.readFileSync(fp, "utf8");
+        if (!html.includes("data-pp-home=")) {
+          html = html.replace("<body", '<body data-pp-home="v2-full"', 1);
+        }
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        res.setHeader("Pragma", "no-cache");
+        res.setHeader("X-PP-Home", "v2-full");
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        return res.send(html);
+      } catch (e) {
+        console.error("[home-v2]", e.message);
+      }
+    }
+    console.error("[storefront] v2 index missing on disk — last-resort legacy");
     if (sendV2(res, "index.html")) return;
-    console.error("[storefront] v2 index FAILED — legacy SSR fallback");
     try {
       const fp = path.join(htmlRoot, "index.html");
       if (!fs.existsSync(fp)) return next();
       let html = fs.readFileSync(fp, "utf8");
-      let n = 0;
-      try {
-        const games = await catalog.publicCatalog();
-        n = Array.isArray(games) ? games.length : 0;
-        html = injectHomeCatalog(html, games);
-        // marker so we can verify deploy without opening source
-        if (!html.includes("data-pp-ssr=")) {
-          html = html.replace("<body", '<body data-pp-ssr="' + n + '"', 1);
-        }
-      } catch (e) {
-        console.warn("[home-ssr]", e.message);
-      }
-      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-      res.setHeader("Pragma", "no-cache");
-      res.setHeader("X-PP-Home", "ssr-" + n);
+      res.setHeader("X-PP-Home", "legacy");
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       return res.send(html);
     } catch (e) {
-      console.error("[home]", e);
-      res.setHeader("X-PP-Home", "fallback");
-      if (!sendHtml(res, "index.html")) return next();
+      return next();
     }
   });
   app.get("/login", (req, res, next) => {
@@ -3566,19 +3592,28 @@ if (fs.existsSync(DIST)) {
   app.get("/game/:id", (req, res, next) => {
     const id = String(req.params.id || "");
     if (!SAFE_GAME_ID.test(id)) return res.redirect(302, "/");
-    const dedicated = path.join(htmlRoot, id + ".html");
-    if (fs.existsSync(dedicated)) {
-      res.setHeader("Cache-Control", "no-cache");
-      return res.sendFile(dedicated);
-    }
-    const fp = path.join(htmlRoot, "game.html");
-    if (!fs.existsSync(fp)) return next();
-    if (req.query.id && sendV2(res, "game.html")) return;
     if (!req.query.id) {
       return res.redirect(302, "/game/" + encodeURIComponent(id) + "?id=" + encodeURIComponent(id));
     }
-    res.setHeader("Cache-Control", "no-cache");
-    return res.sendFile(fp);
+    // Force v2 game top-up UI
+    const tries = [
+      path.join(ROOT, "public", "html", "v2", "game.html"),
+      path.join(DIST, "html", "v2", "game.html"),
+      path.join(htmlRoot, "v2", "game.html"),
+    ];
+    for (const fp of tries) {
+      if (!fs.existsSync(fp)) continue;
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      res.setHeader("X-PP-Home", "v2-game");
+      return res.sendFile(path.resolve(fp));
+    }
+    if (sendV2(res, "game.html")) return;
+    const legacy = path.join(htmlRoot, "game.html");
+    if (fs.existsSync(legacy)) {
+      res.setHeader("Cache-Control", "no-cache");
+      return res.sendFile(legacy);
+    }
+    return next();
   });
   app.get("/html/game.html", (req, res) => {
     const id = String(req.query.id || "").trim();
@@ -3590,8 +3625,8 @@ if (fs.existsSync(DIST)) {
 
   app.get("*", (req, res, next) => {
     if (req.path.startsWith("/api")) return next();
-    // Never redirect away from HTML storefront assets (v2 CSS/JS/images)
-    if (req.path.startsWith("/html/") || req.path === "/html") {
+    // Never redirect away from HTML storefront / v2 assets
+    if (req.path.startsWith("/html/") || req.path === "/html" || req.path.startsWith("/v2-assets")) {
       return res.status(404).type("text").send("not found");
     }
     // Public React pages (invoice / track / support) — serve SPA, do NOT redirect home

@@ -47,6 +47,9 @@ test -f dist/index.html
 # Ensure v2 storefront is always in dist (vite may omit nested public/html on some builds)
 mkdir -p dist/html
 cp -a public/html/. dist/html/
+mkdir -p dist/v2-assets
+cp -a public/v2-assets/. dist/v2-assets/
 test -f dist/html/v2/index.html
+test -f dist/v2-assets/v2.css
 echo "==> v2 storefront OK"
 echo "==> BUILD OK"
