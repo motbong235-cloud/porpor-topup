@@ -15,6 +15,8 @@ import {
   destroySession,
   getOrder,
   getSettings,
+  maskSettings,
+  clearDiskSecretsWhenEnvSet,
   listOrders,
   stats,
   updateOrder,
@@ -132,6 +134,13 @@ try {
   });
 } catch (e) {
   console.warn("[security] alert handler", e?.message || e);
+}
+
+
+try {
+  if (clearDiskSecretsWhenEnvSet()) console.log("[security] cleared secrets from disk (env overrides active)");
+} catch (e) {
+  console.warn("[security] clear disk secrets", e?.message || e);
 }
 
 app.use(softBotGate);
@@ -2831,19 +2840,13 @@ app.get("/api/admin/rielpay-test", adminAuth, async (_req, res) => {
 });
 
 app.get("/api/admin/settings", adminAuth, (_req, res) => {
-  const s = getSettings() || {};
-  // never send secrets to browser — mask in GET
-  const out = { ...s };
-  const mask = (k) => { if (out[k]) out[k] = "••••••••"; };
-  [
-    "robuxCookie", "robuxTotpSecret", "rielpayApiKey", "anajakApiKey", "rielpayWebhookSecret",
-    "tgBotToken", "kaiBotToken", "kaiOrderBotToken", "kaiAbaKey",
-  ].forEach(mask);
+  const out = maskSettings(getSettings() || {});
   out._paymentLabel = "ABA PayWay";
   out._rielpayEnvSet = !!(process.env.RIELPAY_API_KEY && String(process.env.RIELPAY_API_KEY).length >= 8);
   out._tgTokenEnvSet = !!(process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN);
+  out._anajakEnvSet = !!(process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY);
   out._tgTokenHint = out._tgTokenEnvSet
-    ? "Token កំពុងប្រើពី Render Environment (សុវត្ថិភាពជាង) — កុំដាក់ក្នុង Admin"
+    ? "Token កំពុងប្រើពី Render Environment — កុំដាក់ក្នុង Admin"
     : "សូមដាក់ TELEGRAM_BOT_TOKEN ក្នុង Render Environment តែប៉ុណ្ណោះ";
   res.json(out);
 });
@@ -3002,13 +3005,7 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
   }
   const saved = updateSettings(patch);
   try { rielPay.bindSettings(() => getSettings()); } catch (_) {}
-  res.json({
-    ...saved,
-    rielpayApiKey: saved.rielpayApiKey ? "••••••••" : "",
-    rielpayWebhookSecret: saved.rielpayWebhookSecret ? "••••••••" : "",
-    robuxCookie: saved.robuxCookie ? "••••••••" : "",
-    robuxTotpSecret: saved.robuxTotpSecret ? "••••••••" : "",
-  });
+  res.json(maskSettings(saved));
 });
 
 app.get("/api/admin/payment-test", adminAuth, async (_req, res) => {

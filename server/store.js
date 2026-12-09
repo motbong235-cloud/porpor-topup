@@ -124,6 +124,65 @@ function write(db) {
   }
 }
 
+
+/** Keys that must never leave the server in clear text (API, backup, logs). */
+export const SECRET_SETTING_KEYS = [
+  "tgBotToken", "kaiBotToken", "kaiOrderBotToken", "orderBotToken",
+  "robuxCookie", "robuxTotpSecret",
+  "rielpayApiKey", "rielpayWebhookSecret", "anajakApiKey",
+  "kaiAbaKey", "adminPassword", "adminTotpSecret",
+  "paywayApiKey", "jlaApiKey", "barayApiKey",
+];
+
+/** Copy settings with secrets masked for HTTP responses. */
+export function maskSettings(s) {
+  const out = { ...(s || {}) };
+  for (const k of SECRET_SETTING_KEYS) {
+    if (out[k]) out[k] = "••••••••";
+  }
+  return out;
+}
+
+/**
+ * If Render env holds the live token, wipe the same key from disk
+ * so backups / db.json never retain it.
+ */
+export function clearDiskSecretsWhenEnvSet() {
+  try {
+    const patch = {};
+    if ((process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN || "").trim()) {
+      patch.tgBotToken = "";
+    }
+    if ((process.env.ANAJAK_API_KEY || process.env.ANAJAK_KEY || "").trim()) {
+      patch.anajakApiKey = "";
+    }
+    if ((process.env.RIELPAY_API_KEY || "").trim()) {
+      patch.rielpayApiKey = "";
+    }
+    if ((process.env.RIELPAY_WEBHOOK_SECRET || "").trim()) {
+      patch.rielpayWebhookSecret = "";
+    }
+    if ((process.env.KAI_BOT_TOKEN || process.env.KAI_ORDER_BOT_TOKEN || "").trim()) {
+      patch.kaiBotToken = "";
+      patch.kaiOrderBotToken = "";
+    }
+    if (!Object.keys(patch).length) return false;
+    const db = read();
+    let changed = false;
+    for (const [k, v] of Object.entries(patch)) {
+      if (db.settings && db.settings[k]) {
+        db.settings[k] = v;
+        changed = true;
+      }
+    }
+    if (changed) write(db);
+    return changed;
+  } catch (e) {
+    console.warn("[security] clearDiskSecretsWhenEnvSet", e?.message || e);
+    return false;
+  }
+}
+
 export function getSettings() {
   const db = read();
   const merged = { ...DEFAULT_SETTINGS, ...db.settings };
