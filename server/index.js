@@ -3554,6 +3554,23 @@ if (fs.existsSync(DIST)) {
         if (!html.includes("data-pp-home=")) {
           html = html.replace("<body", '<body data-pp-home="v2-full"', 1);
         }
+        // Admin logo → favicon / og image
+        try {
+          if (branding.hasLogo()) {
+            const origin = `${req.protocol}://${req.get("host")}`;
+            const tags = branding.headTags(origin);
+            if (html.includes("</head>")) {
+              html = html.replace(/<link[^>]+rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*>\s*/gi, "");
+              html = html.replace("</head>", tags + "\n</head>");
+            }
+            const logo = String(getSettings().logoUrl || "").trim();
+            if (logo) {
+              html = html.replace(/src="\/html\/img\/porpor-logo\.svg"/g, 'src="' + logo.replace(/"/g, "") + '"');
+            }
+          }
+        } catch (e) {
+          console.warn("[v2-brand]", e.message);
+        }
         res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         res.setHeader("Pragma", "no-cache");
         res.setHeader("X-PP-Home", "v2-full");

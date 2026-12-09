@@ -205,7 +205,7 @@ header{
 .pkg.alt{background:#f8fafc}
 .pkg:hover{border-color:var(--blue-main);transform:translateY(-2px)}
 .pkg.active{border:2px solid var(--blue-main);background:var(--blue-soft)}
-.pkg.active::after{content:"✓";position:absolute;right:12px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--blue-main);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.pkg.active::after{content:"";position:absolute;right:12px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--blue-main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center/12px no-repeat;display:grid;place-items:center}
 .ribbon{position:absolute;top:-9px;left:12px;background:linear-gradient(90deg,var(--blue-navy),var(--blue-main));color:#fff;font-size:10px;font-weight:800;padding:2px 9px;border-radius:99px}
 .pkg-ico{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#dbeafe,#eff6ff);border:1px solid #bfdbfe;display:grid;place-items:center;font-size:22px;flex:none}
 .pkg-info b{display:block;font-size:13.5px;font-weight:700;color:var(--ink)}

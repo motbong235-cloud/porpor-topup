@@ -76,6 +76,54 @@
       } catch (e) {}
     };
 
+
+  // Admin logo + site name (Settings → logoUrl)
+  function applyBranding(cfg) {
+    if (!cfg) return;
+    var logo = (cfg.logoUrl || "").trim();
+    var name = (cfg.siteName || "").trim();
+    if (logo) {
+      document.querySelectorAll("img.mark, .logo .mark").forEach(function (img) {
+        img.src = logo;
+        img.alt = name || "PORPOR TOPUP";
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = "/html/img/porpor-logo.svg";
+        };
+      });
+      // favicon
+      var links = document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]');
+      if (!links.length) {
+        var l = document.createElement("link");
+        l.rel = "icon";
+        document.head.appendChild(l);
+        links = [l];
+      }
+      links.forEach(function (el) {
+        el.href = logo;
+      });
+    }
+    if (name) {
+      document.querySelectorAll(".logo .wm").forEach(function (el) {
+        // keep TOPUP bold if name is PORPOR TOPUP style
+        var parts = name.split(/\s+/);
+        if (parts.length >= 2) {
+          el.innerHTML = esc(parts[0]) + " <b>" + esc(parts.slice(1).join(" ")) + "</b>";
+        } else {
+          el.textContent = name;
+        }
+      });
+      try {
+        document.title = name;
+      } catch (e) {}
+    }
+  }
+  fetch("/api/settings", { credentials: "same-origin", cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(applyBranding)
+    .catch(function () {});
+
+
   // Telegram login state — full chip when signed in
   function renderAuth(d) {
     var b = document.getElementById("authBtn");
