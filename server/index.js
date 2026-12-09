@@ -3620,9 +3620,27 @@ if (fs.existsSync(DIST)) {
     ];
     for (const fp of tries) {
       if (!fs.existsSync(fp)) continue;
-      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-      res.setHeader("X-PP-Home", "v2-game");
-      return res.sendFile(path.resolve(fp));
+      try {
+        let html = fs.readFileSync(fp, "utf8");
+        if (branding.hasLogo()) {
+          const origin = `${req.protocol}://${req.get("host")}`;
+          const tags = branding.headTags(origin);
+          html = html.replace(/<link[^>]+rel="(?:icon|shortcut icon|apple-touch-icon)"[^>]*>\s*/gi, "");
+          if (html.includes("</head>")) html = html.replace("</head>", tags + "\n</head>");
+          const logo = String(getSettings().logoUrl || "").trim();
+          if (logo) {
+            html = html.replace(/src="\/html\/img\/porpor-logo\.svg"/g, 'src="' + logo.replace(/"/g, "") + '"');
+          }
+        }
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        res.setHeader("X-PP-Home", "v2-game");
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        return res.send(html);
+      } catch (e) {
+        console.warn("[v2-game]", e.message);
+        res.setHeader("X-PP-Home", "v2-game");
+        return res.sendFile(path.resolve(fp));
+      }
     }
     if (sendV2(res, "game.html")) return;
     const legacy = path.join(htmlRoot, "game.html");

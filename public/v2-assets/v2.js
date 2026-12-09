@@ -86,21 +86,27 @@
       document.querySelectorAll("img.mark, .logo .mark").forEach(function (img) {
         img.src = logo;
         img.alt = name || "PORPOR TOPUP";
+        img.style.background = "transparent";
         img.onerror = function () {
           this.onerror = null;
           this.src = "/html/img/porpor-logo.svg";
         };
       });
-      // favicon
-      var links = document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]');
-      if (!links.length) {
-        var l = document.createElement("link");
-        l.rel = "icon";
-        document.head.appendChild(l);
-        links = [l];
-      }
-      links.forEach(function (el) {
-        el.href = logo;
+      // Favicon / search icon: use server-rendered branding icons (not raw upload)
+      var v = encodeURIComponent(logo).slice(0, 24);
+      var favs = [
+        { rel: "icon", type: "image/png", sizes: "48x48", href: "/favicon-48.png?v=" + v },
+        { rel: "icon", type: "image/png", sizes: "192x192", href: "/icons/app-192.png?v=" + v },
+        { rel: "shortcut icon", href: "/favicon.ico?v=" + v },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=" + v },
+      ];
+      document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach(function (el) {
+        el.remove();
+      });
+      favs.forEach(function (f) {
+        var el = document.createElement("link");
+        Object.keys(f).forEach(function (k) { el.setAttribute(k, f[k]); });
+        document.head.appendChild(el);
       });
     }
     if (name) {
