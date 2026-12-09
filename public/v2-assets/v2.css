@@ -349,8 +349,7 @@ html,body{overflow-x:hidden}
   .logo{font-size:15px;white-space:nowrap}
   .logo .mark{width:32px;height:32px}
   .pill{display:none}
-  .tg-login-btn{padding:8px 12px;max-width:62vw}
-  .tg-login-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* tg-login mobile handled below */
   .nav{gap:8px}
 }
 
@@ -373,4 +372,69 @@ html,body{overflow-x:hidden}
 @media(max-width:520px){
   .tg-login-btn{padding:8px 12px;max-width:min(70vw,220px)}
   .tg-login-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+}
+
+
+/* ===== Telegram zone (header) — full CTA + account chip ===== */
+.tg-login-btn{
+  display:inline-flex !important;
+  align-items:center;
+  gap:8px;
+  background:linear-gradient(135deg,#38bdf8,#0284c7) !important;
+  color:#fff !important;
+  font:700 13px "Kantumruy Pro",Inter,sans-serif;
+  padding:6px 14px 6px 10px !important;
+  border-radius:99px !important;
+  border:1.5px solid rgba(255,255,255,.4) !important;
+  box-shadow:0 3px 12px rgba(2,132,199,.4);
+  text-decoration:none !important;
+  max-width:none !important;
+  flex-shrink:0;
+  line-height:1.15;
+}
+.tg-login-btn svg{width:18px;height:18px;fill:currentColor;flex:none}
+.tg-login-btn .tg-login-text{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:0;
+  overflow:hidden;
+}
+.tg-login-btn .tg-login-text b{
+  font-size:13px;
+  font-weight:800;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:42vw;
+}
+.tg-login-btn .tg-login-text small{
+  font-size:10px;
+  font-weight:600;
+  opacity:.9;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:42vw;
+}
+.tg-login-btn.in{
+  background:linear-gradient(135deg,#1d4ed8,#2563eb) !important;
+  padding:5px 12px 5px 6px !important;
+}
+.tg-login-btn .tg-avatar{
+  width:28px;height:28px;border-radius:50%;
+  object-fit:cover;flex:none;
+  border:2px solid rgba(255,255,255,.55);
+  background:#0ea5e9;
+}
+.tg-login-btn .tg-avatar-fallback{
+  display:grid;place-items:center;
+  width:28px;height:28px;border-radius:50%;
+  background:#0369a1;color:#fff;font-weight:800;font-size:13px;
+  border:2px solid rgba(255,255,255,.55);
+}
+@media(max-width:520px){
+  .tg-login-btn{padding:6px 10px 6px 8px !important}
+  .tg-login-btn .tg-login-text b{font-size:12px;max-width:38vw}
+  .tg-login-btn .tg-login-text small{font-size:9px}
 }
