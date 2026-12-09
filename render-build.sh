@@ -44,4 +44,9 @@ fi
 echo "==> dist"
 ls -la dist
 test -f dist/index.html
+# Ensure v2 storefront is always in dist (vite may omit nested public/html on some builds)
+mkdir -p dist/html
+cp -a public/html/. dist/html/
+test -f dist/html/v2/index.html
+echo "==> v2 storefront OK"
 echo "==> BUILD OK"

@@ -3395,10 +3395,22 @@ if (fs.existsSync(DIST)) {
     }),
   );
 
-  // ---- HTML storefront (Natsu look from public/html) — clean URLs ----
+  // ---- HTML storefront — prefer tree that has v2 (navy UX) ----
   const HTML_SITE = path.join(DIST, "html");
   const HTML_FALLBACK = path.join(ROOT, "public", "html");
-  const htmlRoot = fs.existsSync(path.join(HTML_SITE, "index.html")) ? HTML_SITE : HTML_FALLBACK;
+  function resolveHtmlRoot() {
+    const candidates = [HTML_SITE, HTML_FALLBACK];
+    // Prefer a root that actually contains the v2 storefront
+    for (const c of candidates) {
+      if (fs.existsSync(path.join(c, "v2", "index.html"))) return c;
+    }
+    for (const c of candidates) {
+      if (fs.existsSync(path.join(c, "index.html"))) return c;
+    }
+    return HTML_FALLBACK;
+  }
+  const htmlRoot = resolveHtmlRoot();
+  console.log("[storefront] htmlRoot=", htmlRoot, "v2=", fs.existsSync(path.join(htmlRoot, "v2", "index.html")));
   const sendHtml = (res, name) => {
     const fp = path.join(htmlRoot, name);
     if (!fs.existsSync(fp)) return false;
@@ -3408,15 +3420,24 @@ if (fs.existsSync(DIST)) {
     return true;
   };
 
-  // New navy/blue storefront (public/html/v2). Default ON; set STOREFRONT_V2=0 on Render to fall back to the old pages.
+  // New navy/blue storefront (public/html/v2). Default ON; set STOREFRONT_V2=0 to fall back.
   const useV2 = () => String(process.env.STOREFRONT_V2 ?? "1") !== "0";
   const sendV2 = (res, name) => {
-    const fp = path.join(htmlRoot, "v2", name);
-    if (!useV2() || !fs.existsSync(fp)) return false;
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-    res.setHeader("X-PP-Home", "v2");
-    res.sendFile(fp);
-    return true;
+    if (!useV2()) return false;
+    // Try htmlRoot first, then public fallback (covers incomplete dist)
+    const tries = [
+      path.join(htmlRoot, "v2", name),
+      path.join(HTML_FALLBACK, "v2", name),
+    ];
+    for (const fp of tries) {
+      if (!fs.existsSync(fp)) continue;
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      res.setHeader("Pragma", "no-cache");
+      res.setHeader("X-PP-Home", "v2");
+      res.sendFile(fp);
+      return true;
+    }
+    return false;
   };
 
   function escHtml(s) {
