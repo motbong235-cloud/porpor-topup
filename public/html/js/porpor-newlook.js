@@ -9,7 +9,7 @@
   }
   ready(function(){ fixCards(); try{ new MutationObserver(function(){fixCards()}).observe(document.body,{childList:true,subtree:true}) }catch(_){ } });
   ready(function () {
-    var main=document.querySelector('main'); if(!main || document.querySelector('.nl-promo-grid')) return;
+    var main=document.querySelector('main'); if(!main || !document.querySelector('[data-catalog-grid]') || document.querySelector('.nl-promo-grid')) return;
     var codes=[{code:'PORPOR168',title:'PORPOR168 បញ្ចុះ 10%'},{code:'PORPOR',title:'PORPOR បញ្ចុះ 3%'}];
     var ico='<svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 0 0 4v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 0 0-4V9z"/><rect x="7" y="10" width="10" height="4" rx="1"/></svg>';
     var promo=document.createElement('div'); promo.className='nl-promo-grid'; promo.setAttribute('aria-label','Promo Codes');

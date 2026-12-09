@@ -3,6 +3,7 @@
   --nl-bg:#0d1f7a; --nl-bg2:#060f45; --nl-navy:#172554; --nl-main:#1d4ed8; --nl-bright:#2563eb;
   --nl-sky:#60a5fa; --nl-soft:#eff6ff; --nl-border:#bfdbfe; --nl-ink:#0f172a; --nl-band:#0a1a85;
 }
+html{background-color:#060f45 !important}
 html body{
   background:linear-gradient(var(--nl-bg),var(--nl-bg2)) fixed !important;
   background-color:var(--nl-bg2) !important;
