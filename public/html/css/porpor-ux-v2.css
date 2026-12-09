@@ -1,0 +1,431 @@
+/* PORPOR UX v2 — from UX_UI mock (navy blue storefront, no gold/orange) */
+:root {
+  --bg: #eff6ff;
+  --bg2: #dbeafe;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #bfdbfe;
+  --primary: #1d4ed8;
+  --primary-2: #2563eb;
+  --navy: #172554;
+  --ice: #eff6ff;
+  --on-primary: #ffffff;
+  --on-navy: #f8fafc;
+  --shadow: 0 10px 28px -12px rgba(13, 31, 122, 0.28);
+  --radius: 16px;
+}
+
+html.dark {
+  --bg: #060f45;
+  --bg2: #0d1f7a;
+  --surface: #0e1b3a;
+  --ink: #eef4ff;
+  --muted: #94a3b8;
+  --line: #1e3a8a;
+  --ice: #172554;
+  --navy: #0a1240;
+  --shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.5);
+}
+
+body {
+  background: linear-gradient(180deg, var(--bg), var(--bg2));
+  background-attachment: fixed;
+}
+
+/* ===== HEADER — navy gradient (mockup) ===== */
+.header,
+.site-header {
+  background: linear-gradient(90deg, #172554, #1e40af) !important;
+  border-bottom: none !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(13, 31, 122, 0.25) !important;
+  backdrop-filter: blur(8px);
+}
+
+.header-inner {
+  max-width: 1216px !important;
+  height: 60px !important;
+}
+
+.logo-name,
+.logo-name span,
+.logo-text,
+.logo-tag {
+  color: #fff !important;
+}
+.logo-name .text-brand {
+  background: none !important;
+  -webkit-text-fill-color: #60a5fa !important;
+  color: #60a5fa !important;
+}
+.logo-mark {
+  border-radius: 50% !important;
+  border: 2px solid #fff !important;
+  box-shadow: none !important;
+}
+
+.header-nav-desktop {
+  gap: 6px !important;
+}
+.header-nav-link {
+  color: rgba(255, 255, 255, 0.85) !important;
+  border-bottom: 3px solid transparent !important;
+  padding: 0 12px !important;
+  height: 60px !important;
+  font-size: 14px !important;
+}
+.header-nav-link:hover {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: transparent !important;
+}
+.header-nav-link.active,
+.header-nav-link.on {
+  color: #fff !important;
+  font-weight: 700 !important;
+  border-bottom-color: #60a5fa !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+.header-nav-link .icon-svg {
+  color: inherit !important;
+}
+
+.header-search-pill,
+.lang-btn.header-lang,
+.pill {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #fff !important;
+  border-radius: 10px !important;
+}
+.header-search-pill:hover,
+.lang-btn.header-lang:hover {
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: #fff !important;
+}
+
+/* Telegram login — sky blue pill (mockup), not gold */
+.natsu-login-btn,
+.header-user-btn.natsu-login-btn,
+.tg-login-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  background: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  padding: 8px 16px !important;
+  border-radius: 99px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35) !important;
+}
+.natsu-login-btn .icon-svg,
+.header-user-btn .icon-svg {
+  color: #fff !important;
+}
+.natsu-login-btn:hover {
+  filter: brightness(1.06);
+}
+
+.icon-btn.ghost {
+  color: #fff !important;
+}
+.icon-btn.ghost:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #fff !important;
+}
+.icon-btn:hover .icon-svg,
+.drawer-link:hover .icon-svg {
+  color: #60a5fa !important;
+}
+
+/* ===== HOME banner ===== */
+.home-banner,
+.natsu-home .banner,
+.hero-banner-wrap,
+.sf-banner {
+  border-radius: 18px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(13, 31, 122, 0.25) !important;
+}
+
+/* ===== Promo coupon cards ===== */
+.promo-grid,
+.coupon-promo-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 0 0 22px;
+}
+@media (max-width: 760px) {
+  .promo-grid,
+  .coupon-promo-row {
+    grid-template-columns: 1fr;
+  }
+}
+.promo-outer {
+  padding: 4px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #60a5fa, #2563eb, #1d4ed8);
+  box-shadow: 0 6px 18px rgba(13, 31, 122, 0.22);
+}
+.promo-card {
+  background: #fff;
+  color: #0f172a;
+  border-radius: 18px;
+  border: 2px solid #172554;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.promo-copy,
+.btn-copy-coupon {
+  flex: none;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+  color: #fff !important;
+  font-weight: 800 !important;
+  padding: 10px 18px !important;
+  border-radius: 14px 10px 14px 10px !important;
+  border: 2px solid #172554 !important;
+  box-shadow: 0 3px 0 #172554 !important;
+  cursor: pointer;
+}
+
+/* ===== Game cards ===== */
+.natsu-home .game-card,
+.game-grid .game-card,
+a.game-card {
+  background: #fff !important;
+  border: 2px solid #fff !important;
+  border-radius: 16px !important;
+  color: #0f172a !important;
+  box-shadow: 0 4px 14px rgba(13, 31, 122, 0.1) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+.natsu-home .game-card:hover:not(.disabled),
+.game-card:hover:not(.disabled) {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 12px 24px rgba(13, 31, 122, 0.18) !important;
+  border-color: #bfdbfe !important;
+}
+.natsu-home .game-cta.on,
+.game-card .game-cta.on,
+.game .buy {
+  background: #1d4ed8 !important;
+  color: #fff !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.natsu-home .game-cta.on::before {
+  display: none !important;
+}
+.natsu-home .game-badge.hot,
+.game-badge.hot {
+  background: #1d4ed8 !important;
+  color: #fff !important;
+}
+.natsu-home .game-name {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+/* Section titles */
+.sec h2 i,
+.section-title-icon {
+  background: #1d4ed8 !important;
+  box-shadow: 0 3px 0 #172554 !important;
+  color: #fff !important;
+}
+
+/* ===== Trust / features ===== */
+.feat div,
+.trust-row .trust-item {
+  background: #fff !important;
+  color: #0f172a !important;
+  border-radius: 12px !important;
+}
+.band,
+.trust-band {
+  background: #0a1a85 !important;
+}
+
+/* ===== Top-up / checkout ===== */
+.topup-view,
+.checkout-page,
+.game-detail {
+  color: #0f172a;
+}
+.t-card,
+.checkout-card,
+.pack-card {
+  background: #fff !important;
+  border-radius: 18px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+}
+.pkg.active,
+.pack-item.active,
+.package-btn.selected {
+  border: 2px solid #1d4ed8 !important;
+  background: #eff6ff !important;
+}
+.pkg-info span,
+.pack-price {
+  color: #1d4ed8 !important;
+  font-weight: 800 !important;
+}
+.ribbon,
+.pack-ribbon {
+  background: linear-gradient(90deg, #172554, #1d4ed8) !important;
+  color: #fff !important;
+}
+
+/* Payment sidebar — navy gradient */
+.pay-box,
+.checkout-pay-panel,
+.payment-sidebar {
+  background: linear-gradient(165deg, #172554 0%, #1e3a8a 60%, #1d4ed8 100%) !important;
+  color: #fff !important;
+  border-radius: 20px !important;
+  box-shadow: 0 12px 30px rgba(23, 37, 84, 0.28) !important;
+}
+.pay-opt.on,
+.pay-method.active {
+  border-color: #60a5fa !important;
+  background: #eff6ff !important;
+}
+.btn-order,
+.checkout-submit,
+.btn-pay-primary {
+  background: #fff !important;
+  color: #172554 !important;
+  font-weight: 800 !important;
+  border-radius: 14px !important;
+  border: none !important;
+}
+.btn-order:hover,
+.checkout-submit:hover {
+  background: #dbeafe !important;
+}
+
+/* ===== Footer ===== */
+.footer,
+.site-footer {
+  background: #172554 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  border-top: none !important;
+}
+.footer a,
+.site-footer a {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+.footer a:hover {
+  color: #93c5fd !important;
+}
+
+/* Drawer — blue, not gold */
+.drawer,
+.mobile-drawer {
+  background: #fff !important;
+}
+.drawer-link:hover {
+  color: #1d4ed8 !important;
+}
+.drawer-login-btn {
+  background: linear-gradient(135deg, #38bdf8, #0284c7) !important;
+  color: #fff !important;
+}
+
+/* Live chat FAB */
+.chat,
+.live-chat-fab,
+button.chat {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb) !important;
+  color: #fff !important;
+  border: 2px solid #fff !important;
+  box-shadow: 0 8px 20px rgba(29, 78, 216, 0.4) !important;
+}
+
+/* Primary buttons site-wide */
+.btn-primary,
+button.primary {
+  background: #1d4ed8 !important;
+  color: #fff !important;
+  border: none !important;
+}
+.btn-primary:hover {
+  background: #1e40af !important;
+}
+
+/* Remove residual gold/orange accents from natsu layer */
+.header-nav-link:hover,
+.header-nav-link.active {
+  color: #fff !important;
+  border-bottom-color: #60a5fa !important;
+}
+
+/* HTML storefront (Natsu / Kira class hooks) */
+header.site-header,
+.site-header,
+nav.site-header,
+[class*="site-header"] {
+  background: linear-gradient(90deg, #172554, #1e40af) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+.site-header a,
+.site-header .nav-link {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+.site-header a:hover,
+.site-header a.active {
+  color: #fff !important;
+  border-bottom-color: #60a5fa !important;
+}
+
+/* Cards / packs on game page */
+.pack-card,
+.package-item,
+[class*="pack-"] button {
+  border-radius: 14px !important;
+}
+.package-item.selected,
+.pack-card.active,
+button[aria-pressed="true"] {
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 0 0 2px #1d4ed8 !important;
+}
+
+/* Primary CTAs */
+button.bg-orange-500,
+.bg-orange-500,
+.bg-amber-500,
+.text-orange-500 {
+  background-color: #1d4ed8 !important;
+  color: #fff !important;
+}
+.text-orange-400,
+.text-amber-400,
+.text-orange-500 {
+  color: #60a5fa !important;
+}
+.border-orange-500 {
+  border-color: #1d4ed8 !important;
+}
+.ring-orange-500 {
+  --tw-ring-color: #1d4ed8 !important;
+}
+
+/* Payment panel */
+.checkout-payment,
+.payment-panel,
+[class*="payment-side"] {
+  background: linear-gradient(165deg, #172554, #1d4ed8) !important;
+  color: #fff !important;
+  border-radius: 20px !important;
+}
