@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top Up · PORPOR TOPUP</title>
+<link rel="icon" href="../img/porpor-logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/v2.css">
+</head>
+<body data-page="game">
+<div id="v2-header"></div>
+<main>
+<section id="topup" class="topup-view">
+  <div class="wrap">
+    <div class="back-bar"><a class="btn-back" href="index.html">← ត្រឡប់ទៅទំព័រដើម</a></div>
+    <div id="gameRoot"><p class="empty-msg">Loading…</p></div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="qrModal" hidden>
+  <div class="modal-card" style="padding:0;overflow:hidden;text-align:center">
+    <div style="background:var(--blue-main);color:#fff;padding:14px 18px;font-weight:800;display:flex;justify-content:space-between;align-items:center">
+      <span>ABA KHQR Payment</span><button id="closeQr" type="button" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer" aria-label="Close">✕</button>
+    </div>
+    <div style="padding:20px">
+      <p style="font-size:13px;color:var(--mut)" id="qrDesc"></p>
+      <div id="qrBox"></div>
+      <p style="font-weight:800;color:#1d4ed8;font-size:20px;margin:6px 0">$<span id="qrAmount"></span></p>
+      <a id="qrApp" class="tg-open-btn" href="#" hidden style="margin:10px 0">Open ABA Mobile</a>
+      <p style="font-size:12px;color:#64748b" id="qrStatus">Waiting for payment…</p>
+      <p style="font-size:12px;color:#64748b">ស្កេនជាមួយ ABA, ACLEDA, Wing ឬធនាគារណាមួយតាម Bakong KHQR</p>
+    </div>
+  </div>
+</div>
+
+<div id="v2-footer"></div>
+<script src="assets/v2.js"></script>
+<script src="assets/game.js"></script>
+</body>
+</html>
