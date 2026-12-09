@@ -252,7 +252,7 @@
                 </span>
               </button>
               <button type="button" class="checkout-payment__option" role="radio" data-pay="wallet" aria-checked="${S.payMethod==="wallet"?"true":"false"}" data-selected="${S.payMethod==="wallet"?"true":"false"}">
-                <span class="checkout-payment__icon" style="display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#1d6adf,#5eb0ff);color:#041428;font-weight:900;font-size:14px">W</span>
+                <span class="checkout-payment__icon" style="display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#1d6adf,#5eb0ff);color:#041428" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 012-2h13v4"/><path d="M3 7v11a2 2 0 002 2h15V9H5a2 2 0 01-2-2z"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/></svg></span>
                 <span class="checkout-payment__copy">
                   <span class="checkout-payment__name">Wallet</span>
                   <span class="checkout-payment__description" id="pp-wallet-pay-hint">Login Telegram · use balance</span>

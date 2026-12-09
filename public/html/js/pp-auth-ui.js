@@ -75,7 +75,7 @@
     m = document.createElement("div");
     m.id = "pp-wallet-modal";
     m.innerHTML = `<div class="pp-wal-back"><div class="pp-wal-card">
-      <h3>Wallet</h3>
+      <h3 style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 012-2h13v4"/><path d="M3 7v11a2 2 0 002 2h15V9H5a2 2 0 01-2-2z"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/></svg>Wallet</h3>
       <p class="pp-wal-bal">Balance: <strong id="pp-wal-live">…</strong></p>
       <p class="pp-wal-hint">ដាក់លុយចូល account — ប្រើទិញ service បាន</p>
       <div class="pp-wal-amounts" id="pp-wal-amts">
@@ -218,7 +218,7 @@ function openMenu(user, anchor) {
         </div>
         <div class="pp-acc-wallet">
           <div class="pp-acc-wallet-row">
-            <span>Wallet</span>
+            <span style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 012-2h13v4"/><path d="M3 7v11a2 2 0 002 2h15V9H5a2 2 0 01-2-2z"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/></svg>Wallet</span>
             <strong id="pp-wallet-bal">$0.00</strong>
           </div>
           <a href="/wallet" id="pp-acc-wallet-page" style="display:block;text-align:center;margin:0 0 8px;color:#5eb0ff;font-size:12px;font-weight:700;text-decoration:none">Open wallet page →</a>
