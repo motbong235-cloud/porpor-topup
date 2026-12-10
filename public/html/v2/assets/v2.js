@@ -57,7 +57,10 @@
       '<div class="cols">' +
       "<div><b>Links</b><a href=\"/\">Home</a><a href=\"/html/v2/orders.html\">Track Order</a><a href=\"/html/v2/reseller.html\">Reseller</a></div>" +
       "<div><b>Support</b><a href=\"" + SUPPORT + "\" target=\"_blank\" rel=\"noopener\">Telegram</a><a href=\"/support\">Help</a></div>" +
-      "</div></footer>" +
+      "<div><b>Legal</b><a href=\"/legal/terms\">Terms &amp; Conditions</a><a href=\"/legal/privacy\">Privacy Policy</a></div>" +
+      "</div>" +
+      '<div class="foot-bot"><span>© ' + new Date().getFullYear() + ' PORPOR TOPUP. All rights reserved.</span>' +
+      '<span class="accept"><em style="background:#005e7b">ABA</em><em style="background:#e1232e">KHQR</em></span></div></footer>' +
       '<a class="chat" href="' + SUPPORT + '" target="_blank" rel="noopener" aria-label="Live chat">LIVE<br>CHAT</a>';
   }
 

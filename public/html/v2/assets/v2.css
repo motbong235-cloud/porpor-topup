@@ -461,3 +461,24 @@ html,body{overflow-x:hidden}
   background:transparent !important;
   border-color:rgba(255,255,255,.35) !important;
 }
+
+/* polish: footer, track box, mobile fit */
+html,body{overflow-x:hidden}
+footer.foot{display:grid;grid-template-columns:1.2fr 2fr;gap:28px 40px;padding:36px 16px 0;align-items:start}
+footer.foot .logo{display:inline-flex;margin-bottom:10px}
+footer.foot p{margin:0;color:rgba(255,255,255,.7);font-size:14px}
+footer.foot .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+footer.foot .cols b{display:block;margin-bottom:12px;font-size:14px;color:#93c5fd;letter-spacing:.3px}
+footer.foot .cols a{display:block;margin:0 0 8px;color:rgba(255,255,255,.85);font-size:14px}
+footer.foot .cols a:hover{color:#fff;text-decoration:underline}
+footer.foot .foot-bot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  border-top:1px solid rgba(255,255,255,.1);margin-top:12px;padding:16px 0 20px;font-size:12px;color:rgba(255,255,255,.6)}
+footer.foot .accept{display:flex;gap:8px}
+footer.foot .accept em{font-style:normal;font-weight:800;color:#fff;padding:5px 12px;border-radius:6px;font-size:11px}
+.box input{min-width:0;flex:1}.box button{flex:none}
+@media(max-width:720px){
+  footer.foot{grid-template-columns:1fr}
+  footer.foot .cols{grid-template-columns:1fr 1fr}
+  .chat{width:52px;height:52px;font-size:9px;left:10px;bottom:12px}
+}
+footer.foot .accept{border:0;margin:0;padding:0;text-align:right}
