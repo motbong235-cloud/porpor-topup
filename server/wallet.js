@@ -127,3 +127,24 @@ export function adminAdjust(tgId, amount, note = "Admin adjust") {
   writeAll(all);
   return { ok: true, balance: row.balance };
 }
+
+/** Admin: every wallet (id, balance, last activity). */
+export function listAll() {
+  const all = readAll();
+  return Object.entries(all.users || {})
+    .map(([id, row]) => ({
+      id,
+      balance: round2(row.balance),
+      updatedAt: row.updatedAt || 0,
+      entries: Array.isArray(row.history) ? row.history.length : 0,
+    }))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+/** Admin: one wallet with full stored history. */
+export function getFull(tgId) {
+  const id = String(tgId || "").trim();
+  const row = readAll().users?.[id];
+  if (!row) return null;
+  return { id, balance: round2(row.balance), history: Array.isArray(row.history) ? row.history : [], updatedAt: row.updatedAt || 0 };
+}

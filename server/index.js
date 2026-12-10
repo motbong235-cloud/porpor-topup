@@ -2638,6 +2638,36 @@ app.post("/api/admin/logout", (req, res) => {
 
 /** Full data backup (admin only) — download regularly */
 
+const WALLET_ID_RE = /^[0-9]{3,20}$/;
+app.get("/api/admin/wallets", adminAuth, (req, res) => {
+  const q = String(req.query.q || "").trim().slice(0, 32);
+  let users = wallet.listAll();
+  const totalBalance = Math.round(users.reduce((a, u) => a + u.balance, 0) * 100) / 100;
+  const total = users.length;
+  if (q) users = users.filter((u) => u.id.includes(q));
+  res.json({ ok: true, total, totalBalance, users: users.slice(0, 300) });
+});
+
+app.get("/api/admin/wallets/:id", adminAuth, (req, res) => {
+  const id = String(req.params.id || "");
+  if (!WALLET_ID_RE.test(id)) return res.status(400).json({ error: "bad_id" });
+  const w = wallet.getFull(id);
+  if (!w) return res.status(404).json({ error: "not_found" });
+  res.json({ ok: true, wallet: w });
+});
+
+app.post("/api/admin/wallets/:id/adjust", adminAuth, (req, res) => {
+  const id = String(req.params.id || "");
+  if (!WALLET_ID_RE.test(id)) return res.status(400).json({ error: "bad_id" });
+  const amount = Number(req.body?.amount);
+  if (!Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 10000) return res.status(400).json({ error: "bad_amount" });
+  const note = String(req.body?.note || "").trim().slice(0, 120) || "Admin adjust";
+  const r = wallet.adminAdjust(id, amount, note);
+  if (!r.ok) return res.status(400).json({ error: r.error || "failed" });
+  try { auditLog("wallet_adjust", { ip: clientIp(req), id, amount, note, balance: r.balance }); } catch {}
+  res.json({ ok: true, balance: r.balance });
+});
+
 app.get("/api/admin/audit-log", adminAuth, (req, res) => {
   const n = Math.min(500, Math.max(20, Number(req.query.limit) || 100));
   res.json({ events: readAuditLog(n) });
