@@ -17,7 +17,7 @@
   var hasServer = function () { return !!(S.game && Array.isArray(S.game.servers) && S.game.servers.length); };
   var subtotal = function () { return S.pack ? Number(S.pack.price) * S.qty : 0; };
   var total = function () { return Math.max(0, subtotal() - S.discount); };
-  var idLabel = function () { return /tiktok/i.test(S.game.id + " " + S.game.name) ? "TikTok @username or link" : (S.game.numericId ? "User ID" : "Player ID"); };
+  var idLabel = function () { return /robux|roblox/i.test(S.game.id + " " + S.game.name) ? "Roblox username" : /tiktok/i.test(S.game.id + " " + S.game.name) ? "TikTok @username or link" : (S.game.numericId ? "User ID" : "Player ID"); };
   var zoneLabel = function () { return S.game.zoneLabelEn || S.game.zoneLabelKm || "Zone ID"; };
 
   var ERR = { need_zone: "Please enter the zone ID", need_server: "Please select server", need_username: "Please enter your user ID",
@@ -55,7 +55,7 @@
       (hasServer() ? '<div class="field"><label>Server</label><select id="f-server" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #cbd5e1;font:600 14px Inter,sans-serif"><option value="">Select server</option>' +
         g.servers.map(function (s) { var v = typeof s === "object" ? (s.id || s.value || s.name) : s, n = typeof s === "object" ? (s.name || s.label || v) : s; return '<option value="' + E(v) + '"' + (String(v) === S.server ? " selected" : "") + '>' + E(n) + '</option>'; }).join("") + '</select></div>' : "") +
       '<button class="btn-check" id="btnCheck" type="button">Check ID ›</button></div>' +
-      '<div class="id-msg ' + (S.checkOk ? "ok" : "warn") + '" id="idMsg"><span>ⓘ</span><span>' +
+      rbxCard() + '<div class="id-msg ' + (S.checkOk ? "ok" : "warn") + '" id="idMsg"><span>ⓘ</span><span>' +
         E(S.checkOk ? ((S.check && S.check.nickname) || S.userId) : (S.checkMsg || "សូមបញ្ចូលព័ត៌មានគណនី រួចចុច Check ID")) + '</span></div></div>' +
       '<div class="t-card"><div class="step-head"><span class="step-num">2</span><h2>Select Package</h2><span class="step-line"></span></div>' + packsHtml() + '</div>' +
       '</div>' +
@@ -89,12 +89,18 @@
       body: JSON.stringify({ slug: S.game.id, playerId: pid, serverId: S.zoneId.trim() || S.server || undefined }) }).then(function (r) {
       var d = r.data || {};
       if (d.valid === true || d.result === "valid" || (d.soft && d.result !== "invalid")) {
-        S.checkOk = true; S.check = { nickname: d.nickname || pid }; S.checkMsg = "";
+        S.checkOk = true; S.check = { nickname: d.nickname || pid, roblox: d.roblox || null }; S.checkMsg = "";
       } else {
         S.checkMsg = d.message || (d.result === "invalid" ? "Invalid ID" : r.status === 429 ? "Too many checks — wait a minute" : "Could not verify — check the ID");
       }
       render();
     });
+  }
+
+  function rbxCard() {
+    var r = S.checkOk && S.check && S.check.roblox; if (!r) return "";
+    var img = r.avatarUrl && /^https:\/\//.test(r.avatarUrl) ? '<img src="' + E(r.avatarUrl) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
+    return '<div class="rbx-card"><div class="rbx-av">' + img + '<i>✓</i></div><div class="rbx-info"><b>' + E(r.displayName || r.username) + (r.username ? ' <span>(@' + E(r.username) + ')</span>' : '') + '</b><small>ID: ' + E(r.userId) + '</small></div><span class="rbx-ok">មានក្នុងហ្គេម</span></div>';
   }
 
   function applyCoupon() {
