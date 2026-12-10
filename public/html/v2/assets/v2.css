@@ -485,4 +485,12 @@ footer.foot .accept{border:0;margin:0;padding:0;text-align:right}
 
 /* polish: tidy payment title, centre a lone last card on 2-col mobile grid */
 .pay-title{font-weight:800;letter-spacing:.2px}
-@media (max-width:560px){.grid>*:last-child:nth-child(odd){grid-column:1/-1;max-width:calc(50% - 5px);width:100%;justify-self:center}}
+.game-head .game-title{display:none}
+@media (max-width:560px){
+  .grid{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+  .game{padding:4px;border-width:1.5px;border-radius:12px}
+  .game .img{border-radius:9px;font-size:22px}
+  .game p{font-size:11px;margin:6px 0 4px;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center}
+  .game small{font-size:9.5px}
+  .game .buy{font-size:10.5px;padding:5px 2px;border-radius:6px}
+}
