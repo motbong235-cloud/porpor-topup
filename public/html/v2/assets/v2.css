@@ -482,3 +482,7 @@ footer.foot .accept em{font-style:normal;font-weight:800;color:#fff;padding:5px 
   .chat{width:52px;height:52px;font-size:9px;left:10px;bottom:12px}
 }
 footer.foot .accept{border:0;margin:0;padding:0;text-align:right}
+
+/* polish: tidy payment title, centre a lone last card on 2-col mobile grid */
+.pay-title{font-weight:800;letter-spacing:.2px}
+@media (max-width:560px){.grid>*:last-child:nth-child(odd){grid-column:1/-1;max-width:calc(50% - 5px);width:100%;justify-self:center}}

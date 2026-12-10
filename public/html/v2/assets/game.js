@@ -59,7 +59,7 @@
         E(S.checkOk ? ((S.check && S.check.nickname) || S.userId) : (S.checkMsg || "សូមបញ្ចូលព័ត៌មានគណនី រួចចុច Check ID")) + '</span></div></div>' +
       '<div class="t-card"><div class="step-head"><span class="step-num">2</span><h2>Select Package</h2><span class="step-line"></span></div>' + packsHtml() + '</div>' +
       '</div>' +
-      '<aside class="pay-box"><div class="pay-title">💳 Select Payment</div>' +
+      '<aside class="pay-box"><div class="pay-title">Select Payment</div>' +
       '<label class="coupon-lbl">Coupon Code (Optional)</label><div class="coupon-wrap"><input id="f-coupon" value="' + E(S.coupon) + '" placeholder="PORPOR168"><button type="button" id="btnCoupon">Apply</button></div>' +
       (S.couponMsg ? '<p style="font-size:12px;color:#bfdbfe;margin:-8px 0 10px">' + E(S.couponMsg) + '</p>' : "") +
       '<span class="way-lbl">CHOOSE WAY TO PAY</span>' +
@@ -71,7 +71,7 @@
       (S.err ? '<p class="err" style="color:#fecaca">' + E(S.err) + '</p>' : "") +
       '<button class="btn-order" id="btnOrder" type="button"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? "Please wait…" : S.pack ? "Pay " + M(total()) + " →" : "Select a package →") + '</button>' +
       '<p class="terms">By continuing you agree to our Terms &amp; Privacy.</p>' +
-      '<div class="thanks-badge"><b>💙 PORPOR TOPUP</b><span>Thank you for your support!</span></div></aside></div>';
+      '<div class="thanks-badge"><b>PORPOR TOPUP</b><span>Thank you for your support!</span></div></aside></div>';
     bind();
     if (focus) { var f = document.getElementById(focus); if (f && f.tagName === "INPUT") { f.focus(); try { var l = f.value.length; f.setSelectionRange(l, l); } catch (e) {} } }
   }
