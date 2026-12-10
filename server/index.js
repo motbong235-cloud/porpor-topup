@@ -161,6 +161,15 @@ app.use(csrfGuard);
 // DDoS / flood shields on API (stricter) — pair with Cloudflare at edge
 app.use("/api/", globalApiShield({ perMin: 100, burst: 20, burstMs: 5_000 }));
 app.use("/api/", limit("api", { limit: 90, windowMs: 60_000 }));
+// Flood shield for HTML pages (/, /game/:id, SPA routes, *.html): static assets and /api are excluded.
+// 150 page loads / min / IP is far above normal use; pair with Cloudflare at the edge.
+const pageFloodLimiter = limit("page", { limit: 150, windowMs: 60_000 });
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") return next();
+  const p = req.path || "/";
+  if (p.startsWith("/api/") || p.startsWith("/v2-assets/") || /\.(?!html?$)[a-z0-9]{2,5}$/i.test(p)) return next();
+  return pageFloodLimiter(req, res, next);
+});
 
 
 function adminAuth(req, res, next) {
@@ -3480,6 +3489,7 @@ if (fs.existsSync(DIST)) {
     path.join(HTML_FALLBACK, "v2", name),
     path.join(htmlRoot, "v2", name),
   ];
+  const v2PageCache = new Map();
   const sendV2 = (res, name) => {
     if (!useV2()) {
       console.warn("[storefront] STOREFRONT_V2=0 — using legacy pages");
@@ -3491,7 +3501,19 @@ if (fs.existsSync(DIST)) {
       res.setHeader("Pragma", "no-cache");
       res.setHeader("X-PP-Home", "v2");
       res.setHeader("X-PP-V2-File", fp.replace(ROOT, ""));
-      res.sendFile(path.resolve(fp));
+      // Tiny in-memory cache (10s) so a page flood does not hit the disk on every request
+      const hit = v2PageCache.get(fp);
+      if (hit && Date.now() - hit.t < 10_000) {
+        res.type("html").send(hit.body);
+        return true;
+      }
+      try {
+        const body = fs.readFileSync(path.resolve(fp));
+        v2PageCache.set(fp, { t: Date.now(), body });
+        res.type("html").send(body);
+      } catch {
+        res.sendFile(path.resolve(fp));
+      }
       return true;
     }
     console.error("[storefront] v2 missing for", name, "tried", v2Candidates(name));
