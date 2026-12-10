@@ -3419,6 +3419,8 @@ if (fs.existsSync(DIST)) {
         if (f === "sw.js" || f === "manifest.webmanifest" || f === "offline.html") {
           res.setHeader("Cache-Control", "no-cache");
         }
+        // HTML pages (e.g. /html/v2/reseller.html) must never be stuck in browser cache for 7 days
+        if (/\.html?$/i.test(f)) res.setHeader("Cache-Control", "no-cache");
         if (f === "sw.js") res.setHeader("Service-Worker-Allowed", "/");
         if (f === "manifest.webmanifest") res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
       },
