@@ -461,3 +461,59 @@ html,body{overflow-x:hidden}
   background:transparent !important;
   border-color:rgba(255,255,255,.35) !important;
 }
+
+/* polish: footer, track box, mobile fit */
+html,body{overflow-x:hidden}
+footer.foot{display:grid;grid-template-columns:1.2fr 2fr;gap:28px 40px;padding:36px 16px 0;align-items:start}
+footer.foot .logo{display:inline-flex;margin-bottom:10px}
+footer.foot p{margin:0;color:rgba(255,255,255,.7);font-size:14px}
+footer.foot .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+footer.foot .cols b{display:block;margin-bottom:12px;font-size:14px;color:#93c5fd;letter-spacing:.3px}
+footer.foot .cols a{display:block;margin:0 0 8px;color:rgba(255,255,255,.85);font-size:14px}
+footer.foot .cols a:hover{color:#fff;text-decoration:underline}
+footer.foot .foot-bot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  border-top:1px solid rgba(255,255,255,.1);margin-top:12px;padding:16px 0 20px;font-size:12px;color:rgba(255,255,255,.6)}
+footer.foot .accept{display:flex;gap:8px}
+footer.foot .accept em{font-style:normal;font-weight:800;color:#fff;padding:5px 12px;border-radius:6px;font-size:11px}
+.box input{min-width:0;flex:1}.box button{flex:none}
+@media(max-width:720px){
+  footer.foot{grid-template-columns:1fr}
+  footer.foot .cols{grid-template-columns:1fr 1fr}
+  .chat{width:52px;height:52px;font-size:9px;left:10px;bottom:12px}
+}
+footer.foot .accept{border:0;margin:0;padding:0;text-align:right}
+
+/* polish: tidy payment title, centre a lone last card on 2-col mobile grid */
+.pay-title{font-weight:800;letter-spacing:.2px}
+.game-head .game-title{display:none}
+@media (max-width:560px){
+  .grid{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+  .game{padding:4px;border-width:1.5px;border-radius:12px}
+  .game .img{border-radius:9px;font-size:22px}
+  .game p{font-size:11px;margin:6px 0 4px;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center}
+  .game small{font-size:9.5px}
+  .game .buy{font-size:10.5px;padding:5px 2px;border-radius:6px}
+}
+
+/* Roblox profile card */
+.rbx-card{margin-top:12px;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#ecfdf5;border:1.5px solid #86efac;color:#065f46}
+.rbx-av{position:relative;width:48px;height:48px;border-radius:50%;background:#d1fae5;border:2px solid #34d399;flex:none}
+.rbx-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.rbx-av i{position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#10b981;color:#fff;font:700 11px/18px sans-serif;text-align:center;font-style:normal}
+.rbx-info{min-width:0;flex:1}.rbx-info b{display:block;font-size:14px;word-break:break-word}
+.rbx-info b span{font-weight:600;color:#047857}.rbx-info small{font-size:12px;color:#047857;font-weight:600}
+.rbx-ok{flex:none;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;border:1.5px solid #10b981;background:#fff;color:#047857}
+.rbx-card + .id-msg.ok{display:none}
+
+/* Telegram login modal */
+.tgm-back{position:fixed;inset:0;z-index:9999;background:rgba(5,10,30,.65);display:grid;place-items:center;padding:16px}
+.tgm{position:relative;width:100%;max-width:380px;background:#fff;color:#1f2a44;border-radius:22px;padding:28px 22px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.tgm-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:#eef0f4;font-size:22px;line-height:1;cursor:pointer;color:#334}
+.tgm-hex{width:64px;height:64px;margin:0 auto 10px;display:grid;place-items:center;background:#ffd400;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
+.tgm h3{margin:6px 0 12px;font-size:20px;font-weight:800}
+.tgm ol{text-align:left;margin:0 0 16px;padding-left:22px;font-size:14px;line-height:1.8}
+.tgm-go{width:100%;padding:14px;border-radius:999px;border:3px solid #7a4a1f;background:#ffd400;font-weight:800;font-size:16px;font-family:inherit;color:#2a1a00;cursor:pointer}
+.tgm-go:disabled{opacity:.7;cursor:wait}
+.tgm-err{margin:10px 0 0;color:#dc2626;font-size:13px;font-weight:600}
+.tgm-note{margin:12px 0 4px;font-size:12px;color:#667}
+.tgm-help{display:inline-block;margin-top:6px;font-size:13px;color:#445;text-decoration:underline}
