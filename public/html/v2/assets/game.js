@@ -133,7 +133,7 @@
         return render();
       }
       var p = d.payment || {};
-      if (p.method === "wallet" || p.paid === true) { var oid = d.orderId || d.id; if (oid) { location.href = "/success?order=" + encodeURIComponent(oid); return; } S.err = "Wallet paid"; return render(); }
+      if (p.method === "wallet" || p.paid === true) { var oid = d.orderId || d.id; if (oid) { location.href = "/success?code=" + encodeURIComponent(oid); return; } S.err = "Wallet paid"; return render(); }
       if (!p.qrImage && !p.qrString) { S.err = "Payment is not available right now. Please contact support."; return render(); }
       render(); showQr(d);
     });
