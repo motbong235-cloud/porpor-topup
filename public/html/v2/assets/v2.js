@@ -60,7 +60,7 @@
       "<div><b>Legal</b><a href=\"/legal/terms\">Terms &amp; Conditions</a><a href=\"/legal/privacy\">Privacy Policy</a><a href=\"/legal/cookies\">Cookies</a></div>" +
       "</div>" +
       '<div class="foot-bot"><span>© ' + new Date().getFullYear() + ' PORPOR TOPUP. All rights reserved.</span>' +
-      '<a class="dev-credit" href="https://t.me/kairozen_support" target="_blank" rel="noopener">Developed by <b>@kairozen_support</b></a>' +
+      '<a class="dev-credit" href="https://t.me/kairozen_support" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M9.8 15.6l-.4 4.3c.6 0 .9-.3 1.2-.6l2.9-2.7 6 4.4c1.1.6 1.8.3 2.1-1l3.4-16c.4-1.6-.6-2.2-1.6-1.8L1.6 10.2c-1.6.6-1.6 1.5-.3 1.9l5.100 1.600L18.500 6.200c.6-.4 1.100-.2.7.2z"/></svg><span class="dv-t">Developed by</span><b>@kairozen_support</b></a>' +
       '<span class="accept"><em style="background:#005e7b">ABA</em><em style="background:#e1232e">KHQR</em></span></div></footer>' +
       '<a class="chat" href="' + SUPPORT + '" data-support-contact="livechat" aria-label="Live chat"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16h-.0A2.5 2.5 0 0 1 4 13.5z"/><circle cx="8.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="12" cy="9.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="9.5" r=".6" fill="currentColor"/></svg><i class="chat-dot"></i></a>';
   }
