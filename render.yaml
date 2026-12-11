@@ -19,6 +19,8 @@ services:
         sync: false
       - key: DATA_DIR
         value: /var/data
+      - key: CF_ORIGIN_SECRET
+        sync: false
       - key: TRUST_PROXY
         value: "2"
       - key: ABA_API_KEY

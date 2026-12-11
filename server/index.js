@@ -156,6 +156,21 @@ app.use(
     },
   }),
 );
+// Origin lock (opt-in): when CF_ORIGIN_SECRET is set, only requests carrying the matching
+// X-Origin-Secret header (added by a Cloudflare Transform Rule) are served, so attackers who find the
+// *.onrender.com URL cannot bypass Cloudflare. Health check and payment webhooks stay reachable.
+const CF_ORIGIN_SECRET = String(process.env.CF_ORIGIN_SECRET || "").trim();
+if (CF_ORIGIN_SECRET) {
+  const secretBuf = Buffer.from(CF_ORIGIN_SECRET);
+  app.use((req, res, next) => {
+    const p = req.path || "/";
+    if (p === "/api/health" || p.startsWith("/api/webhook/")) return next();
+    const got = Buffer.from(String(req.get("x-origin-secret") || ""));
+    if (got.length === secretBuf.length && crypto.timingSafeEqual(got, secretBuf)) return next();
+    return res.status(403).type("text/plain").send("Forbidden");
+  });
+  console.log("[security] origin lock ON (X-Origin-Secret required)");
+}
 app.use(cookieParser());
 app.use(csrfGuard);
 // DDoS / flood shields on API (stricter) — pair with Cloudflare at edge
