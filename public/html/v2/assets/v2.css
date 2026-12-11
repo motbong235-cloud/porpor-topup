@@ -599,3 +599,4 @@ svg:not(.noglow){filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 65%,t
 @media (max-width:1240px){.search{max-width:150px}}
 @media (max-width:1120px){.search{display:none}}
 @media (max-width:360px){.logo .wm{display:none!important}}
+.inv-link{display:inline-block;margin-top:12px;padding:9px 18px;border-radius:999px;background:#2563eb;color:#fff!important;font-weight:700;font-size:13.5px;text-decoration:none}

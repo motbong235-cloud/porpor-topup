@@ -3752,6 +3752,10 @@ if (fs.existsSync(DIST)) {
   app.get("/login", (req, res, next) => {
     if (!sendHtml(res, "login.html")) return next();
   });
+  app.get(["/invoice", "/invoice/:id"], (req, res, next) => {
+    if (sendV2(res, "invoice.html")) return;
+    return next();
+  });
   app.get("/support", (req, res, next) => {
     if (sendV2(res, "help.html")) return;
     return next();
