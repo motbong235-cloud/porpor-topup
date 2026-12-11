@@ -638,3 +638,8 @@ svg:not(.noglow){filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 65%,t
 @media (prefers-reduced-motion:reduce){.termux-dev .tx-cur{animation:none}}
 @media (max-width:380px){.termux-dev{font-size:12px;gap:9px}}
 @media (max-width:640px){.termux-dev{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
+/* new character logo */
+.logo .mark,img.mark{width:56px!important;height:56px!important;border-radius:0!important;object-fit:contain!important}
+footer.foot .logo .mark{width:72px!important;height:72px!important}
+@media (max-width:720px){.logo .mark,img.mark{width:46px!important;height:46px!important}}
+@media (max-width:1240px){.logo .mark,img.mark{width:46px!important;height:46px!important}}

@@ -1705,14 +1705,21 @@ app.post("/api/wallet/topup", limit("checkout", { limit: 8, windowMs: 60_000 }),
         return { success: false, error: source === "settings" ? "missing_settings_key" : "missing_env_key" };
       }
       const raw = await rielPay.createPayment(amount, id, payDesc, { keySource: source });
-      if (raw && (raw.success === true || (!raw.error && (raw.qrImage || raw.qr_image || raw.qrString || raw.transactionId || raw.tran_id)))) {
+      // rielPay returns snake_case (transaction_id, qr_image …) — same fields as /api/checkout/create.
+      // Using the wrong key made transactionId fall back to our own order id, so the provider
+      // could never confirm the payment and the wallet was never credited.
+      if (raw && raw.success === true && raw.transaction_id) {
         return {
           success: true,
           keySource: source,
-          transactionId: raw.transactionId || raw.tran_id || raw.tranId || id,
-          qrImage: raw.qrImage || raw.qr_image || raw.image || "",
-          qrString: raw.qrString || raw.qr_string || raw.qr || "",
-          deeplink: raw.deeplink || raw.abapay_deeplink || "",
+          transactionId: raw.transaction_id,
+          qrImage: raw.qr_image || "",
+          qrString: raw.qr_string || "",
+          deeplink: raw.open_aba_url || raw.deeplink || raw.pay_url || "",
+          payUrl: raw.pay_url || "",
+          currency: raw.currency || "USD",
+          chargedAmount: raw.charged_amount,
+          expiresAt: raw.expires_at || null,
           raw,
         };
       }
@@ -1734,8 +1741,18 @@ app.post("/api/wallet/topup", limit("checkout", { limit: 8, windowMs: 60_000 }),
       updateOrder(id, { status: "failed", note: lastErr || "qr_failed" });
       return res.status(502).json({ error: "qr_failed", detail: lastErr || "qr_failed" });
     }
+    const QR_EXPIRE_SEC = Math.max(3600, Number(process.env.QR_EXPIRE_SEC || 3600) || 3600);
+    const minExp = Date.now() + QR_EXPIRE_SEC * 1000;
+    let expiresAt = qr.expiresAt;
+    if (!Number.isFinite(Date.parse(expiresAt)) || Date.parse(expiresAt) < minExp) expiresAt = new Date(minExp).toISOString();
     const updated = updateOrder(id, {
-      transactionId: qr.transactionId || id,
+      transactionId: qr.transactionId,
+      payCurrency: qr.currency || "USD",
+      payAmount: qr.chargedAmount != null ? qr.chargedAmount : amount,
+      payUrl: qr.payUrl || "",
+      deeplink: qr.deeplink || "",
+      openAbaUrl: qr.deeplink || "",
+      expiresAt,
       qrImage: qr.qrImage || "",
       qrString: qr.qrString || "",
       paymentGateway: usedGateway || "rielpay",
@@ -1755,6 +1772,7 @@ app.post("/api/wallet/topup", limit("checkout", { limit: 8, windowMs: 60_000 }),
       qrString: updated.qrString,
       transactionId: updated.transactionId,
       abaDeeplink: updated.abaDeeplink || "",
+      expiresAt: updated.expiresAt,
       paymentGateway: updated.paymentGateway,
     });
   } catch (e) {

@@ -15,7 +15,7 @@
     var player = [o.userId, o.zoneId ? "(" + o.zoneId + ")" : "", o.server ? "· " + o.server : ""].filter(Boolean).join(" ");
     var meta = function (k, v) { return v ? "<div><small>" + k + "</small><b>" + E(v) + "</b></div>" : ""; };
     $("iv-paper").innerHTML =
-      '<div class="iv-top"><div class="iv-brand"><img src="/html/img/porpor-logo.svg" alt=""><div><b>PORPOR TOPUP</b><small>Premium game top-up · Cambodia</small></div></div>' +
+      '<div class="iv-top"><div class="iv-brand"><img src="/html/img/porpor-logo.webp?v=2" alt=""><div><b>PORPOR TOPUP</b><small>Premium game top-up · Cambodia</small></div></div>' +
       '<div class="iv-no"><small>Invoice</small><b>' + E(o.id) + '</b><span class="iv-st ' + st[1] + '">' + E(st[0]) + "</span></div></div>" +
       '<div class="iv-meta">' + meta("Date", fmt(o.createdAt)) + meta("Paid at", o.paidAt ? fmt(o.paidAt) : "") + meta("Payment method", METHOD[String(o.method || "").toLowerCase()] || o.method) +
       meta("Player ID", player) + meta("Account name", o.nickname) + "</div>" +

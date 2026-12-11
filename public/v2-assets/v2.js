@@ -27,7 +27,7 @@
     var on = function (p) { return page === p ? " on" : ""; };
     header.outerHTML =
       '<header><div class="wrap nav">' +
-      '<a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.svg" alt="PORPOR TOPUP"><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
+      '<a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.webp?v=2" alt="PORPOR TOPUP"><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
       '<nav class="links" aria-label="Main">' +
       '<a href="/" class="' + on("home").trim() + (page === "game" ? " on" : "") + '">' + icons.home + "Home</a>" +
       '<a href="/orders" class="' + on("orders").trim() + '">' + icons.orders + "Track Order</a>" +
@@ -52,7 +52,7 @@
       '<div><b><svg class="band-ico" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9l4-6zM2 9h20"/></svg> Premium</b><span>Best rates</span></div>' +
       "</div></div>" +
       '<footer class="wrap foot">' +
-      '<div><a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.svg" alt=""><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
+      '<div><a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.webp?v=2" alt=""><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
       "<p>Premium game top-up · Cambodia</p></div>" +
       '<div class="cols">' +
       "<div><b>Links</b><a href=\"/\">Home</a><a href=\"/html/v2/orders.html\">Track Order</a><a href=\"/html/v2/reseller.html\">Reseller</a></div>" +
@@ -93,7 +93,7 @@
         img.style.background = "transparent";
         img.onerror = function () {
           this.onerror = null;
-          this.src = "/html/img/porpor-logo.svg";
+          this.src = "/html/img/porpor-logo.webp?v=2";
         };
       });
       // Favicon / search icon: use server-rendered branding icons (not raw upload)
