@@ -8,19 +8,47 @@ const DEFAULT_BOT_USER = "porporwebbot";
 
 export function botToken() {
   const env = (process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN || "").trim();
-  if (env) return env;
+  if (env && !env.includes("•")) return env;
   try {
     const s = String(getSettings().tgBotToken || "").trim();
-    if (s) return s;
+    if (s && !s.includes("•") && s.length > 20) {
+      process.env.TELEGRAM_BOT_TOKEN = s;
+      return s;
+    }
   } catch {}
   return DEFAULT_BOT_TOKEN;
+}
+
+export function hydrateTelegramEnvFromSettings() {
+  try {
+    const s = getSettings() || {};
+    const tok = String(s.tgBotToken || "").trim();
+    if (tok && !tok.includes("•") && tok.length > 20 && !(process.env.TELEGRAM_BOT_TOKEN || "").trim()) {
+      process.env.TELEGRAM_BOT_TOKEN = tok;
+      console.log("[telegram] hydrated TELEGRAM_BOT_TOKEN from Admin Settings");
+    }
+    const ch = String(s.tgChannelId || "").trim();
+    if (ch && !(process.env.TELEGRAM_CHANNEL_ID || "").trim()) {
+      process.env.TELEGRAM_CHANNEL_ID = ch;
+      console.log("[telegram] hydrated TELEGRAM_CHANNEL_ID from Admin Settings", ch);
+    }
+    const un = String(s.tgBotUsername || "").trim().replace(/^@/, "");
+    if (un && !(process.env.TELEGRAM_BOT_USERNAME || "").trim()) {
+      process.env.TELEGRAM_BOT_USERNAME = un;
+    }
+  } catch (e) {
+    console.warn("[telegram] hydrate failed", e?.message || e);
+  }
 }
 function channelId() {
   const env = (process.env.TELEGRAM_CHANNEL_ID || process.env.TG_CHANNEL_ID || "").trim();
   if (env) return env;
   try {
     const s = String(getSettings().tgChannelId || "").trim();
-    if (s) return s;
+    if (s) {
+      process.env.TELEGRAM_CHANNEL_ID = s;
+      return s;
+    }
   } catch {}
   return DEFAULT_CHANNEL_ID;
 }

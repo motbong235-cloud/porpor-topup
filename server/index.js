@@ -137,6 +137,21 @@ try {
 }
 
 try {
+  if (typeof tg.hydrateTelegramEnvFromSettings === "function") tg.hydrateTelegramEnvFromSettings();
+  const st = typeof tg.notifyStatus === "function" ? tg.notifyStatus() : { ready: false };
+  console.log("[telegram] notify status", JSON.stringify(st));
+  if (!st.ready || !st.hasToken) {
+    console.warn("[telegram] Orders/security will NOT reach channel until TELEGRAM_BOT_TOKEN (or Admin tgBotToken) is set");
+  } else {
+    tg.notifyChannel("<b>🟢 Porpor online</b>\nNotify channel ready — orders will post here.")
+      .then((r) => console.log("[telegram] boot ping", r.ok ? "OK" : (r.error || r.raw)))
+      .catch((e) => console.warn("[telegram] boot ping", e?.message || e));
+  }
+} catch (e) {
+  console.warn("[telegram] status", e?.message || e);
+}
+
+try {
   const st = typeof tg.notifyStatus === "function" ? tg.notifyStatus() : { ready: false };
   console.log("[telegram] notify status", JSON.stringify(st));
   if (!st.ready || !st.hasToken) {
@@ -2621,6 +2636,24 @@ app.post("/api/admin/login", limit("login", { limit: 10, windowMs: 60_000 }), (r
 });
 
 
+app.get("/api/admin/telegram/status", adminAuth, async (_req, res) => {
+  try {
+    if (typeof tg.hydrateTelegramEnvFromSettings === "function") tg.hydrateTelegramEnvFromSettings();
+    const st = typeof tg.notifyStatus === "function" ? tg.notifyStatus() : {};
+    const verified = typeof tg.verifyBot === "function" ? await tg.verifyBot() : null;
+    res.json({
+      ok: true,
+      status: st,
+      verified,
+      hint: !st.hasToken
+        ? "No token: set TELEGRAM_BOT_TOKEN on Render Environment OR re-paste Bot Token in Admin and Save"
+        : (verified && !verified.ok ? (verified.hint || verified.error) : "Token ready"),
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message || String(e) });
+  }
+});
+
 app.post("/api/admin/telegram/test", adminAuth, async (_req, res) => {
   const verified = typeof tg.verifyBot === "function" ? await tg.verifyBot() : { ok: true };
   if (!verified.ok) {
@@ -3020,10 +3053,13 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
       .slice(0, 200);
   }
   if (patch.tgBotToken !== undefined) {
-    // Allow Admin Settings save (env still wins at runtime in botToken())
     const tok = String(patch.tgBotToken || "").trim().slice(0, 200);
     if (!tok || tok.includes("•")) delete patch.tgBotToken;
-    else patch.tgBotToken = tok;
+    else {
+      patch.tgBotToken = tok;
+      process.env.TELEGRAM_BOT_TOKEN = tok;
+      console.log("[telegram] Admin saved tgBotToken → process.env hydrated");
+    }
   }
   for (const k of ["kaiBotToken", "kaiOrderBotToken"]) {
     if (patch[k] !== undefined) {
@@ -3080,6 +3116,7 @@ app.put("/api/admin/settings", adminAuth, (req, res) => {
   }
   if (patch.tgChannelId !== undefined) {
     patch.tgChannelId = String(patch.tgChannelId || "").trim().slice(0, 64);
+    if (patch.tgChannelId) process.env.TELEGRAM_CHANNEL_ID = patch.tgChannelId;
   }
   if (patch.tgBotUsername !== undefined) {
     patch.tgBotUsername = String(patch.tgBotUsername || "").trim().replace(/^@/, "").replace(/[^A-Za-z0-9_]/g, "").slice(0, 64);
