@@ -112,6 +112,31 @@ export function rateLimit(key, { limit = 60, windowMs = 60_000 } = {}) {
   return { ok: true };
 }
 
+
+/** Friendly block/rate-limit response: HTML page for browsers on page routes, JSON for API calls. */
+export function sendBlocked(req, res, error, retryAfter) {
+  const wantsHtml = !String(req.path || "").startsWith("/api/") && String(req.headers?.accept || "").includes("text/html");
+  if (!wantsHtml) return res.status(429).json({ error, retryAfter });
+  const locked = error === "ip_locked";
+  const secs = Math.max(1, Math.round(Number(retryAfter) || 60));
+  res.setHeader("Cache-Control", "no-store");
+  return res.status(429).type("html").send(`<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${locked ? "Access blocked" : "Too many requests"}</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:Inter,system-ui,"Noto Sans Khmer",sans-serif;background:linear-gradient(160deg,#0b1f5c,#07123a);color:#e8f1ff}
+.c{max-width:440px;width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:30px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.i{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:${locked ? "#dc2626" : "#f59e0b"}}
+h1{font-size:21px;margin:0 0 8px}p{margin:6px 0;color:#c7d6f5;font-size:14px;line-height:1.7}
+.t{font-size:30px;font-weight:800;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+a{color:#7cc4ff}</style></head><body><div class="c">
+<div class="i"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16.5v.01"/></svg></div>
+<h1>${locked ? "ការចូលប្រើត្រូវបានរារាំងបណ្តោះអាសន្ន" : "សំណើច្រើនពេក"}</h1>
+<p>${locked ? "ប្រព័ន្ធសុវត្ថិភាពរកឃើញសកម្មភាពមិនធម្មតាពីបណ្តាញរបស់អ្នក។" : "សូមរង់ចាំបន្តិច រួចព្យាយាមម្តងទៀត។"}</p>
+<p style="color:#9fb4e0;font-size:13px">${locked ? "Access temporarily blocked due to unusual traffic." : "Too many requests. Please wait a moment."}</p>
+<div class="t" id="t"></div><p id="m" style="font-size:12px;color:#9fb4e0">Retry in</p>
+<p style="margin-top:16px;font-size:13px">បើអ្នកជាអតិថិជនពិតប្រាកដ សូមទាក់ទងជំនួយ៖ <a href="https://t.me/kairozen_support" rel="noopener">Telegram</a></p></div>
+<script>(function(){var s=${secs},e=document.getElementById("t");function f(n){var h=Math.floor(n/3600),m=Math.floor(n%3600/60),x=n%60;return(h?h+"h ":"")+(h||m?m+"m ":"")+x+"s"}
+function tick(){if(s<=0){e.textContent="";document.getElementById("m").innerHTML='<a href="/">Reload</a>';return}e.textContent=f(s);s--;setTimeout(tick,1000)}tick()})();</script></body></html>`);
+}
+
 /** Express middleware factory */
 export function limit(name, opts) {
   return (req, res, next) => {
@@ -120,7 +145,7 @@ export function limit(name, opts) {
       const until = ipLocks.get(ip) || now() + 60_000;
       const retryAfter = Math.max(1, Math.ceil((until - now()) / 1000));
       res.setHeader("Retry-After", String(retryAfter));
-      return res.status(429).json({ error: "ip_locked", retryAfter });
+      return sendBlocked(req, res, "ip_locked", retryAfter);
     }
     const r = rateLimit(`${name}:${ip}`, opts);
     if (!r.ok) {
@@ -143,7 +168,7 @@ export function limit(name, opts) {
             `🚨 <b>PORPOR REPEAT FLOOD</b>\n🌐 IP: <code>${ip}</code>\n📈 Strike <b>#${prog.strikes}</b>\n` +
               `🛡 IP LOCKED <b>${prog.minutes}</b> min (~${(prog.minutes / 60).toFixed(1)}h)\n💻 UA: <code>${clientUa(req).slice(0, 100)}</code>`
           );
-          return res.status(429).json({ error: "ip_locked", retryAfter: retrySec });
+          return sendBlocked(req, res, "ip_locked", retrySec);
         }
       }
       auditLog("rate_limited", { name, ip, path: req.path, ua: clientUa(req).slice(0, 80) });
@@ -160,7 +185,7 @@ export function limit(name, opts) {
             `🕒 ${new Date().toISOString()}`
         );
       }
-      return res.status(429).json({ error: "rate_limited", retryAfter: r.retryAfter });
+      return sendBlocked(req, res, "rate_limited", r.retryAfter);
     }
     next();
   };
