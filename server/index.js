@@ -3707,6 +3707,12 @@ if (fs.existsSync(DIST)) {
   app.get("/login", (req, res, next) => {
     if (!sendHtml(res, "login.html")) return next();
   });
+  app.get(["/legal", "/legal/:slug"], (req, res, next) => {
+    if (req.params.slug && !["terms", "privacy", "cookies"].includes(req.params.slug)) return res.redirect(302, "/legal/terms");
+    if (!req.params.slug) return res.redirect(302, "/legal/terms");
+    if (sendV2(res, "legal.html")) return;
+    return next();
+  });
   app.get("/wallet", (req, res, next) => {
     if (sendV2(res, "wallet.html")) return;
     if (!sendHtml(res, "wallet.html")) return next();
