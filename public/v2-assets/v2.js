@@ -26,6 +26,7 @@
   if (header) {
     var on = function (p) { return page === p ? " on" : ""; };
     header.outerHTML =
+      '<div class="devbar"><a href="https://t.me/kairozen_support" target="_blank" rel="noopener">' + tgIcon + '<span>Website designed &amp; developed by</span><b>@kairozen_support</b><i>Contact</i></a></div>' +
       '<header><div class="wrap nav">' +
       '<a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.svg" alt="PORPOR TOPUP"><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
       '<nav class="links" aria-label="Main">' +

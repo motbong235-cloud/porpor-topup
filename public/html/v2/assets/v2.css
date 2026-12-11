@@ -630,3 +630,14 @@ svg:not(.noglow){filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 65%,t
 .dev-credit b{color:#fff;font-weight:700;letter-spacing:.2px}
 .dev-credit:hover{transform:translateY(-1px);border-color:rgba(124,196,255,.6);box-shadow:0 0 24px rgba(56,140,255,.4)}
 @media (max-width:640px){footer.foot .foot-bot{flex-direction:column;align-items:flex-start}}
+/* DEV BAR */
+.devbar{background:linear-gradient(90deg,#0b1437,#1b2a78 50%,#0b1437);border-bottom:1px solid rgba(124,196,255,.22);position:relative;overflow:hidden}
+.devbar::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-100%);animation:devshine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes devshine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.devbar a{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 12px;color:#b9c9ef;font-size:12.5px;text-decoration:none;flex-wrap:wrap;text-align:center}
+.devbar svg{width:15px;height:15px;fill:#4db3ff;filter:drop-shadow(0 0 5px rgba(77,179,255,.9))}
+.devbar b{color:#fff;font-weight:700}
+.devbar i{font-style:normal;font-size:11px;font-weight:700;color:#0b1437;background:linear-gradient(135deg,#7cc4ff,#a78bfa);padding:2px 9px;border-radius:999px}
+.devbar a:hover i{filter:brightness(1.15)}
+@media (prefers-reduced-motion:reduce){.devbar::after{animation:none}}
+@media (max-width:520px){.devbar a{font-size:11.5px;gap:6px;flex-wrap:nowrap}.devbar i{display:none}.devbar span{white-space:nowrap}}
