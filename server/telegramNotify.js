@@ -145,6 +145,77 @@ export function isLoginReady() {
   return Boolean(botToken() && botUsername());
 }
 
+/** Safe status for admin UI / logs (never returns the raw token). */
+export function notifyStatus() {
+  const token = botToken();
+  const ch = channelId();
+  const src =
+    (process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN || "").trim()
+      ? "env"
+      : (String((() => { try { return getSettings().tgBotToken || ""; } catch { return ""; } })()).trim()
+          ? "settings"
+          : "none");
+  return {
+    ready: Boolean(token && ch),
+    hasToken: Boolean(token),
+    tokenSource: src,
+    tokenHint: token ? token.slice(0, 8) + "…" + token.slice(-4) : "",
+    channelId: ch || "",
+    botUsername: botUsername() || "",
+  };
+}
+
+/** Verify token with Telegram getMe (and channel access). */
+export async function verifyBot() {
+  const st = notifyStatus();
+  if (!st.hasToken) {
+    return { ok: false, error: "no_token", status: st, hint: "Set TELEGRAM_BOT_TOKEN on Render OR Admin → Settings → Bot Token" };
+  }
+  const token = botToken();
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/getMe`, { signal: AbortSignal.timeout(10000) });
+    const data = await r.json().catch(() => ({}));
+    if (!data.ok) {
+      return {
+        ok: false,
+        error: data.description || "getMe_failed",
+        status: st,
+        hint: "Token invalid or revoked — update BotFather token in Render env / Admin Settings",
+      };
+    }
+    const me = data.result || {};
+    let chat = null;
+    const ch = channelId();
+    if (ch) {
+      try {
+        const cr = await fetch(`https://api.telegram.org/bot${token}/getChat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: ch }),
+          signal: AbortSignal.timeout(10000),
+        });
+        const cd = await cr.json().catch(() => ({}));
+        chat = { ok: !!cd.ok, error: cd.description || null, title: cd.result?.title || null };
+        if (!cd.ok) {
+          return {
+            ok: false,
+            error: cd.description || "getChat_failed",
+            bot: me.username,
+            status: st,
+            chat,
+            hint: "Add the bot to the channel as ADMIN. Channel ID must match (e.g. -100…).",
+          };
+        }
+      } catch (e) {
+        chat = { ok: false, error: e.message };
+      }
+    }
+    return { ok: true, bot: { id: me.id, username: me.username, name: me.first_name }, status: st, chat };
+  } catch (e) {
+    return { ok: false, error: e.message || String(e), status: st, hint: "Network error reaching api.telegram.org" };
+  }
+}
+
 
 export async function sendTelegramWithToken(token, chatId, text, extra = {}, retries = 1) {
   if (!token || !chatId) return { ok: false, error: "not_configured" };
@@ -215,17 +286,16 @@ export async function sendTelegram(chatId, text, extra = {}) {
 
 export async function notifyChannel(text) {
   if (!isNotifyReady()) {
-    const hasTok = !!botToken();
-    const hasCh = !!channelId();
-    console.warn(
-      "[telegram] notify skipped — not_configured",
-      "token=" + (hasTok ? "yes" : "NO"),
-      "channel=" + (hasCh ? channelId() : "NO"),
-    );
-    return { ok: false, error: "not_configured", hasToken: hasTok, hasChannel: hasCh };
+    const st = typeof notifyStatus === "function" ? notifyStatus() : {};
+    console.warn("[telegram] notify skipped — not_configured", JSON.stringify(st));
+    return { ok: false, error: "not_configured", status: st };
   }
   const r = await sendTelegram(channelId(), text);
-  if (!r.ok) console.warn("[telegram] notify failed", r.error || r.raw);
+  if (!r.ok) {
+    const desc = (r.raw && r.raw.description) || r.error || "failed";
+    console.warn("[telegram] notify failed", desc, "channel=", channelId());
+    return { ...r, error: desc };
+  }
   return r;
 }
 

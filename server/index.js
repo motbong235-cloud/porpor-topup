@@ -136,6 +136,16 @@ try {
   console.warn("[security] alert handler", e?.message || e);
 }
 
+try {
+  const st = typeof tg.notifyStatus === "function" ? tg.notifyStatus() : { ready: false };
+  console.log("[telegram] notify status", JSON.stringify(st));
+  if (!st.ready || !st.hasToken) {
+    console.warn("[telegram] Orders/security will NOT reach channel until TELEGRAM_BOT_TOKEN (or Admin tgBotToken) is set");
+  }
+} catch (e) {
+  console.warn("[telegram] status", e?.message || e);
+}
+
 
 try {
   if (clearDiskSecretsWhenEnvSet()) console.log("[security] cleared secrets from disk (env overrides active)");
@@ -2602,15 +2612,33 @@ app.post("/api/admin/login", limit("login", { limit: 10, windowMs: 60_000 }), (r
 
 
 app.post("/api/admin/telegram/test", adminAuth, async (_req, res) => {
-  try {
-    const d = await tg.diagnoseNotify();
-    if (!d.ok) {
-      return res.status(400).json({ ok: false, ...d });
-    }
-    res.json({ ok: true, sent: true, ...d });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message || String(e) });
+  const verified = typeof tg.verifyBot === "function" ? await tg.verifyBot() : { ok: true };
+  if (!verified.ok) {
+    return res.status(400).json({
+      ok: false,
+      error: verified.error || "bot_verify_failed",
+      hint: verified.hint || "",
+      status: verified.status || null,
+      chat: verified.chat || null,
+    });
   }
+  const chTitle = (verified.chat && verified.chat.title) || (typeof tg.notifyStatus === "function" ? tg.notifyStatus().channelId : "");
+  const r = await tg.notifyChannel(
+    "<b>✅ Porpor Topup</b>\nTelegram notify តភ្ជាប់រួច។\nBot: @" +
+      (verified.bot?.username || "?") +
+      "\nChannel: " +
+      chTitle +
+      "\nOrder / security alerts នឹងផ្ញើចូល channel នេះ។"
+  );
+  if (!r.ok) {
+    return res.status(400).json({
+      ok: false,
+      error: r.error || r.raw || "send_failed",
+      status: typeof tg.notifyStatus === "function" ? tg.notifyStatus() : null,
+      verified,
+    });
+  }
+  res.json({ ok: true, verified, sent: true });
 });
 
 /** Fake DDoS / security alert → channel (test only) */
