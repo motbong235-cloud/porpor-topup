@@ -121,13 +121,13 @@ export function sendBlocked(req, res, error, retryAfter) {
   const secs = Math.max(1, Math.round(Number(retryAfter) || 60));
   res.setHeader("Cache-Control", "no-store");
   return res.status(429).type("html").send(`<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${locked ? "Access blocked" : "Too many requests"}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+Khmer:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Koulen&family=Noto+Sans+Khmer:wght@500;700&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:Inter,"Noto Sans Khmer",system-ui,sans-serif;color:#e8f1ff;background:radial-gradient(900px 500px at 50% -10%,${locked ? "rgba(220,38,38,.28)" : "rgba(245,158,11,.25)"},transparent 60%),linear-gradient(160deg,#0b1f5c,#060d2b)}
 .c{max-width:440px;width:100%;background:rgba(255,255,255,.06);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);border-radius:26px;padding:34px 26px 26px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.5)}
 .i{position:relative;width:76px;height:76px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:${locked ? "linear-gradient(135deg,#ef4444,#b91c1c)" : "linear-gradient(135deg,#fbbf24,#d97706)"};box-shadow:0 10px 30px ${locked ? "rgba(220,38,38,.5)" : "rgba(245,158,11,.5)"}}
 .i::after{content:"";position:absolute;inset:0;border-radius:50%;animation:p 2.2s infinite;box-shadow:0 0 0 0 ${locked ? "rgba(239,68,68,.55)" : "rgba(251,191,36,.55)"}}
 @keyframes p{70%{box-shadow:0 0 0 18px transparent}100%{box-shadow:0 0 0 0 transparent}}
-h1{font-size:22px;line-height:1.5;margin:0 0 6px;font-weight:700}p{margin:6px 0;color:#c7d6f5;font-size:14px;line-height:1.8}
+h1{font-family:Koulen,"Noto Sans Khmer",sans-serif;font-size:24px;line-height:1.5;margin:0 0 6px;font-weight:400;letter-spacing:.4px}p{margin:6px 0;color:#c7d6f5;font-size:14px;line-height:1.8}
 .en{color:#93a9d8!important;font-size:13px!important}
 .box{margin:20px 0 6px;padding:16px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1)}
 .t{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px}
