@@ -13,6 +13,7 @@ const loginFails = new Map(); // ip -> { n, lockUntil }
 const recentHits = new Map(); // ip -> number[] timestamps (short window flood)
 const ipLocks = new Map(); // ip -> unlockAt ms
 const lockStrikes = new Map(); // ip -> { n, lastAt } — repeat offenders get longer bans
+const violations = new Map(); // ip -> { n, first } — rate-limit hits inside a 10 min window
 const alertCooldown = new Map(); // eventKey -> last alert ts
 
 /**
@@ -68,12 +69,14 @@ export function lockIp(ip, minutes = 20, reason = "flood") {
   const ms = Math.max(1, Number(minutes) || 20) * 60_000;
   const until = now() + ms;
   ipLocks.set(ip, until);
+  persistLocks();
   auditLog("ip_locked", { ip, minutes, reason, until: new Date(until).toISOString() });
   return until;
 }
 
 export function unlockIp(ip) {
   ipLocks.delete(ip);
+  persistLocks();
   auditLog("ip_unlocked", { ip });
 }
 
@@ -122,6 +125,27 @@ export function limit(name, opts) {
     const r = rateLimit(`${name}:${ip}`, opts);
     if (!r.ok) {
       res.setHeader("Retry-After", String(r.retryAfter));
+      // Repeat offender: many 429s in 10 min on page/api buckets => long progressive ban (4h, 8h, 16h … cap 7d)
+      if (name === "page" || name === "api") {
+        const t = now();
+        let v = violations.get(ip);
+        if (!v || t - v.first > 10 * 60_000) v = { n: 0, first: t };
+        v.n += 1;
+        violations.set(ip, v);
+        if (v.n >= 20) {
+          violations.delete(ip);
+          const prog = progressiveLockMinutes(ip, 240, 168);
+          lockIp(ip, prog.minutes, `repeat_${name}_flood`);
+          const retrySec = Math.min(prog.minutes * 60, 86400);
+          res.setHeader("Retry-After", String(retrySec));
+          maybeAlert(
+            `repeat:${ip}`,
+            `🚨 <b>PORPOR REPEAT FLOOD</b>\n🌐 IP: <code>${ip}</code>\n📈 Strike <b>#${prog.strikes}</b>\n` +
+              `🛡 IP LOCKED <b>${prog.minutes}</b> min (~${(prog.minutes / 60).toFixed(1)}h)\n💻 UA: <code>${clientUa(req).slice(0, 100)}</code>`
+          );
+          return res.status(429).json({ error: "ip_locked", retryAfter: retrySec });
+        }
+      }
       auditLog("rate_limited", { name, ip, path: req.path, ua: clientUa(req).slice(0, 80) });
       // Alert only. No hard IP lock here: shared IPs (CGNAT / Cloudflare) would lock real customers out.
       if (name === "api" || name === "global") {
@@ -689,3 +713,37 @@ export function adminTotpEnabled() {
 export function adminTotpSecret() {
   return String(process.env.ADMIN_TOTP_SECRET || "").trim().replace(/\s+/g, "");
 }
+
+
+/* ---- Persist IP locks + strikes so a restart during an attack does not free the attacker ---- */
+const LOCK_FILE = path.join(LOG_DIR, "ip-locks.json");
+let persistTimer = null;
+function persistLocks() {
+  if (persistTimer) return;
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    try {
+      if (!fs.existsSync(LOG_DIR)) fs.mkdirSync(LOG_DIR, { recursive: true });
+      const t = now();
+      const locks = {};
+      for (const [ip, until] of ipLocks) if (until > t) locks[ip] = until;
+      const strikes = {};
+      for (const [ip, row] of lockStrikes) if (t - (row.lastAt || 0) < 7 * 24 * 3600_000) strikes[ip] = row;
+      fs.writeFileSync(LOCK_FILE, JSON.stringify({ locks, strikes }));
+    } catch (e) {
+      console.warn("[ip-locks] save failed:", e.message);
+    }
+  }, 500);
+}
+(function loadLocks() {
+  try {
+    if (!fs.existsSync(LOCK_FILE)) return;
+    const j = JSON.parse(fs.readFileSync(LOCK_FILE, "utf8"));
+    const t = Date.now();
+    for (const [ip, until] of Object.entries(j.locks || {})) if (Number(until) > t) ipLocks.set(ip, Number(until));
+    for (const [ip, row] of Object.entries(j.strikes || {})) lockStrikes.set(ip, row);
+    console.log(`[ip-locks] restored ${ipLocks.size} locked IPs`);
+  } catch (e) {
+    console.warn("[ip-locks] load failed:", e.message);
+  }
+})();
