@@ -60,6 +60,7 @@
       "<div><b>Legal</b><a href=\"/legal/terms\">Terms &amp; Conditions</a><a href=\"/legal/privacy\">Privacy Policy</a><a href=\"/legal/cookies\">Cookies</a></div>" +
       "</div>" +
       '<div class="foot-bot"><span>© ' + new Date().getFullYear() + ' PORPOR TOPUP. All rights reserved.</span>' +
+      '<a class="dev-credit" href="https://t.me/kairozen_support" target="_blank" rel="noopener">Developed by <b>@kairozen_support</b></a>' +
       '<span class="accept"><em style="background:#005e7b">ABA</em><em style="background:#e1232e">KHQR</em></span></div></footer>' +
       '<a class="chat" href="' + SUPPORT + '" data-support-contact="livechat" aria-label="Live chat"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16h-.0A2.5 2.5 0 0 1 4 13.5z"/><circle cx="8.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="12" cy="9.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="9.5" r=".6" fill="currentColor"/></svg><i class="chat-dot"></i></a>';
   }
