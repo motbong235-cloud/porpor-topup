@@ -617,7 +617,19 @@ export async function notifyOrder(kind, o) {
   // ——— TikTok Khmer → Order bot chat + Porpor channel (never Kai- channel)
   if (isKaiRouteOrder(o)) {
     if (k === "new" || k === "pending" || k === "created") {
-      console.log("[telegram] TikTok skip unpaid", o?.id);
+      // Still alert Porpor channel that a TikTok order QR was created (await payment)
+      if (isNotifyReady()) {
+        const pendingText =
+          "<b>🛒 TikTok Order (មិនទាន់បង់)</b>\n" +
+          "ID: <code>" + String(o?.id || "") + "</code>\n" +
+          "Pack: " + String(o?.packName || "") + "\n" +
+          "Total: <b>$" + Number(o?.total || 0).toFixed(2) + "</b>\n" +
+          "<i>នឹងជូនដំណឹងម្ដងទៀតពេលបង់ប្រាក់រួច</i>";
+        const rp = await notifyChannel(pendingText);
+        console.log("[telegram] TikTok pending → channel", o?.id, rp.ok ? "OK" : rp.error);
+        return rp.ok ? rp : { ok: true, skipped: "await_payment", channel: rp };
+      }
+      console.log("[telegram] TikTok skip unpaid (no channel config)", o?.id);
       return { ok: true, skipped: "await_payment" };
     }
     const results = [];
@@ -649,14 +661,12 @@ export async function notifyOrder(kind, o) {
     return results.find((r) => r && r.ok) || results[0] || { ok: false, error: "tiktok_notify_failed" };
   }
 
-  // ——— All other Porpor services → Porpor channel ONLY (never kaiChatId / Settings order bot)
-  if (isKaiRouteOrder(o)) {
-    // unreachable if called correctly
-  }
-  console.log("[telegram] non-TikTok order → Porpor channel only", o?.id, o?.gameId, o?.gameName);
+  // ——— All other Porpor services → Porpor channel ONLY
+  console.log("[telegram] order → Porpor channel", o?.id, o?.gameId, o?.gameName, "kind=", k);
   if (!isNotifyReady()) {
-    console.warn("[telegram] Porpor channel not configured");
-    return { ok: false, error: "not_configured" };
+    const st = typeof notifyStatus === "function" ? notifyStatus() : {};
+    console.warn("[telegram] Porpor channel not configured", JSON.stringify(st));
+    return { ok: false, error: "not_configured", status: st };
   }
   // Robux uses richer template on paid
   if ((k === "paid" || k === "queued") && isRobuxSendOrder(o)) {
@@ -668,10 +678,10 @@ export async function notifyOrder(kind, o) {
     return r;
   }
   const text = formatOrderMsg(kind, o);
-  let r = await notifyChannel(text);
+  let r = await sendTelegramWithToken(botToken(), channelId(), text, {}, 2);
   if (!r.ok) {
-    console.warn("[telegram] Porpor channel send failed, retry once", r.error || r.raw);
-    await new Promise((x) => setTimeout(x, 600));
+    console.warn("[telegram] channel send failed, retry notifyChannel", r.error || r.raw);
+    await new Promise((x) => setTimeout(x, 500));
     r = await notifyChannel(text);
   }
   if (r.ok) console.log("[telegram] Porpor channel OK", o?.id, k);

@@ -2141,7 +2141,12 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
   try {
     // Channel: skip settings-slot pending + wallet topups
     if (!pendingManual && !updated.walletTopup && updated.deliveryType !== "wallet_topup") {
-      tg.notifyOrder("new", updated).catch(() => {});
+      tg.notifyOrder("new", updated)
+        .then((r) => {
+          if (!r || !r.ok) console.warn("[checkout] channel notify NEW failed", updated.id, r && (r.error || r.raw));
+          else console.log("[checkout] channel notify NEW ok", updated.id);
+        })
+        .catch((e) => console.warn("[checkout] channel notify NEW error", updated.id, e?.message || e));
     } else {
       console.log("[checkout] skip channel notify", updated.id, pendingManual ? "settings_slot" : "wallet");
     }
@@ -2303,7 +2308,12 @@ async function tryConfirmPayment(order, meta = {}) {
     // Wallet top-up: no Telegram channel / order bot noise
     if (!(updated.walletTopup || updated.deliveryType === "wallet_topup")) {
       try {
-        tg.notifyOrder("paid", updated).catch(() => {});
+        tg.notifyOrder("paid", updated)
+          .then((r) => {
+            if (!r || !r.ok) console.warn("[pay] channel notify PAID failed", updated && updated.id, r && (r.error || r.raw));
+            else console.log("[pay] channel notify PAID ok", updated && updated.id);
+          })
+          .catch((e) => console.warn("[pay] channel notify PAID error", e?.message || e));
       } catch {}
     } else {
       console.log("[wallet] paid silent (no channel)", updated.id);
