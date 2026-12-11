@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="192x192" href="/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#172554">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;600;700&family=Koulen&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/v2-assets/v2.css?v=20261211m">
+<link rel="stylesheet" href="/v2-assets/v2.css?v=20261211n">
 </head>
 <body data-page="game">
 <div id="v2-header"></div>
@@ -24,23 +24,28 @@
 </main>
 
 <div class="modal" id="qrModal" hidden>
-  <div class="modal-card" style="padding:0;overflow:hidden;text-align:center">
-    <div style="background:var(--blue-main);color:#fff;padding:14px 18px;font-weight:800;display:flex;justify-content:space-between;align-items:center">
-      <span>ABA KHQR Payment</span><button id="closeQr" type="button" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer" aria-label="Close">✕</button>
+  <div class="kq" role="dialog" aria-modal="true" aria-label="KHQR payment">
+    <div class="kq-head"><span class="kq-badge">KHQR</span><button id="closeQr" type="button" class="kq-x" aria-label="Close">&#10005;</button></div>
+    <div class="kq-body">
+      <div class="kq-merchant">PORPOR TOPUP</div>
+      <div class="kq-amt"><small>$</small><span id="qrAmount">0.00</span><em>USD</em></div>
+      <div class="kq-desc" id="qrDesc"></div>
     </div>
-    <div style="padding:20px">
-      <p style="font-size:13px;color:var(--mut)" id="qrDesc"></p>
-      <div id="qrBox"></div>
-      <p style="font-weight:800;color:#1d4ed8;font-size:20px;margin:6px 0">$<span id="qrAmount"></span></p>
-      <a id="qrApp" class="tg-open-btn" href="#" hidden style="margin:10px 0">Open ABA Mobile</a>
-      <p style="font-size:12px;color:#64748b" id="qrStatus">Waiting for payment…</p>
-      <p style="font-size:12px;color:#64748b">ស្កេនជាមួយ ABA, ACLEDA, Wing ឬធនាគារណាមួយតាម Bakong KHQR</p>
+    <div class="kq-tear"><i></i><span></span><i></i></div>
+    <div class="kq-qrwrap">
+      <div class="kq-frame" id="qrBox"></div>
+      <div class="kq-timer" id="qrTimer" hidden>QR expires in <b id="qrLeft">--:--</b></div>
+      <div class="kq-status" id="qrStatus"><i class="kq-dot"></i><span>Waiting for payment…</span></div>
+      <a id="qrApp" class="kq-btn" href="#" hidden>Open ABA Mobile</a>
+      <a id="qrSave" class="kq-btn ghost" href="#" download="khqr.png" hidden>Save QR image</a>
+      <p class="kq-note">ស្កេនជាមួយ ABA, ACLEDA, Wing ឬធនាគារណាមួយតាម Bakong KHQR<br><span>Scan with any KHQR-supported banking app</span></p>
+      <p class="kq-ref" id="qrRef"></p>
     </div>
   </div>
 </div>
 
 <div id="v2-footer"></div>
-<script src="/v2-assets/v2.js?v=20261211m"></script>
-<script src="/v2-assets/game.js?v=20261211m"></script>
+<script src="/v2-assets/v2.js?v=20261211n"></script>
+<script src="/v2-assets/game.js?v=20261211n"></script>
 </body>
 </html>

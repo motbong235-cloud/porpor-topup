@@ -148,25 +148,40 @@
   function showQr(d) {
     var p = d.payment, m = document.getElementById("qrModal");
     S.checkoutId = (d.order && d.order.id) || "";
-    document.getElementById("qrDesc").textContent = S.pack.name + " · ID: " + S.userId + (S.zoneId ? " (" + S.zoneId + ")" : "");
+    document.getElementById("qrDesc").textContent = S.pack.name + " \u00b7 ID: " + S.userId + (S.zoneId ? " (" + S.zoneId + ")" : "");
     document.getElementById("qrAmount").textContent = Number((d.order && d.order.total) || total()).toFixed(2);
-    document.getElementById("qrBox").innerHTML = p.qrImage ? '<img class="qr-img" src="' + E(p.qrImage) + '" alt="KHQR">' : '<pre style="white-space:pre-wrap;word-break:break-all;font-size:11px">' + E(p.qrString) + '</pre>';
+    document.getElementById("qrRef").textContent = S.checkoutId ? "Order " + S.checkoutId : "";
+    var box = document.getElementById("qrBox"), save = document.getElementById("qrSave");
+    box.innerHTML = p.qrImage ? '<img class="qr-img" src="' + E(p.qrImage) + '" alt="KHQR">' : '<pre style="white-space:pre-wrap;word-break:break-all;font-size:11px">' + E(p.qrString) + '</pre>';
+    if (p.qrImage && /^(data:image\/|https:\/\/)/.test(p.qrImage)) { save.href = p.qrImage; save.hidden = false; } else save.hidden = true;
     var dl = String(p.deeplink || ""), native = /^abamobilebank:\/\//i.test(dl) ? dl : (p.qrString ? "abamobilebank://ababank.com?type=payway&qrcode=" + encodeURIComponent(p.qrString) : "");
     var href = native || p.openAbaUrl || p.deeplink || p.payUrl || "", a = document.getElementById("qrApp");
     if (href) { a.href = href; a.hidden = false; } else a.hidden = true;
-    document.getElementById("qrStatus").textContent = "Waiting for payment…";
+    var st = document.getElementById("qrStatus"), setSt = function (t, cls) { st.className = "kq-status" + (cls ? " " + cls : ""); st.querySelector("span").textContent = t; };
+    setSt("Waiting for payment\u2026");
     m.hidden = false;
-    clearInterval(S.timer);
+    clearInterval(S.timer); clearInterval(S.cd);
+    // optional countdown when the gateway supplies an expiry time
+    var exp = Number(p.expiresAt) ? (Number(p.expiresAt) < 1e12 ? Number(p.expiresAt) * 1000 : Number(p.expiresAt)) : (p.expiresAt ? Date.parse(p.expiresAt) : 0);
+    var tm = document.getElementById("qrTimer"), left = document.getElementById("qrLeft");
+    if (exp && exp > Date.now()) {
+      tm.hidden = false; tm.classList.remove("exp");
+      var tick = function () {
+        var s = Math.max(0, Math.round((exp - Date.now()) / 1000));
+        left.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+        if (!s) { clearInterval(S.cd); tm.classList.add("exp"); tm.textContent = "QR expired \u2014 close and try again"; setSt("QR expired", "bad"); }
+      };
+      tick(); S.cd = setInterval(tick, 1000);
+    } else tm.hidden = true;
     S.timer = setInterval(function () {
       if (!S.checkoutId) return;
       api("/api/checkout/" + encodeURIComponent(S.checkoutId) + "/status").then(function (r) {
         var o = r.data && r.data.order;
-        if (o && o.status && o.status !== "pending") { clearInterval(S.timer); location.href = "/success?code=" + encodeURIComponent(S.checkoutId); }
-        else document.getElementById("qrStatus").textContent = "Payment not received yet";
+        if (o && o.status && o.status !== "pending") { clearInterval(S.timer); clearInterval(S.cd); setSt("Payment received \u2713", "ok"); setTimeout(function () { location.href = "/success?code=" + encodeURIComponent(S.checkoutId); }, 600); }
       });
     }, 4000);
   }
-  document.getElementById("closeQr").onclick = function () { clearInterval(S.timer); document.getElementById("qrModal").hidden = true; };
+  document.getElementById("closeQr").onclick = function () { clearInterval(S.timer); clearInterval(S.cd); document.getElementById("qrModal").hidden = true; };
 
   function bind() {
     var $ = function (id) { return document.getElementById(id); };
