@@ -552,3 +552,9 @@ footer.foot .logo .mark{width:56px!important;height:56px!important}
 html,body,input,button,select,textarea,.field label,.id-msg,.pay-opt,.tgm,.rbx-card,.search{font-family:"Koulen","Kantumruy Pro",system-ui,sans-serif!important}
 *{font-synthesis:none}
 body{letter-spacing:.2px}
+
+/* Icon style: Glow (outline + soft glow) — applied to every inline icon */
+svg:not(.noglow){filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 65%,transparent))}
+.tgm-hex svg,.rbx-av svg{filter:none}
+.nav svg,header svg,.band svg,.feat svg,.badges svg,.sec svg,.t-card svg,.pay-box svg,footer svg,.chat svg{stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-data:reduce){svg{filter:none}}
