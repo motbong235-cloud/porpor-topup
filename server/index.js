@@ -2602,11 +2602,15 @@ app.post("/api/admin/login", limit("login", { limit: 10, windowMs: 60_000 }), (r
 
 
 app.post("/api/admin/telegram/test", adminAuth, async (_req, res) => {
-  const r = await tg.notifyChannel(
-    "<b>✅ Porpor Topup</b>\nTelegram notify តភ្ជាប់រួច។\nOrder ថ្មីនឹងផ្ញើចូល channel នេះ។"
-  );
-  if (!r.ok) return res.status(400).json({ ok: false, error: r.error || r.raw || "failed" });
-  res.json({ ok: true });
+  try {
+    const d = await tg.diagnoseNotify();
+    if (!d.ok) {
+      return res.status(400).json({ ok: false, ...d });
+    }
+    res.json({ ok: true, sent: true, ...d });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message || String(e) });
+  }
 });
 
 /** Fake DDoS / security alert → channel (test only) */

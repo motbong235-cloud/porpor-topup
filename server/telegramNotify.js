@@ -177,24 +177,37 @@ export async function sendTelegramWithToken(token, chatId, text, extra = {}, ret
 }
 
 export async function sendTelegram(chatId, text, extra = {}) {
-
   const token = botToken();
   if (!token || !chatId) return { ok: false, error: "not_configured" };
+  const bodyBase = {
+    chat_id: chatId,
+    text: String(text).slice(0, 4000),
+    disable_web_page_preview: true,
+    ...extra,
+  };
   try {
-    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    let r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: String(text).slice(0, 4000),
-        parse_mode: "HTML",
-        disable_web_page_preview: true,
-        ...extra,
-      }),
+      body: JSON.stringify({ ...bodyBase, parse_mode: "HTML" }),
       signal: AbortSignal.timeout(12000),
     });
-    const data = await r.json().catch(() => ({}));
-    return { ok: !!data.ok, raw: data };
+    let data = await r.json().catch(() => ({}));
+    // Invalid HTML in message → retry as plain text so order alerts still arrive
+    if (!data.ok && /parse|html|entities/i.test(String(data.description || ""))) {
+      r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyBase),
+        signal: AbortSignal.timeout(12000),
+      });
+      data = await r.json().catch(() => ({}));
+    }
+    return {
+      ok: !!data.ok,
+      raw: data,
+      error: data.ok ? null : (data.description || data.error_code || "send_failed"),
+    };
   } catch (e) {
     return { ok: false, error: e.message || String(e) };
   }
@@ -202,12 +215,79 @@ export async function sendTelegram(chatId, text, extra = {}) {
 
 export async function notifyChannel(text) {
   if (!isNotifyReady()) {
-    console.warn("[telegram] notify skipped — set TELEGRAM_BOT_TOKEN + TELEGRAM_CHANNEL_ID (or Admin → Settings)");
-    return { ok: false, error: "not_configured" };
+    const hasTok = !!botToken();
+    const hasCh = !!channelId();
+    console.warn(
+      "[telegram] notify skipped — not_configured",
+      "token=" + (hasTok ? "yes" : "NO"),
+      "channel=" + (hasCh ? channelId() : "NO"),
+    );
+    return { ok: false, error: "not_configured", hasToken: hasTok, hasChannel: hasCh };
   }
   const r = await sendTelegram(channelId(), text);
   if (!r.ok) console.warn("[telegram] notify failed", r.error || r.raw);
   return r;
+}
+
+/** Diagnose bot + channel (for admin test). Does not expose full token. */
+export async function diagnoseNotify() {
+  const token = botToken();
+  const ch = channelId();
+  const out = {
+    hasToken: !!token,
+    tokenHint: token ? ("…" + token.slice(-6)) : null,
+    hasChannel: !!ch,
+    channelId: ch || null,
+    envToken: !!(process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN),
+    envChannel: !!(process.env.TELEGRAM_CHANNEL_ID || process.env.TG_CHANNEL_ID),
+  };
+  if (!token) {
+    out.error = "no_bot_token";
+    out.hint = "Set TELEGRAM_BOT_TOKEN on Render or Admin → Settings → Bot Token";
+    return out;
+  }
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/getMe`, {
+      signal: AbortSignal.timeout(10000),
+    });
+    const data = await r.json().catch(() => ({}));
+    out.getMe = data.ok
+      ? { ok: true, username: data.result?.username, id: data.result?.id }
+      : { ok: false, error: data.description || "getMe_failed" };
+    if (!data.ok) {
+      out.error = "invalid_token";
+      out.hint = "Token revoked or wrong — create new token in BotFather and update Render/Admin";
+      return out;
+    }
+  } catch (e) {
+    out.getMe = { ok: false, error: e.message || String(e) };
+    out.error = "getMe_network";
+    return out;
+  }
+  if (!ch) {
+    out.error = "no_channel";
+    out.hint = "Set TELEGRAM_CHANNEL_ID (e.g. -100…) or Admin → Channel ID";
+    return out;
+  }
+  const send = await sendTelegram(ch, "✅ <b>Porpor diagnose</b>\nChannel notify is working.");
+  out.send = {
+    ok: !!send.ok,
+    error: send.error || (send.raw && send.raw.description) || null,
+  };
+  if (!send.ok) {
+    out.error = "send_failed";
+    const err = String(out.send.error || "");
+    if (/chat not found|chat_id/i.test(err))
+      out.hint = "Wrong channel ID — open channel → copy ID, or use @username";
+    else if (/not enough rights|admin|kicked|forbidden/i.test(err))
+      out.hint = "Add the bot as ADMIN of the channel with Post messages permission";
+    else if (/unauthorized|token/i.test(err))
+      out.hint = "Token invalid — update TELEGRAM_BOT_TOKEN";
+    else out.hint = err || "Telegram rejected sendMessage";
+  } else {
+    out.ok = true;
+  }
+  return out;
 }
 
 
