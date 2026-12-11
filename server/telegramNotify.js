@@ -6,40 +6,33 @@ const DEFAULT_BOT_TOKEN = "";
 const DEFAULT_CHANNEL_ID = "-1004493908885";
 const DEFAULT_BOT_USER = "porporwebbot";
 
-export function botToken() {
-  const env = (process.env.TELEGRAM_BOT_TOKEN || process.env.TG_BOT_TOKEN || "").trim();
-  if (env && !env.includes("•")) return env;
-  try {
-    const s = String(getSettings().tgBotToken || "").trim();
-    if (s && !s.includes("•") && s.length > 20) {
-      process.env.TELEGRAM_BOT_TOKEN = s;
-      return s;
-    }
-  } catch {}
-  return DEFAULT_BOT_TOKEN;
+/** Collect tokens from env + Admin Settings (skip masked ••••). */
+function tokenCandidates() {
+  const out = [];
+  const seen = new Set();
+  const add = (v) => {
+    const s = String(v || "").trim();
+    if (!s || s.includes("•") || s.length < 20) return;
+    if (seen.has(s)) return;
+    seen.add(s);
+    out.push(s);
+  };
+  add(process.env.TELEGRAM_BOT_TOKEN);
+  add(process.env.TG_BOT_TOKEN);
+  try { add(getSettings().tgBotToken); } catch {}
+  return out;
 }
 
-export function hydrateTelegramEnvFromSettings() {
-  try {
-    const s = getSettings() || {};
-    const tok = String(s.tgBotToken || "").trim();
-    if (tok && !tok.includes("•") && tok.length > 20 && !(process.env.TELEGRAM_BOT_TOKEN || "").trim()) {
-      process.env.TELEGRAM_BOT_TOKEN = tok;
-      console.log("[telegram] hydrated TELEGRAM_BOT_TOKEN from Admin Settings");
-    }
-    const ch = String(s.tgChannelId || "").trim();
-    if (ch && !(process.env.TELEGRAM_CHANNEL_ID || "").trim()) {
-      process.env.TELEGRAM_CHANNEL_ID = ch;
-      console.log("[telegram] hydrated TELEGRAM_CHANNEL_ID from Admin Settings", ch);
-    }
-    const un = String(s.tgBotUsername || "").trim().replace(/^@/, "");
-    if (un && !(process.env.TELEGRAM_BOT_USERNAME || "").trim()) {
-      process.env.TELEGRAM_BOT_USERNAME = un;
-    }
-  } catch (e) {
-    console.warn("[telegram] hydrate failed", e?.message || e);
+export function botToken() {
+  const list = tokenCandidates();
+  if (!list.length) return DEFAULT_BOT_TOKEN;
+  // Keep process.env in sync so later code paths see a token
+  if (!(process.env.TELEGRAM_BOT_TOKEN || "").trim()) {
+    process.env.TELEGRAM_BOT_TOKEN = list[0];
   }
+  return list[0];
 }
+
 function channelId() {
   const env = (process.env.TELEGRAM_CHANNEL_ID || process.env.TG_CHANNEL_ID || "").trim();
   if (env) return env;
@@ -246,30 +239,45 @@ export async function verifyBot() {
 
 
 export async function sendTelegramWithToken(token, chatId, text, extra = {}, retries = 1) {
-  if (!token || !chatId) return { ok: false, error: "not_configured" };
+  if (!chatId) return { ok: false, error: "not_configured" };
+  const tokens = [];
+  const seen = new Set();
+  for (const t0 of [token, ...tokenCandidates()]) {
+    if (!t0 || seen.has(t0)) continue;
+    seen.add(t0);
+    tokens.push(t0);
+  }
+  if (!tokens.length) return { ok: false, error: "not_configured" };
+
   let last = { ok: false, error: "unknown" };
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    try {
-      const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: String(text).slice(0, 4000),
-          parse_mode: "HTML",
-          disable_web_page_preview: true,
-          ...extra,
-        }),
-        signal: AbortSignal.timeout(12000),
-      });
-      const data = await r.json().catch(() => ({}));
-      last = { ok: !!data.ok, raw: data, error: data.description };
-      if (last.ok) return last;
-      // retry on flood / timeout style
-      if (attempt < retries) await new Promise((x) => setTimeout(x, 800));
-    } catch (e) {
-      last = { ok: false, error: e.message || String(e) };
-      if (attempt < retries) await new Promise((x) => setTimeout(x, 800));
+  for (const tok of tokens) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const r = await fetch(`https://api.telegram.org/bot${tok}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: String(text).slice(0, 4000),
+            parse_mode: "HTML",
+            disable_web_page_preview: true,
+            ...extra,
+          }),
+          signal: AbortSignal.timeout(12000),
+        });
+        const data = await r.json().catch(() => ({}));
+        last = { ok: !!data.ok, raw: data, error: data.description };
+        if (last.ok) {
+          process.env.TELEGRAM_BOT_TOKEN = tok;
+          return last;
+        }
+        const desc = String(data.description || "");
+        if (/unauthorized|invalid token|not found/i.test(desc)) break; // next token
+        if (attempt < retries) await new Promise((x) => setTimeout(x, 600));
+      } catch (e) {
+        last = { ok: false, error: e.message || String(e) };
+        if (attempt < retries) await new Promise((x) => setTimeout(x, 600));
+      }
     }
   }
   return last;
@@ -313,17 +321,14 @@ export async function sendTelegram(chatId, text, extra = {}) {
 }
 
 export async function notifyChannel(text) {
-  if (!isNotifyReady()) {
-    const st = typeof notifyStatus === "function" ? notifyStatus() : {};
-    console.warn("[telegram] notify skipped — not_configured", JSON.stringify(st));
-    return { ok: false, error: "not_configured", status: st };
+  const ch = channelId();
+  const toks = tokenCandidates();
+  if (!ch || !toks.length) {
+    console.warn("[telegram] notify skipped — not_configured", { hasChannel: !!ch, tokens: toks.length });
+    return { ok: false, error: "not_configured" };
   }
-  const r = await sendTelegram(channelId(), text);
-  if (!r.ok) {
-    const desc = (r.raw && r.raw.description) || r.error || "failed";
-    console.warn("[telegram] notify failed", desc, "channel=", channelId());
-    return { ...r, error: desc };
-  }
+  const r = await sendTelegramWithToken(toks[0], ch, text, {}, 2);
+  if (!r.ok) console.warn("[telegram] notify failed", r.error || r.raw, "channel=", ch);
   return r;
 }
 

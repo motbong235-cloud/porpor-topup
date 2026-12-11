@@ -2156,12 +2156,20 @@ app.post("/api/checkout/create", limit("checkout", { limit: 8, windowMs: 60_000 
   try {
     // Channel: skip settings-slot pending + wallet topups
     if (!pendingManual && !updated.walletTopup && updated.deliveryType !== "wallet_topup") {
-      tg.notifyOrder("new", updated)
-        .then((r) => {
-          if (!r || !r.ok) console.warn("[checkout] channel notify NEW failed", updated.id, r && (r.error || r.raw));
-          else console.log("[checkout] channel notify NEW ok", updated.id);
-        })
-        .catch((e) => console.warn("[checkout] channel notify NEW error", updated.id, e?.message || e));
+      (async () => {
+        let r = await tg.notifyOrder("new", updated);
+        if (!r || !r.ok) {
+          console.warn("[checkout] notifyOrder NEW failed", updated.id, r && (r.error || r.raw));
+          r = await tg.notifyChannel(
+            "<b>🛒 Order ថ្មី</b>\nID: <code>" + String(updated.id) + "</code>\nGame: " +
+            String(updated.gameName || "") + "\nPack: " + String(updated.packName || "") +
+            "\nTotal: <b>$" + Number(updated.total || 0).toFixed(2) + "</b>"
+          );
+          console.log("[checkout] fallback notifyChannel", updated.id, r && r.ok, r && r.error);
+        } else {
+          console.log("[checkout] channel notify NEW ok", updated.id);
+        }
+      })().catch((e) => console.warn("[checkout] channel notify NEW error", updated.id, e?.message || e));
     } else {
       console.log("[checkout] skip channel notify", updated.id, pendingManual ? "settings_slot" : "wallet");
     }
