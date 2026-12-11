@@ -558,3 +558,6 @@ svg:not(.noglow){filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 65%,t
 .tgm-hex svg,.rbx-av svg{filter:none}
 .nav svg,header svg,.band svg,.feat svg,.badges svg,.sec svg,.t-card svg,.pay-box svg,footer svg,.chat svg{stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-data:reduce){svg{filter:none}}
+@media (max-width:520px){.tg-login-btn{max-width:calc(100vw - 176px)}}
+@media (max-width:360px){.tg-login-btn{max-width:calc(100vw - 84px)}}
+@media (max-width:420px){.logo .wm{font-size:14px}.logo{gap:8px}}

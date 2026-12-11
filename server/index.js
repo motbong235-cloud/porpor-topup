@@ -3708,6 +3708,7 @@ if (fs.existsSync(DIST)) {
     if (!sendHtml(res, "login.html")) return next();
   });
   app.get("/wallet", (req, res, next) => {
+    if (sendV2(res, "wallet.html")) return;
     if (!sendHtml(res, "wallet.html")) return next();
   });
   const SAFE_GAME_ID = /^[A-Za-z0-9_-]+$/;
