@@ -37,20 +37,38 @@
       var banners = Array.isArray(s.bannerUrls) ? s.bannerUrls.filter(Boolean) : [];
       var bannerEl = document.querySelector(".banner");
       if (bannerEl && banners.length) {
-        // rotate first banner; if multiple, simple slideshow
-        var i = 0;
-        function show(n) {
-          var url = banners[n % banners.length];
-          bannerEl.innerHTML =
-            '<img src="' + E(url) + '" alt="Banner" onerror="this.parentNode.style.display=\'none\'">';
-          bannerEl.style.display = "";
+        // Slider: crossfade, dots, arrows (desktop), swipe, pause on hover/tab hidden
+        bannerEl.innerHTML = '<div class="bn-track">' + banners.map(function (u, k) {
+          return '<img src="' + E(u) + '" alt="Banner ' + (k + 1) + '"' + (k ? ' loading="lazy"' : "") + ' class="' + (k ? "" : "on") + '" referrerpolicy="no-referrer" onerror="this.remove()">';
+        }).join("") + "</div>" + (banners.length > 1
+          ? '<button type="button" class="bn-nav prev" aria-label="Previous">\u2039</button><button type="button" class="bn-nav next" aria-label="Next">\u203A</button><div class="bn-dots">' +
+            banners.map(function (_, k) { return '<button type="button" aria-label="Banner ' + (k + 1) + '" class="' + (k ? "" : "on") + '"></button>'; }).join("") + "</div>"
+          : "");
+        bannerEl.style.display = "";
+        bannerEl.classList.toggle("multi", banners.length > 1);
+        var imgs = bannerEl.querySelectorAll(".bn-track img"), dots = bannerEl.querySelectorAll(".bn-dots button"), idx = 0, timer = null;
+        // keep the first banner's natural ratio so nothing is cropped and the page does not jump
+        var first = imgs[0];
+        function setRatio() { if (first && first.naturalWidth) bannerEl.style.setProperty("--bn-ratio", first.naturalWidth + " / " + first.naturalHeight); }
+        if (first) { if (first.complete) setRatio(); else first.addEventListener("load", setRatio); }
+        function go(n) {
+          var all = bannerEl.querySelectorAll(".bn-track img"); if (!all.length) return;
+          idx = (n + all.length) % all.length;
+          all.forEach(function (im, k) { im.classList.toggle("on", k === idx); });
+          dots.forEach(function (d, k) { d.classList.toggle("on", k === idx); });
         }
-        show(0);
+        function start() { stop(); if (banners.length > 1) timer = setInterval(function () { go(idx + 1); }, 5000); }
+        function stop() { if (timer) clearInterval(timer); timer = null; }
         if (banners.length > 1) {
-          setInterval(function () {
-            i = (i + 1) % banners.length;
-            show(i);
-          }, 5000);
+          bannerEl.querySelector(".prev").onclick = function () { go(idx - 1); start(); };
+          bannerEl.querySelector(".next").onclick = function () { go(idx + 1); start(); };
+          dots.forEach(function (d, k) { d.onclick = function () { go(k); start(); }; });
+          bannerEl.addEventListener("mouseenter", stop); bannerEl.addEventListener("mouseleave", start);
+          var x0 = null;
+          bannerEl.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; stop(); }, { passive: true });
+          bannerEl.addEventListener("touchend", function (e) { if (x0 != null) { var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); } x0 = null; start(); });
+          document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
+          start();
         }
       }
       // Promo cards: only when coupons enabled (do not advertise dead codes)
