@@ -625,19 +625,16 @@ svg:not(.noglow){filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 65%,t
 .kq-btn.ghost{background:#f1f5f9;color:#1d4ed8}
 .kq-note{margin:10px 0 4px;font-size:12px;color:#64748b;line-height:1.7}.kq-note span{color:#94a3b8}.kq-ref{margin:4px 0 0;font-size:11.5px;color:#94a3b8;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.kq-dot{animation:none}}
-.dev-credit{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;font-size:12.5px;color:#a9bbe3;text-decoration:none;background:linear-gradient(135deg,rgba(56,140,255,.16),rgba(124,92,255,.16));border:1px solid rgba(124,196,255,.28);box-shadow:0 0 18px rgba(56,140,255,.18);transition:.2s}
-.dev-credit svg{color:#4db3ff;filter:drop-shadow(0 0 5px rgba(77,179,255,.8))}
-.dev-credit b{color:#fff;font-weight:700;letter-spacing:.2px}
-.dev-credit:hover{transform:translateY(-1px);border-color:rgba(124,196,255,.6);box-shadow:0 0 24px rgba(56,140,255,.4)}
 @media (max-width:640px){footer.foot .foot-bot{flex-direction:column;align-items:flex-start}}
-/* DEV BAR */
-.devbar{background:linear-gradient(90deg,#0b1437,#1b2a78 50%,#0b1437);border-bottom:1px solid rgba(124,196,255,.22);position:relative;overflow:hidden}
-.devbar::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-100%);animation:devshine 4.5s ease-in-out infinite;pointer-events:none}
-@keyframes devshine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-.devbar a{display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 12px;color:#b9c9ef;font-size:12.5px;text-decoration:none;flex-wrap:wrap;text-align:center}
-.devbar svg{width:15px;height:15px;fill:#4db3ff;filter:drop-shadow(0 0 5px rgba(77,179,255,.9))}
-.devbar b{color:#fff;font-weight:700}
-.devbar i{font-style:normal;font-size:11px;font-weight:700;color:#0b1437;background:linear-gradient(135deg,#7cc4ff,#a78bfa);padding:2px 9px;border-radius:999px}
-.devbar a:hover i{filter:brightness(1.15)}
-@media (prefers-reduced-motion:reduce){.devbar::after{animation:none}}
-@media (max-width:520px){.devbar a{font-size:11.5px;gap:6px;flex-wrap:nowrap}.devbar i{display:none}.devbar span{white-space:nowrap}}
+/* TERMUX-STYLE DEV CREDIT */
+.termux-dev{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#000;border-top:1px solid #1f2a1f;color:#d6d6d6;text-decoration:none;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+.termux-dev .tx-ico{width:34px;height:34px;border-radius:8px;background:#000;border:1.5px solid #fff;color:#fff;display:grid;place-items:center;flex:none}
+.termux-dev .tx-txt{white-space:nowrap}
+.termux-dev .tx-p{color:#3ddc84;font-weight:700}
+.termux-dev b{color:#fff}
+.termux-dev .tx-cur{display:inline-block;width:8px;height:15px;background:#3ddc84;margin-left:5px;vertical-align:-2px;animation:txblink 1s steps(1) infinite}
+@keyframes txblink{50%{opacity:0}}
+.termux-dev:hover b{color:#3ddc84}
+@media (prefers-reduced-motion:reduce){.termux-dev .tx-cur{animation:none}}
+@media (max-width:380px){.termux-dev{font-size:12px;gap:9px}}
+@media (max-width:640px){.termux-dev{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
