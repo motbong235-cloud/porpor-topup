@@ -325,7 +325,7 @@ img { max-width: 100%; height: auto; }
   background: linear-gradient(135deg, #43361a 0%, #2a2726 70%) !important;
 }
 .pk-item[data-selected="true"]::after {
-  content: "✓"; position: absolute; right: 8px; bottom: 6px;
+  content: ""; position: absolute; right: 8px; bottom: 6px;
   width: 20px; height: 20px; border-radius: 50%;
   background: #f2a51a; color: #2b1d05; font-size: 12px; font-weight: 900;
   display: grid; place-items: center;
@@ -408,7 +408,7 @@ html { scroll-padding-top: 70px; }
 .pk-item[data-selected="true"] .pk-icon::before { opacity: 1; }
 .pk-item[data-selected="true"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%); transform: translateX(-120%); animation: pm-shine 1.1s .1s ease-out forwards; }
 /* check badge (replaces the old ::after highlight) */
-.pk-item[data-selected="true"]::after { content: "✓" !important; position: absolute; left: 8px; top: 8px; right: auto !important; bottom: auto !important; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg, #1d6adf, #5eb0ff); color: #fff; font: 700 13px/1 "Fredoka", sans-serif; box-shadow: 0 4px 10px -2px rgba(29,106,223,.9); animation: pm-check .3s .08s var(--pm-ease) backwards; inset: 8px auto auto 8px !important; }
+.pk-item[data-selected="true"]::after { content: "" !important; position: absolute; left: 8px; top: 8px; right: auto !important; bottom: auto !important; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(135deg, #1d6adf, #5eb0ff); color: #fff; font: 700 13px/1 "Fredoka", sans-serif; box-shadow: 0 4px 10px -2px rgba(29,106,223,.9); animation: pm-check .3s .08s var(--pm-ease) backwards; inset: 8px auto auto 8px !important; }
 @keyframes pm-pop { 0% { transform: scale(.96); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
 @keyframes pm-check { from { transform: scale(0) rotate(-45deg); } to { transform: scale(1) rotate(0); } }
 @keyframes pm-shine { to { transform: translateX(120%); } }
@@ -466,7 +466,7 @@ html body .pk-item[data-selected="true"] .pk-name { color: #fff !important; }
 .checkout-help.is-soft { color: #ffd76a !important; }
 .checkout-help.is-ok { color: #6ee7a8 !important; font-weight: 600; }
 
-/* 👍 Like button (category header) */
+/*  Like button (category header) */
 button.pk-like { font: 700 14px "Fredoka", sans-serif; cursor: pointer; gap: 7px; transition: transform .15s var(--pm-ease), box-shadow .2s; -webkit-tap-highlight-color: transparent; min-height: 40px; min-width: 64px; justify-content: center; }
 button.pk-like:active { transform: scale(.92); }
 button.pk-like svg { width: 18px; height: 18px; fill: currentColor; transition: transform .25s var(--pm-ease); }

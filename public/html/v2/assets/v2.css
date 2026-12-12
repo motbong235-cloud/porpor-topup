@@ -702,3 +702,6 @@ html{scroll-behavior:smooth}
 /* banner image = picture only (no text overlay) */
 .hero-banner.has-img>div:not(.hb-imgs):not(.hb-dots){display:none}
 .hero-banner.has-img .hb-shade{display:none}
+
+.rbx-av i.ico-check{position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:50%;background:var(--blue-main);color:#fff;display:grid;place-items:center}
+.rbx-av i.ico-check svg{display:block}

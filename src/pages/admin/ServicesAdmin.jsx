@@ -707,7 +707,7 @@ function LocalServicesPanel() {
                             <textarea
                               rows={4}
                               value={p.notesKm || ""}
-                              placeholder={"• បញ្ចូល Roblox Username (មិនមែន Display Name)\n• Robux ចូលក្នុង 1–2 ថ្ងៃ\n• ⚠️ អតិបរមា 500 Robux/ថ្ងៃ"}
+                              placeholder={"• បញ្ចូល Roblox Username (មិនមែន Display Name)\n• Robux ចូលក្នុង 1–2 ថ្ងៃ\n• !️ អតិបរមា 500 Robux/ថ្ងៃ"}
                               onChange={(e) =>
                                 updateAt(i, { notesKm: e.target.value, notesEn: e.target.value })
                               }
@@ -887,13 +887,13 @@ function B2gSetup({ err, bal, games, sel, enabledCount, onMarkup, onEnableAll, c
       <div className="b2g-head">
         <strong>{label} · ដំណើរការរៀបចំ</strong>
         <span className={`b2g-badge ${connected ? "ok" : noKey ? "bad" : "wait"}`}>
-          {connected ? "● តភ្ជាប់រួច" : noKey ? "● មិនទាន់មាន key" : "● កំពុងពិនិត្យ"}
+          {connected ? "តភ្ជាប់រួច" : noKey ? "មិនទាន់មាន key" : "កំពុងពិនិត្យ"}
         </span>
       </div>
       <ol className="b2g-steps">
         {steps.map((st, i) => (
           <li key={i} className={st.ok ? "done" : ""}>
-            <span className="b2g-dot">{st.ok ? "✓" : i + 1}</span>
+            <span className="b2g-dot">{st.ok ? "OK" : i + 1}</span>
             <span>
               <b>{st.t}</b>
               <small>{st.d}</small>
@@ -911,7 +911,7 @@ function B2gSetup({ err, bal, games, sel, enabledCount, onMarkup, onEnableAll, c
           ))}
           <span className="grow" />
           <button type="button" className="ad-btn sm" onClick={() => onEnableAll(mk || 15)}>
-            ⚡ បើកទាំងអស់{mk ? "" : " + 15%"}
+            បើកទាំងអស់{mk ? "" : " + 15%"}
           </button>
         </div>
       ) : null}

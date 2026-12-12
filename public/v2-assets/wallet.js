@@ -55,8 +55,8 @@
         if (d && d.paid) {
           stopPoll();
           if (d.balance != null) $("wl-bal").textContent = M(d.balance);
-          var st = $("wl-qst"); st.textContent = "✓ បង់រួចហើយ · Paid"; st.className = "wl-qst ok";
-          msg("✓ បញ្ចូលលុយជោគជ័យ", "ok"); loadWallet();
+          var st = $("wl-qst"); st.textContent = "បង់រួចហើយ · Paid"; st.className = "wl-qst ok";
+          msg("បញ្ចូលលុយជោគជ័យ", "ok"); loadWallet();
         }
       }).catch(function () {});
   }

@@ -173,7 +173,7 @@ export default function KhqrModal({
           <div className="kq-logo">KHQR</div>
         </div>
         <button type="button" className="kq-x" aria-label="close" onClick={onClose}>
-          ✕
+          ×
         </button>
 
         <div className="kq-body">

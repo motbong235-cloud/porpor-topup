@@ -502,7 +502,7 @@ export function LiveChat({ lang = "km", openSignal = 0, logoUrl = "", lift = fal
               <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21.85 12.5a.6.6 0 0 0 0-1.1L3.4 3.6a.6.6 0 0 0-.84.7L4.7 10.7 14 12l-9.3 1.3-2.14 6.4a.6.6 0 0 0 .84.7z" /></svg>
             </button>
           ) : (
-            <button type="button" className="mx-ic mx-like" aria-label="Like" disabled={sending || recording} onClick={() => sendPayload({ type: "text", text: "👍" })}>
+            <button type="button" className="mx-ic mx-like" aria-label="Like" disabled={sending || recording} onClick={() => sendPayload({ type: "text", text: "" })}>
               <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M2 10.5A1.5 1.5 0 0 1 3.5 9h2A1.5 1.5 0 0 1 7 10.5v9A1.5 1.5 0 0 1 5.5 21h-2A1.5 1.5 0 0 1 2 19.5v-9zM8.5 10.2c0-.4.15-.8.43-1.1l4.1-4.5a1.1 1.1 0 0 1 1.9.8L14.2 8.5h4.6a2.2 2.2 0 0 1 2.15 2.7l-1.6 7.1a2.5 2.5 0 0 1-2.44 1.95H10a1.5 1.5 0 0 1-1.5-1.5v-9.55z" /></svg>
             </button>
           )}

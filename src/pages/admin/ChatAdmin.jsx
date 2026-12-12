@@ -5,7 +5,7 @@ import "./Admin.css";
 const QUICK = [
   { t: "សួស្តី! មានអ្វីអាចជួយបាន?", s: "សួស្តី" },
   { t: "កំពុងពិនិត្យ Order ឲ្យ…", s: "កំពុងពិនិត្យ" },
-  { t: "បានរួចរាល់ហើយ ✅", s: "រួចរាល់" },
+  { t: "បានរួចរាល់ហើយ", s: "រួចរាល់" },
   { t: "សូមរង់ចាំបន្តិច", s: "រង់ចាំ" },
   { t: "សូមផ្ញើរូបភស្តុតាង", s: "ផ្ញើរូប" },
 ];
@@ -28,8 +28,8 @@ function fmtTime(at) {
 
 function preview(m) {
   if (!m) return "—";
-  if (m.type === "image") return "📷 រូបភាព";
-  if (m.type === "voice" || m.type === "audio") return "🎤 សំឡេង";
+  if (m.type === "image") return "Img រូបភាព";
+  if (m.type === "voice" || m.type === "audio") return "Mic សំឡេង";
   const t = (m.text || "").trim();
   if (!t) return "—";
   return t.length > 42 ? t.slice(0, 42) + "…" : t;
@@ -177,7 +177,7 @@ export default function ChatAdmin() {
       return <audio controls preload="metadata" src={src} className="ad-chat-audio" />;
     }
     if (m.type === "image" || m.type === "voice") {
-      return <p className="ad-chat-text muted">{m.type === "image" ? "📷 (រូបភាព — URL ខូច)" : "🎤 (សំឡេង — URL ខូច)"}</p>;
+      return <p className="ad-chat-text muted">{m.type === "image" ? "Img (រូបភាព — URL ខូច)" : "Mic (សំឡេង — URL ខូច)"}</p>;
     }
     return <p className="ad-chat-text">{m.text}</p>;
   }

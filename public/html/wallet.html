@@ -380,9 +380,9 @@
       if (d && d.paid) {
         stopPoll();
         $("bal").textContent = money(d.balance);
-        setMsg("✓ បង់រួច · balance បានកែ", "ok");
+        setMsg("បង់រួច · balance បានកែ", "ok");
         const st = $("khqr-status");
-        if (st) { st.textContent = "✓ បង់រួចហើយ"; st.className = "khqr-status ok"; }
+        if (st) { st.textContent = "បង់រួចហើយ"; st.className = "khqr-status ok"; }
         loadWallet();
       }
     } catch (_) {}

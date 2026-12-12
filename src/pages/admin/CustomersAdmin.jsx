@@ -82,7 +82,7 @@ export default function CustomersAdmin() {
           <section className="ad-card">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h3 className="ad-card-title" style={{ margin: 0 }}>ID {sel.id}</h3>
-              <button type="button" className="ad-btn soft" onClick={() => setSel(null)}>✕</button>
+              <button type="button" className="ad-btn soft" onClick={() => setSel(null)}>×</button>
             </div>
             <p style={{ fontSize: 28, fontWeight: 800, margin: "10px 0" }}>{usd(sel.balance)}</p>
             <label className="ad-field"><span>ចំនួន ($)</span><input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" /></label>

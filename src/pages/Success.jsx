@@ -346,8 +346,8 @@ export default function Success({ lang, settings }) {
             <p>
               {delivered
                 ? lang === "km"
-                  ? "Order របស់អ្នកត្រូវបានដាក់ចូលស្វ័យប្រវត្តិរួចរាល់ ✅ សូមពិនិត្យក្នុងហ្គេម។"
-                  : "Your order was delivered automatically ✅ Please check in-game."
+                  ? "Order របស់អ្នកត្រូវបានដាក់ចូលស្វ័យប្រវត្តិរួចរាល់ សូមពិនិត្យក្នុងហ្គេម។"
+                  : "Your order was delivered automatically Please check in-game."
                 : failed
                   ? lang === "km"
                     ? "មានបញ្ហាក្នុងការដាក់ Order សូមទាក់ទង Admin ជាមួយ Order ID ខាងលើ។"

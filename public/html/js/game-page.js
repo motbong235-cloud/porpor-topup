@@ -128,7 +128,7 @@
     </button>`;
   }
 
-  /* 👍 likes: one vote per visitor (remembered here + de-duplicated on the server) */
+  /*  likes: one vote per visitor (remembered here + de-duplicated on the server) */
   function likedSet() { try { return new Set(JSON.parse(localStorage.getItem("pp_liked") || "[]")); } catch { return new Set(); } }
   function liked() { return !!(S.game && likedSet().has(String(S.game.id))); }
   function likeCount() { return Math.max(0, Number(S.likes && S.likes[S.game.id]) || 0) + 0; }
@@ -206,7 +206,7 @@
               <input id="f-coupon" class="checkout-input" value="${esc(S.coupon)}" placeholder="Coupon code" autocomplete="off">
               <button type="button" class="checkout-btn checkout-btn--ghost" id="btn-coupon" data-coupon-apply>Apply</button>
             </div>
-            <p class="checkout-help ${S.couponMsg.startsWith("✓") ? "is-ok" : "is-err"}" data-coupon-status>${esc(S.couponMsg)}</p>
+            <p class="checkout-help ${S.couponMsg.includes("applied") || S.couponMsg.includes("Coupon") ? "is-ok" : "is-err"}" data-coupon-status>${esc(S.couponMsg)}</p>
           </section>
           <aside class="kg-side">
             <div class="kg-banner">${bn ? `<img src="${esc(bn)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-empty');this.remove()">` : ""}<div class="kg-banner__fb"><b>${esc(g.name)}</b><span>Top up instantly · Secure KHQR</span></div></div>
@@ -223,7 +223,7 @@
                 <input id="f-user" class="checkout-input" value="${esc(S.userId)}" autocomplete="off" ${g.numericId ? 'inputmode="numeric"' : ""} placeholder="${esc(hint || idLabel())}">
                 <button type="button" class="checkout-btn checkout-btn--ghost" id="btn-check">${isTT() ? "Check" : "Check ID"}</button>
               </div>
-                            <p class="checkout-help ${S.check ? "is-ok" : S.checkSoft ? "is-soft" : "is-err"}" id="check-msg">${S.check ? "✓ " + esc(S.check.nickname) : esc(S.checkMsg)}</p>
+                            <p class="checkout-help ${S.check ? "is-ok" : S.checkSoft ? "is-soft" : "is-err"}" id="check-msg">${S.check ? esc(S.check.nickname) : esc(S.checkMsg)}</p>
               ${gameNotes() ? `<div class="kg-notes" role="note">${gameNotes().split("\n").filter(Boolean).map((line, i) => `<p>${i === 0 ? `<span class="kg-notes__ico" aria-hidden="true">i</span>` : `<span class="kg-notes__ico" aria-hidden="true" style="visibility:hidden">i</span>`}<span>${esc(line.replace(/^[•\s]+/, "• "))}</span></p>`).join("")}</div>` : ""}
             </div>
             ${hasZone() ? `<div class="checkout-field">
@@ -331,7 +331,7 @@
       S.couponMsg = r.data.error === "min" ? "Order is below the minimum for this code" : "Invalid coupon";
     } else {
       S.discount = subtotal() ? Number(r.data.discount) || 0 : 0;
-      S.couponMsg = "✓ Coupon applied";
+      S.couponMsg = "Coupon applied";
     }
     render();
   }

@@ -148,7 +148,7 @@
   function rbxCard() {
     var r = S.checkOk && S.check && S.check.roblox; if (!r) return "";
     var img = r.avatarUrl && /^https:\/\//.test(r.avatarUrl) ? '<img src="' + E(r.avatarUrl) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
-    return '<div class="rbx-card"><div class="rbx-av">' + img + '<i>✓</i></div><div class="rbx-info"><b>' + E(r.displayName || r.username) + (r.username ? ' <span>(@' + E(r.username) + ')</span>' : '') + '</b><small>ID: ' + E(r.userId) + '</small></div><span class="rbx-ok">មានក្នុងហ្គេម</span></div>';
+    return '<div class="rbx-card"><div class="rbx-av">' + img + '<i class="ico-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></i></div><div class="rbx-info"><b>' + E(r.displayName || r.username) + (r.username ? ' <span>(@' + E(r.username) + ')</span>' : '') + '</b><small>ID: ' + E(r.userId) + '</small></div><span class="rbx-ok">មានក្នុងហ្គេម</span></div>';
   }
 
   function applyCoupon() {

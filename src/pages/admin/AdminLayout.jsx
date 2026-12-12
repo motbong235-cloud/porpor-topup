@@ -22,7 +22,7 @@ export default function AdminLayout({ adminPath = "pp-console" }) {
     { g: "គាំទ្រ", to: `${base}/chat`, icon: "send", km: "Live Chat", en: "Live Chat", tab: "Chat" },
     { g: "ប្រព័ន្ធ", to: `${base}/settings`, icon: "settings", km: "ការកំណត់", en: "Settings", tab: "Settings" },
     // secondary — mobile "More" menu
-    { to: `${base}/special-items`, icon: "star", km: "★ កញ្ចប់ពិសេស", en: "★ Special packs", more: true },
+    { to: `${base}/special-items`, icon: "star", km: "កញ្ចប់ពិសេស", en: "Special packs", more: true },
     { to: `${base}/tiktok-khmer`, icon: "services", km: "TikTok Khmer", en: "TikTok packs", more: true },
     { to: `${base}/prices`, icon: "orders", km: "តាមដានតម្លៃ", en: "Prices", more: true },
     { to: `${base}/customers`, icon: "dashboard", km: "អតិថិជន · Wallet", en: "Customers", more: true },
@@ -125,9 +125,9 @@ export default function AdminLayout({ adminPath = "pp-console" }) {
             <h2>Porpor TopUp<br />Control Center</h2>
             <p>គ្រប់គ្រងការបញ្ជាទិញ សេវាហ្គេម និង Live Chat ក្នុងកន្លែងតែមួយ។</p>
             <ul>
-              <li>⚡ តាមដានការបញ្ជាទិញភ្លាមៗ</li>
-              <li>💬 ឆ្លើយ Live Chat ពីអតិថិជន</li>
-              <li>📈 ចំណូល និងប្រាក់ចំណេញរាល់ថ្ងៃ</li>
+              <li>តាមដានការបញ្ជាទិញភ្លាមៗ</li>
+              <li>ឆ្លើយ Live Chat ពីអតិថិជន</li>
+              <li> ចំណូល និងប្រាក់ចំណេញរាល់ថ្ងៃ</li>
             </ul>
           </div>
         </aside>
@@ -231,7 +231,7 @@ export default function AdminLayout({ adminPath = "pp-console" }) {
         </header>
         <div className="ad-topbar">
           <div className="ad-topbar-hello">
-            <b>{greet()}, Admin 👋</b>
+            <b>{greet()}, Admin </b>
             <small>{todayKm()}</small>
           </div>
           <div className="ad-topbar-r">

@@ -136,7 +136,7 @@ button.pk-item.kira-pack.is-selected .kira-price {
 .pk-item.kira-pack .pk-ribbon { display: none !important; }
 .pk-item.kira-pack::after { display: none !important; } /* remove old check circle clash */
 button.pk-item.kira-pack.is-selected::before {
-  content: "✓";
+  content: "";
   position: absolute;
   top: 8px;
   left: 8px;

@@ -188,7 +188,7 @@
             if (sd && sd.paid) {
               stopPoll();
               live.textContent = "$" + Number(sd.balance || 0).toFixed(2);
-              msg.textContent = "✓ Paid · balance updated";
+              msg.textContent = "Paid · balance updated";
               msg.style.color = "#4ade80";
               const balEl = document.getElementById("pp-wallet-bal");
               if (balEl) balEl.textContent = "$" + Number(sd.balance || 0).toFixed(2);
