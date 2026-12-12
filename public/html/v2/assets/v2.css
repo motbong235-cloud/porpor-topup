@@ -680,3 +680,21 @@ html{scroll-behavior:smooth}
 .qty-b:active:not(:disabled){transform:scale(.92)}
 .qty-b:disabled{opacity:.4;cursor:not-allowed}
 @media (max-width:380px){.pkg-cell.active .pkg{padding-right:136px}.qty-b{width:32px;height:32px}}
+
+/* per-game banner from admin + notes under username */
+.hero-banner.has-img{background:#0b1d5c}
+.hero-banner .hb-imgs,.hero-banner .hb-shade{position:absolute;inset:0}
+.hero-banner .hb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.hero-banner .hb-img.on{opacity:1}
+.hero-banner .hb-shade{background:linear-gradient(90deg,rgba(8,20,70,.78),rgba(8,20,70,.25) 70%,rgba(8,20,70,.05))}
+.hero-banner>div:not(.hb-imgs):not(.hb-dots){position:relative;z-index:1}
+.hb-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;z-index:2}
+.hb-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:.25s}
+.hb-dots i.on{width:20px;border-radius:99px;background:#fff}
+.gm-notes{margin-top:12px;padding:12px 14px;border-radius:14px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a}
+.gm-notes-h{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;color:#1d4ed8}
+.gm-notes ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gm-notes li{position:relative;padding-left:18px;font-size:13px;line-height:1.6;font-weight:600}
+.gm-notes li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:#2563eb}
+.gm-notes li.warn{color:#92400e}
+.gm-notes li.warn::before{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.25)}

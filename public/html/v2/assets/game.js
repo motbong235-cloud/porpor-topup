@@ -47,7 +47,7 @@
     var mark = E(String(g.name || "?").slice(0, 4).toUpperCase());
     root.innerHTML =
       '<div class="main-grid"><div>' +
-      '<div class="hero-banner"><div><span class="hero-tag"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>INSTANT TOP-UP · 24/7</span><h1>' + E(g.name) + '</h1><p>បញ្ចូលលឿនរហ័ស សុវត្ថិភាព និងតម្លៃសមរម្យបំផុតនៅ PORPOR TOPUP</p></div></div>' +
+      '<div class="hero-banner' + (bannersOf(g).length ? ' has-img' : '') + '">' + bannerImgs(g) + '<div><span class="hero-tag"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px;margin-right:4px"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>INSTANT TOP-UP · 24/7</span><h1>' + E(g.name) + '</h1><p>បញ្ចូលលឿនរហ័ស សុវត្ថិភាព និងតម្លៃសមរម្យបំផុតនៅ PORPOR TOPUP</p></div></div>' +
       '<div class="t-card game-head"><div class="game-icon">' + (g.image ? '<img src="' + E(g.image) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px" referrerpolicy="no-referrer" onerror="this.remove()">' : mark) + '</div>' +
       '<div><div class="game-title">' + E(g.name) + '</div><div class="badges"><span><svg viewBox="0 0 24 24" width="12" height="12"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg> Secure</span><span><svg viewBox="0 0 24 24" width="12" height="12"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Fast</span><span><svg viewBox="0 0 24 24" width="12" height="12"><path d="M20 6L9 17l-5-5"/></svg> Trusted</span><span><svg viewBox="0 0 24 24" width="12" height="12"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2 2"/></svg> Easy</span></div></div></div>' +
       '<div class="t-card"><div class="step-head"><span class="step-num">1</span><h2>Enter Information</h2><span class="step-line"></span></div>' +
@@ -58,7 +58,7 @@
         g.servers.map(function (s) { var v = typeof s === "object" ? (s.id || s.value || s.name) : s, n = typeof s === "object" ? (s.name || s.label || v) : s; return '<option value="' + E(v) + '"' + (String(v) === S.server ? " selected" : "") + '>' + E(n) + '</option>'; }).join("") + '</select></div>' : "") +
       '<button class="btn-check" id="btnCheck" type="button">Check ID ›</button></div>' +
       rbxCard() + playerCard() + '<div class="id-msg ' + (S.checkOk ? "ok" : "warn") + '" id="idMsg"><span>ⓘ</span><span>' +
-        E(S.checkOk ? ((S.check && S.check.nickname) || S.userId) : (S.checkMsg || "សូមបញ្ចូលព័ត៌មានគណនី រួចចុច Check ID")) + '</span></div></div>' +
+        E(S.checkOk ? ((S.check && S.check.nickname) || S.userId) : (S.checkMsg || "សូមបញ្ចូលព័ត៌មានគណនី រួចចុច Check ID")) + '</span></div>' + notesHtml() + '</div>' +
       '<div class="t-card"><div class="step-head"><span class="step-num">2</span><h2>Select Package</h2><span class="step-line"></span></div>' + packsHtml() + '</div>' +
       '</div>' +
       '<aside class="pay-box"><div class="pay-title">Select Payment</div>' +
@@ -100,6 +100,35 @@
       render();
     });
   }
+
+  function bannersOf(g) {
+    var list = Array.isArray(g.banners) && g.banners.length ? g.banners : (g.banner ? [g.banner] : []);
+    return list.filter(function (u) { return typeof u === "string" && /^(https:\/\/|\/uploads\/|\/icons\/)/.test(u); }).slice(0, 5);
+  }
+  function bannerImgs(g) {
+    var b = bannersOf(g); if (!b.length) return "";
+    var cur = (S.bi || 0) % b.length;
+    return '<div class="hb-imgs" aria-hidden="true">' + b.map(function (u, i) {
+      return '<img class="hb-img' + (i === cur ? " on" : "") + '" src="' + E(u) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">';
+    }).join("") + '</div><span class="hb-shade"></span>' +
+      (b.length > 1 ? '<div class="hb-dots">' + b.map(function (u, i) { return '<i' + (i === cur ? ' class="on"' : "") + '></i>'; }).join("") + '</div>' : "");
+  }
+  function notesHtml() {
+    var g = S.game, raw = String((g && (g.notesKm || g.notesEn)) || "").trim();
+    if (!raw) return "";
+    var lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 12);
+    return '<div class="gm-notes" role="note"><b class="gm-notes-h">សម្គាល់ · Notes</b><ul>' + lines.map(function (l) {
+      var warn = /^[•\-\*\s]*(⚠|❗|!)/.test(l);
+      var t = l.replace(/^[•\-\*\s]+/, "").replace(/^(⚠️?|❗)\s*/, "");
+      return '<li' + (warn ? ' class="warn"' : "") + '>' + E(t) + '</li>';
+    }).join("") + '</ul></div>';
+  }
+  setInterval(function () {
+    var g = S.game; if (!g) return; var b = bannersOf(g); if (b.length < 2) return;
+    S.bi = ((S.bi || 0) + 1) % b.length;
+    document.querySelectorAll(".hb-img").forEach(function (im, i) { im.classList.toggle("on", i === S.bi); });
+    document.querySelectorAll(".hb-dots i").forEach(function (d, i) { d.classList.toggle("on", i === S.bi); });
+  }, 5000);
 
   function playerCard() {
     var c = S.check; if (!S.checkOk || !c || c.roblox) return "";
