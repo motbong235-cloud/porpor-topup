@@ -545,12 +545,12 @@ footer.foot .logo .mark{width:56px!important;height:56px!important}
 @media (max-width:720px){.chat{width:52px!important;height:52px!important}.chat svg{width:25px;height:25px}}
 
 /* Display font: Koulen for headings/titles (Koulen has only weight 400 → no faux bold) */
-:root{--font-display:"Lexend","Koulen","Kantumruy Pro",system-ui,sans-serif}
-.sec h2,.hero-banner h1,.step-head h2,.pay-title,.tgm h3,.game-title,footer.foot .cols b,.t-card h2,.logo .wm{font-family:var(--font-display);font-weight:700;letter-spacing:0}
+:root{--font-display:"Koulen","Kantumruy Pro",Inter,system-ui,sans-serif}
+.sec h2,.hero-banner h1,.step-head h2,.pay-title,.tgm h3,.game-title,footer.foot .cols b,.t-card h2,.logo .wm{font-family:var(--font-display);font-weight:400;letter-spacing:.4px}
 .sec h2{font-size:22px}.hero-banner h1{font-size:clamp(26px,5vw,38px)}.step-head h2{font-size:19px}
 
-/* English = Lexend, Khmer = Koulen (Lexend has no Khmer glyphs so Khmer falls through). Koulen has one weight → no synthetic bold */ — no synthetic bold/italic since Koulen has a single weight */
-html,body,input,button,select,textarea,.field label,.id-msg,.pay-opt,.tgm,.rbx-card,.search{font-family:"Lexend","Koulen","Kantumruy Pro",system-ui,sans-serif!important}
+/* Koulen everywhere (requested) — no synthetic bold/italic since Koulen has a single weight */ — no synthetic bold/italic since Koulen has a single weight */
+html,body,input,button,select,textarea,.field label,.id-msg,.pay-opt,.tgm,.rbx-card,.search{font-family:"Koulen","Kantumruy Pro",system-ui,sans-serif!important}
 *{font-synthesis:none}
 body{letter-spacing:.2px}
 
