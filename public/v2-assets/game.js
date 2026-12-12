@@ -15,6 +15,7 @@
   }
   var hasZone = function () { return !!(S.game && (S.game.hasZone || S.game.needsZone)); };
   var hasServer = function () { return !!(S.game && Array.isArray(S.game.servers) && S.game.servers.length); };
+  var MAXQ = 10;
   var subtotal = function () { return S.pack ? Number(S.pack.price) * S.qty : 0; };
   var total = function () { return Math.max(0, subtotal() - S.discount); };
   var idLabel = function () { return /robux|roblox/i.test(S.game.id + " " + S.game.name) ? "Roblox username" : /tiktok/i.test(S.game.id + " " + S.game.name) ? "TikTok @username or link" : (S.game.numericId ? "User ID" : "Player ID"); };
@@ -30,10 +31,11 @@
       return '<div class="cat-bar"><h3>' + E(String(k).toUpperCase()) + '</h3><span class="dash"></span><span class="cnt">' + groups[k].length + '</span></div><div class="pkg-grid">' +
         groups[k].map(function (p, i) {
           var out = p.inStock === false, sel = S.pack && String(S.pack.id) === String(p.id);
-          return '<button type="button" class="pkg' + (i % 3 === 1 ? " alt" : "") + (sel ? " active" : "") + '" data-pack="' + E(p.id) + '"' + (out ? " disabled" : "") + '>' +
+          return '<div class="pkg-cell' + (sel ? " active" : "") + '"><button type="button" class="pkg' + (i % 3 === 1 ? " alt" : "") + (sel ? " active" : "") + '" data-pack="' + E(p.id) + '"' + (out ? " disabled" : "") + '>' +
             (p.tag ? '<span class="ribbon">' + E(String(p.tag).toUpperCase()) + '</span>' : "") +
             '<div class="pkg-ico">' + (p.image ? '<img src="' + E(p.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/></svg>') + '</div>' +
-            '<div class="pkg-info"><b>' + E(p.name) + '</b><span>' + (out ? "Out of stock" : M(p.price)) + '</span></div></button>';
+            '<div class="pkg-info"><b>' + E(p.name) + '</b><span>' + (out ? "Out of stock" : M(p.price)) + '</span></div></button>' +
+            (sel && !out ? '<div class="qty" role="group" aria-label="Quantity"><button type="button" class="qty-b" data-qty="-1" aria-label="Decrease"' + (S.qty <= 1 ? " disabled" : "") + '>−</button><output aria-live="polite">' + S.qty + '</output><button type="button" class="qty-b" data-qty="1" aria-label="Increase"' + (S.qty >= MAXQ ? " disabled" : "") + '>+</button></div>' : "") + '</div>';
         }).join("") + '</div>';
     }).join("") || '<p class="empty-msg">No packages available.</p>';
   }
@@ -211,7 +213,16 @@
     $("btnCoupon").onclick = applyCoupon;
     $("btnOrder").onclick = pay;
     root.querySelectorAll("[data-pack]").forEach(function (b) { b.onclick = function () {
-      S.pack = S.game.packs.filter(function (p) { return String(p.id) === b.dataset.pack; })[0] || null; S.discount = 0; S.couponMsg = ""; S.err = ""; render(); }; });
+      var np = S.game.packs.filter(function (p) { return String(p.id) === b.dataset.pack; })[0] || null;
+      if (!S.pack || !np || String(S.pack.id) !== String(np.id)) S.qty = 1;
+      S.pack = np; S.discount = 0; S.couponMsg = ""; S.err = ""; render(); }; });
+    root.querySelectorAll("[data-qty]").forEach(function (b) { b.onclick = function (ev) {
+      ev.stopPropagation();
+      var n = Math.max(1, Math.min(MAXQ, S.qty + Number(b.dataset.qty)));
+      if (n === S.qty) return;
+      S.qty = n; S.err = "";
+      if (S.coupon.trim()) applyCoupon(); else { S.discount = 0; render(); }
+    }; });
     root.querySelectorAll("[data-pay]").forEach(function (b) { b.onclick = function () { S.pay = b.dataset.pay; S.err = ""; render(); }; });
   }
 
