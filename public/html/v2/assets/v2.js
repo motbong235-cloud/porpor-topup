@@ -60,10 +60,22 @@
       "<div><b>Legal</b><a href=\"/legal/terms\">Terms &amp; Conditions</a><a href=\"/legal/privacy\">Privacy Policy</a><a href=\"/legal/cookies\">Cookies</a></div>" +
       "</div>" +
       '<div class="foot-bot"><span>© ' + new Date().getFullYear() + ' PORPOR TOPUP. All rights reserved.</span>' +
-      '<span class="accept"><em style="background:#005e7b">ABA</em><em style="background:#e1232e">KHQR</em></span></div></footer>' +
-      '<a class="termux-dev" href="https://t.me/kairozen_support" target="_blank" rel="noopener" aria-label="Developed by @kairozen_support"><span class="tx-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg></span><span class="tx-txt"><span class="tx-p">$</span> developed_by <b>@kairozen_support</b><span class="tx-cur"></span></span><span class="tx-sub">Need a website or bot? <u>Contact</u></span></a>' +
+      '<span class="accept"><em style="background:#005e7b">ABA</em><em style="background:#e1232e">KHQR</em></span></div>' +
+      '<div class="dev-line"><span>Developed by</span><a href="https://t.me/kairozen_support" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M21.5 4.3L2.9 11.5c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.2-15c.3-1.3-.5-1.9-1.4-1.6z"/></svg>@kairozen_support</a></div></footer>' +
+      '<button type="button" class="to-top" id="toTop" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>' +
       '<a class="chat" href="' + SUPPORT + '" data-support-contact="livechat" aria-label="Live chat"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16h-.0A2.5 2.5 0 0 1 4 13.5z"/><circle cx="8.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="12" cy="9.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="9.5" r=".6" fill="currentColor"/></svg><i class="chat-dot"></i></a>';
   }
+
+  // back to top
+  (function () {
+    var b = document.getElementById("toTop"); if (!b) return;
+    var on = function () { b.hidden = (window.pageYOffset || document.documentElement.scrollTop) < 600; };
+    window.addEventListener("scroll", on, { passive: true }); on();
+    b.addEventListener("click", function () {
+      var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: rm ? "auto" : "smooth" });
+    });
+  })();
 
   // theme
   var root = document.documentElement;
