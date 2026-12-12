@@ -43,6 +43,7 @@ import * as liveChat from "./liveChat.js";
 import * as wallet from "./wallet.js";
 import * as khmerTopup from "./khmerTopup.js";
 import * as foxTopup from "./foxTopup.js";
+import * as mlbbLookup from "./mlbbLookup.js";
 import * as anajakTopup from "./anajakTopup.js";
 import * as bay2game from "./bay2game.js";
 import * as priceWatch from "./priceWatch.js";
@@ -1170,15 +1171,69 @@ app.post("/api/verify", limit("verify", { limit: 15, windowMs: 60_000 }), async 
         if (!bad && (nick || x.valid === true || x.success === true || x.found === true)) {
           return res.json({ result: "valid", valid: true, nickname: String(nick || playerId), region: x.region || null, provider: "fox" });
         }
+        // MLBB: Fox often returns invalid even when ID is real — fall back to nickname API
+        if (mlbbLookup.isMlbbGame(game) && serverId) {
+          const ml = await mlbbLookup.lookupMlbbNickname(playerId, serverId);
+          if (ml.ok && ml.nickname) {
+            return res.json({
+              result: "valid",
+              valid: true,
+              nickname: ml.nickname,
+              region: ml.region || null,
+              provider: "mlbb_fallback",
+            });
+          }
+          if (ml.error === "not_found") {
+            return res.json({ result: "invalid", valid: false, message: "Invalid ID", provider: "mlbb_fallback" });
+          }
+        }
         if (bad) return res.json({ result: "invalid", valid: false, message: x.message || x.error || "Invalid ID", provider: "fox" });
         return res.json({ result: "valid", valid: true, soft: true, nickname: String(playerId), message: "ID accepted — you can pay", provider: "fox" });
       } catch (e) {
         const st = Number(e.status) || 0;
+        // MLBB fallback on Fox HTTP error
+        if (mlbbLookup.isMlbbGame(game) && serverId) {
+          try {
+            const ml = await mlbbLookup.lookupMlbbNickname(playerId, serverId);
+            if (ml.ok && ml.nickname) {
+              return res.json({
+                result: "valid",
+                valid: true,
+                nickname: ml.nickname,
+                region: ml.region || null,
+                provider: "mlbb_fallback",
+              });
+            }
+            if (ml.error === "not_found") {
+              return res.json({ result: "invalid", valid: false, message: "Invalid ID", provider: "mlbb_fallback" });
+            }
+          } catch (_) {}
+        }
         if (st === 400 || st === 404 || st === 422) {
           return res.json({ result: "invalid", valid: false, message: (e.data && (e.data.message || e.data.error)) || "Invalid ID", provider: "fox" });
         }
         console.warn("[verify] fox lookup failed:", e.message);
         return res.json({ result: "unverified", valid: false, soft: true, nickname: String(playerId), message: "Could not check right now — you can still pay with this ID", provider: "fox" });
+      }
+    }
+    // MLBB games without Fox (or Fox not configured): still resolve nickname
+    if (mlbbLookup.isMlbbGame(game) && serverId) {
+      try {
+        const ml = await mlbbLookup.lookupMlbbNickname(playerId, serverId);
+        if (ml.ok && ml.nickname) {
+          return res.json({
+            result: "valid",
+            valid: true,
+            nickname: ml.nickname,
+            region: ml.region || null,
+            provider: "mlbb_fallback",
+          });
+        }
+        if (ml.error === "not_found") {
+          return res.json({ result: "invalid", valid: false, message: "Invalid ID", provider: "mlbb_fallback" });
+        }
+      } catch (e) {
+        console.warn("[verify] mlbb fallback", e.message || e);
       }
     }
     // Bay2Game has no player-lookup endpoint — accept the entered ID
