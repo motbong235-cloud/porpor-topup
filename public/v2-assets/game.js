@@ -3,7 +3,7 @@
   "use strict";
   var E = window.V2.esc, M = window.V2.money;
   var root = document.getElementById("gameRoot");
-  var gameId = new URLSearchParams(location.search).get("id") || (location.pathname.split("/").filter(Boolean).pop() || "");
+  var gameId = ((document.querySelector('meta[name="pp-game"]') || {}).content) || new URLSearchParams(location.search).get("id") || (location.pathname.split("/").filter(Boolean).pop() || "");
   var S = { game: null, pack: null, qty: 1, discount: 0, coupon: "", couponMsg: "", userId: "", zoneId: "", server: "", check: null, checkMsg: "", checkOk: false,
             pay: "khqr", agreed: false, err: "", busy: false, csrf: "", logged: false, balance: 0, checkoutId: "", timer: null };
 

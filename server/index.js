@@ -3789,18 +3789,27 @@ if (fs.existsSync(DIST)) {
     if (!sendHtml(res, "wallet.html")) return next();
   });
   const SAFE_GAME_ID = /^[A-Za-z0-9_-]+$/;
+  // Short, friendly URLs: /game/robux -> the Robux product (override with env ROBUX_DEFAULT_ID).
+  const ROBUX_DEFAULT_ID = String(process.env.ROBUX_DEFAULT_ID || "robux-login").trim() || "robux-login";
+  const resolveGameAlias = (slug) => (String(slug || "").toLowerCase() === "robux" ? ROBUX_DEFAULT_ID : String(slug || ""));
+  // Old / typo URLs -> clean /game/:slug (301)
+  app.get(["/html/game/:slug", "/html/game/:slug/*"], (req, res) => {
+    const slug = String(req.params.slug || "");
+    if (!SAFE_GAME_ID.test(slug)) return res.redirect(301, "/");
+    const canon = String(slug).toLowerCase() === "rubux" ? "robux" : slug;
+    return res.redirect(301, "/game/" + encodeURIComponent(canon));
+  });
+  app.get("/game/rubux", (_req, res) => res.redirect(301, "/game/robux"));
   // Common typo / legacy plural — never fall through to React admin
   app.get("/games/:id", (req, res) => {
     const id = String(req.params.id || "");
     if (!SAFE_GAME_ID.test(id)) return res.redirect(302, "/");
-    return res.redirect(302, "/game/" + encodeURIComponent(id) + "?id=" + encodeURIComponent(id));
+    return res.redirect(302, "/game/" + encodeURIComponent(id));
   });
   app.get("/game/:id", (req, res, next) => {
     const id = String(req.params.id || "");
     if (!SAFE_GAME_ID.test(id)) return res.redirect(302, "/");
-    if (!req.query.id) {
-      return res.redirect(302, "/game/" + encodeURIComponent(id) + "?id=" + encodeURIComponent(id));
-    }
+    const realGameId = resolveGameAlias(id);
     // Force v2 game top-up UI
     const tries = [
       path.join(ROOT, "public", "html", "v2", "game.html"),
@@ -3811,6 +3820,9 @@ if (fs.existsSync(DIST)) {
       if (!fs.existsSync(fp)) continue;
       try {
         let html = fs.readFileSync(fp, "utf8");
+        if (realGameId !== id && html.includes("</head>")) {
+          html = html.replace("</head>", `<meta name="pp-game" content="${realGameId.replace(/[^A-Za-z0-9_-]/g, "")}">\n</head>`);
+        }
         if (branding.hasLogo()) {
           const origin = `${req.protocol}://${req.get("host")}`;
           const tags = branding.headTags(origin);
@@ -3841,7 +3853,7 @@ if (fs.existsSync(DIST)) {
   });
   app.get("/html/game.html", (req, res) => {
     const id = String(req.query.id || "").trim();
-    if (id && SAFE_GAME_ID.test(id)) return res.redirect(301, "/game/" + encodeURIComponent(id) + "?id=" + encodeURIComponent(id));
+    if (id && SAFE_GAME_ID.test(id)) return res.redirect(301, "/game/" + encodeURIComponent(id));
     return res.redirect(301, "/");
   });
   // Clean URLs for v2 track / reseller pages
