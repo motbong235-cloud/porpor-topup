@@ -141,6 +141,16 @@
       } catch (e) {}
     }
   }
+  // Motion + 3D effects (tilt, reveal on scroll) — cosmetic, off for reduced-motion
+  (function () {
+    if (document.querySelector('link[data-pp-fx]')) return;
+    var l = document.createElement("link");
+    l.rel = "stylesheet"; l.href = "/v2-assets/fx.css?v=1"; l.setAttribute("data-pp-fx", "1");
+    document.head.appendChild(l);
+    var sc = document.createElement("script");
+    sc.src = "/v2-assets/fx.js?v=1"; sc.defer = true;
+    document.body.appendChild(sc);
+  })();
   // In-site live chat (same widget/API as the classic storefront): /api/chat/*
   (function () {
     if (document.querySelector('script[data-pp-livechat]')) return;
