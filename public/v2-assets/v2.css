@@ -652,3 +652,17 @@ html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){.termux-dev .tx-cur{animation:none}}
 @media (max-width:640px){.termux-dev{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px));font-size:13px}.termux-dev .tx-sub{padding-left:0}}
 @media (max-width:380px){.termux-dev{font-size:12px;column-gap:9px}.termux-dev .tx-sub{font-size:11px}}
+
+/* player card after Check ID (all games) */
+.pl-card{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#ecfdf5;border:1.5px solid #86efac;color:#065f46}
+.pl-card.soft{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.pl-ico{flex:none;width:52px;height:52px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#1d4ed8,#38bdf8);color:#fff;font-weight:800;font-size:16px}
+.pl-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.pl-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.pl-info small{font-size:11.5px;font-weight:700;letter-spacing:.04em;opacity:.8;text-transform:uppercase}
+.pl-info b{font-size:17px;line-height:1.25;word-break:break-word;color:#064e3b}
+.pl-card.soft .pl-info b{color:#78350f}
+.pl-info span{font-size:12px;font-weight:600;opacity:.85;word-break:break-word}
+.pl-ok{flex:none;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;border:1.5px solid currentColor;background:#fff}
+.pl-card + .id-msg.ok{display:none}
+@media (max-width:420px){.pl-card{flex-wrap:wrap}.pl-ok{order:3}}

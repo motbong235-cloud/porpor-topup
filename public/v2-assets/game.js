@@ -55,7 +55,7 @@
       (hasServer() ? '<div class="field"><label>Server</label><select id="f-server" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #cbd5e1;font:600 14px Inter,sans-serif"><option value="">Select server</option>' +
         g.servers.map(function (s) { var v = typeof s === "object" ? (s.id || s.value || s.name) : s, n = typeof s === "object" ? (s.name || s.label || v) : s; return '<option value="' + E(v) + '"' + (String(v) === S.server ? " selected" : "") + '>' + E(n) + '</option>'; }).join("") + '</select></div>' : "") +
       '<button class="btn-check" id="btnCheck" type="button">Check ID ›</button></div>' +
-      rbxCard() + '<div class="id-msg ' + (S.checkOk ? "ok" : "warn") + '" id="idMsg"><span>ⓘ</span><span>' +
+      rbxCard() + playerCard() + '<div class="id-msg ' + (S.checkOk ? "ok" : "warn") + '" id="idMsg"><span>ⓘ</span><span>' +
         E(S.checkOk ? ((S.check && S.check.nickname) || S.userId) : (S.checkMsg || "សូមបញ្ចូលព័ត៌មានគណនី រួចចុច Check ID")) + '</span></div></div>' +
       '<div class="t-card"><div class="step-head"><span class="step-num">2</span><h2>Select Package</h2><span class="step-line"></span></div>' + packsHtml() + '</div>' +
       '</div>' +
@@ -65,7 +65,9 @@
       '<span class="way-lbl">CHOOSE WAY TO PAY</span>' +
       '<div class="pay-opt' + (S.pay === "wallet" ? " on" : "") + '" data-pay="wallet"><div class="pay-logo wallet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 012-2h12a2 2 0 012 2v2"/><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-3"/><path d="M21 9h-5a2 2 0 000 4h5z"/></svg></div><div><b>PorPor Wallet</b><small>' + (S.logged ? "Balance " + M(S.balance) : "Login Telegram · use balance") + '</small></div><span class="arr">›</span></div>' +
       '<div class="pay-opt' + (S.pay === "khqr" ? " on" : "") + '" data-pay="khqr"><div class="pay-logo aba">ABA</div><div><b>ABA KHQR</b><small>Scan to pay with any banking app</small></div><span class="arr">›</span></div>' +
-      '<div class="summary"><div><span>កញ្ចប់ (Package):</span><b>' + (S.pack ? E(S.pack.name) : "មិនទាន់ជ្រើសរើស") + '</b></div>' +
+      '<div class="summary"><div><span>ហ្គេម (Game):</span><b>' + E(g.name) + '</b></div>' +
+      (S.checkOk && S.check ? '<div><span>អ្នកលេង (Player):</span><b>' + E((S.check.roblox && (S.check.roblox.displayName || S.check.roblox.username)) || S.check.nickname) + '</b></div>' : '') +
+      '<div><span>កញ្ចប់ (Package):</span><b>' + (S.pack ? E(S.pack.name) : "មិនទាន់ជ្រើសរើស") + '</b></div>' +
       '<div><span>បញ្ចុះតម្លៃ (Discount):</span><b>-' + M(S.discount) + '</b></div><div class="tot"><span>សរុប (Total):</span><b>' + M(total()) + '</b></div></div>' +
       '<label class="agree"><input type="checkbox" id="f-agree"' + (S.agreed ? " checked" : "") + '><span>I agree to the <a href="/legal/terms" target="_blank" rel="noopener" style="text-decoration:underline">Terms</a> and confirm the account details are correct.</span></label>' +
       (S.err ? '<p class="err" style="color:#fecaca">' + E(S.err) + '</p>' : "") +
@@ -89,12 +91,27 @@
       body: JSON.stringify({ slug: S.game.id, playerId: pid, serverId: S.zoneId.trim() || S.server || undefined }) }).then(function (r) {
       var d = r.data || {};
       if (d.valid === true || d.result === "valid" || (d.soft && d.result !== "invalid")) {
-        S.checkOk = true; S.check = { nickname: d.nickname || pid, roblox: d.roblox || null }; S.checkMsg = "";
+        S.checkOk = true; S.check = { nickname: d.nickname || pid, roblox: d.roblox || null, soft: !!(d.soft && d.valid !== true && d.result !== "valid"), region: d.region || "" }; S.checkMsg = "";
       } else {
         S.checkMsg = d.message || (d.result === "invalid" ? "Invalid ID" : r.status === 429 ? "Too many checks — wait a minute" : "Could not verify — check the ID");
       }
       render();
     });
+  }
+
+  function playerCard() {
+    var c = S.check; if (!S.checkOk || !c || c.roblox) return "";
+    var g = S.game, mark = E(String(g.name || "?").slice(0, 2).toUpperCase());
+    var ico = g.image ? '<img src="' + E(g.image) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : mark;
+    var extra = [];
+    if (S.zoneId.trim()) extra.push(E(zoneLabel()) + ": " + E(S.zoneId.trim()));
+    if (S.server) extra.push("Server: " + E(S.server));
+    if (c.region) extra.push(E(c.region));
+    var named = c.nickname && String(c.nickname) !== String(S.userId.trim());
+    return '<div class="pl-card' + (c.soft ? " soft" : "") + '"><div class="pl-ico">' + ico + '</div><div class="pl-info">' +
+      '<small>' + E(g.name) + '</small><b>' + E(named || !c.soft ? c.nickname : S.userId.trim()) + '</b>' +
+      '<span>' + E(idLabel()) + ": " + E(S.userId.trim()) + (extra.length ? " · " + extra.join(" · ") : "") + '</span></div>' +
+      '<span class="pl-ok">' + (c.soft ? "ID accepted" : "✓ Verified") + '</span></div>';
   }
 
   function rbxCard() {
