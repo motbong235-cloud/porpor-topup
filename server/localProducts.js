@@ -8,6 +8,7 @@
  * to force the username field for those product ids regardless of saved settings.
  */
 import { getSettings, stockCount } from "./store.js";
+const hasOwn = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k) && o[k] !== undefined && o[k] !== null;
 import { cleanGuide } from "./guide.js";
 
 /** Default product art when admin has not uploaded an image (keeps storefront looking finished). */
@@ -327,7 +328,7 @@ function localCatalogAll() {
         servers: [],
         numericId: false,
         idHintKm: String(
-          g.idHintKm ||
+          hasOwn(g, "idHintKm") ? g.idHintKm :
             (requireUsername ? "បញ្ចូល Username របស់អ្នក" : "មិនចាំបាច់ username"),
         ),
         tutorialVideoUrl: String(g.tutorialVideoUrl || "").trim().slice(0, 500),
@@ -336,12 +337,14 @@ function localCatalogAll() {
         customerNoteEn: String(g.customerNoteEn || "").trim().slice(0, 1000),
         supportContact: String(g.supportContact || "https://t.me/kairozen_support").trim().slice(0, 120),
         idHintEn: String(
-          g.idHintEn ||
+          hasOwn(g, "idHintEn") ? g.idHintEn :
             (def && def.idHintEn) ||
             (requireUsername ? "Enter your username" : "No username required"),
         ),
-        notesKm: String(g.notesKm || (def && def.notesKm) || g.customerNoteKm || "").trim().slice(0, 1500),
-        notesEn: String(g.notesEn || (def && def.notesEn) || g.customerNoteEn || "").trim().slice(0, 1500),
+        // An explicitly saved note (even an empty one) always wins, so Admin can edit or clear it.
+        // Defaults only apply while the field has never been saved (undefined/null).
+        notesKm: String(hasOwn(g, "notesKm") ? g.notesKm : (def && def.notesKm) || g.customerNoteKm || "").trim().slice(0, 1500),
+        notesEn: String(hasOwn(g, "notesEn") ? g.notesEn : (def && def.notesEn) || g.customerNoteEn || "").trim().slice(0, 1500),
         safetyGuide: cleanGuide(g.safetyGuide || (def && def.safetyGuide), { defaultEnabled: dt === "robux_send" || String(g.id || "").includes("robux") }),
         packs: (Array.isArray(g.packs) ? g.packs : [])
           .map((p) => {

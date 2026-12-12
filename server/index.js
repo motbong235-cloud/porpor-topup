@@ -3290,8 +3290,12 @@ app.put("/api/admin/local-products", adminAuth, (req, res) => {
         requireUsername: !!g.requireUsername,
         hasZone: false,
         servers: [],
-        idHintKm: String(g.idHintKm || ""),
-        idHintEn: String(g.idHintEn || ""),
+        idHintKm: String(g.idHintKm || "").trim().slice(0, 120),
+        idHintEn: String(g.idHintEn || g.idHintKm || "").trim().slice(0, 120),
+        // Admin note under username. Previously dropped here, so edits to local-product notes never saved.
+        // Always stored (even empty) so Admin can clear it instead of the built-in default coming back.
+        notesKm: String(g.notesKm == null ? "" : g.notesKm).trim().slice(0, 1500),
+        notesEn: String(g.notesEn != null ? g.notesEn : g.notesKm == null ? "" : g.notesKm).trim().slice(0, 1500),
         tutorialVideoUrl: (() => {
           const u = String(g.tutorialVideoUrl || "").trim();
           if (/^\/uploads\/[\w.-]{1,120}$/.test(u)) return u;
