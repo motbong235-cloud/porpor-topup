@@ -705,3 +705,23 @@ html{scroll-behavior:smooth}
 
 .rbx-av i.ico-check{position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:50%;background:var(--blue-main);color:#fff;display:grid;place-items:center}
 .rbx-av i.ico-check svg{display:block}
+
+/* KHQR sheet v3 — ABA PayWay style */
+.kq-col{width:100%;max-width:380px;display:flex;flex-direction:column;max-height:calc(100dvh - 24px)}
+.kq-pw{align-self:flex-end;height:14px;width:auto;margin:0 20px 14px 0}
+.kq-col .kq{position:relative;border-radius:22px;max-height:none;flex:1;min-height:0}
+.kq-head{background:#e1232e;justify-content:center;min-height:72px;position:relative}
+.kq-wm{height:40px;width:auto;display:block}
+.kq-x{position:absolute;right:12px;top:14px}
+.kq-col .kq::after{content:"";position:absolute;right:0;top:72px;border-top:28px solid #e1232e;border-left:28px solid transparent;pointer-events:none}
+.kq-body{text-align:left;background:#fff;padding:20px 22px 14px}
+.kq-merchant{font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:#0b1b3a}
+.kq-amt{justify-content:flex-start;gap:12px;margin:6px 0 4px}.kq-amt small{display:none}.kq-amt span{font-size:40px;font-weight:800}.kq-amt em{font-size:15px;font-weight:500;color:#0b1b3a;margin-left:0}
+.kq-tear i{display:none}.kq-tear span{margin:0;border-top:2px dashed #c9d0dc}
+.kq-frame{width:248px;padding:0;margin:14px auto 6px;box-shadow:none;border-radius:0}
+.kq-frame::after{content:"";position:absolute;left:50%;top:50%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff url(/payments/khqr-mark.png) center/84% no-repeat;box-shadow:0 0 0 3px #fff}
+.kq-scan{font-weight:700;font-size:18px;margin-top:12px;color:#0b1b3a}
+.kq-or{color:#6b778c;margin:6px 0;font-size:15px}
+.kq-dl{display:inline-flex;gap:8px;align-items:center;color:#0e8fa0;font-size:17px;font-weight:700;text-decoration:none;padding:4px 8px}
+.kq-dl[hidden]{display:none}
+.kq-note{color:#6b778c;font-size:13.5px;margin:10px 0 14px}.kq-note span{color:#8b97ad}
