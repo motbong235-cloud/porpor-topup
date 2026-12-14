@@ -267,9 +267,9 @@
 }
 .kq-pw {
   align-self: flex-end;
-  height: 22px;
+  height: 14px;
   width: auto;
-  margin: 0 16px 10px 0;
+  margin: 0 20px 16px 0;
   opacity: 0.95;
 }
 .kq-wrap .kq { max-width: none; }
