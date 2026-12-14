@@ -203,8 +203,18 @@
     box.innerHTML = p.qrImage ? '<img class="qr-img" src="' + E(p.qrImage) + '" alt="KHQR">' : '<pre style="white-space:pre-wrap;word-break:break-all;font-size:11px">' + E(p.qrString) + '</pre>';
     if (p.qrImage && /^(data:image\/|https:\/\/)/.test(p.qrImage)) { save.href = p.qrImage; save.hidden = false; } else save.hidden = true;
     var dl = String(p.deeplink || ""), native = /^abamobilebank:\/\//i.test(dl) ? dl : (p.qrString ? "abamobilebank://ababank.com?type=payway&qrcode=" + encodeURIComponent(p.qrString) : "");
-    var href = native || p.openAbaUrl || p.deeplink || p.payUrl || "", a = document.getElementById("qrApp");
-    if (href) { a.href = href; a.hidden = false; } else a.hidden = true;
+    var href = native || p.openAbaUrl || p.deeplink || p.payUrl || "";
+    // Auto-open the ABA app (no button): mobile only, once per checkout. The QR + Download QR stay as fallback.
+    if (href) {
+      var key = "kq_auto_" + S.checkoutId;
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !/^https?:\/\//i.test(href) && !sessionStorage.getItem(key)) {
+        try { sessionStorage.setItem(key, "1"); } catch (e) {}
+        setTimeout(function () { try { location.href = href; } catch (e) {} }, 700);
+      } else if (/^https?:\/\//i.test(href) && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !sessionStorage.getItem(key)) {
+        try { sessionStorage.setItem(key, "1"); } catch (e) {}
+        setTimeout(function () { try { location.href = href; } catch (e) {} }, 700);
+      }
+    }
     var st = document.getElementById("qrStatus"), setSt = function (t, cls) { st.className = "kq-status" + (cls ? " " + cls : ""); st.querySelector("span").textContent = t; };
     setSt("Waiting for payment\u2026");
     m.hidden = false;

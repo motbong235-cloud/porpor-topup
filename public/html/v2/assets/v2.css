@@ -725,3 +725,19 @@ html{scroll-behavior:smooth}
 .kq-dl{display:inline-flex;gap:8px;align-items:center;color:#0e8fa0;font-size:17px;font-weight:700;text-decoration:none;padding:4px 8px}
 .kq-dl[hidden]{display:none}
 .kq-note{color:#6b778c;font-size:13.5px;margin:10px 0 14px}.kq-note span{color:#8b97ad}
+
+/* KHQR bottom sheet */
+.modal:has(.kq-col){place-items:end center;padding:0;background:rgba(15,23,42,.62)}
+.kq-col{max-width:480px;max-height:100dvh;animation:kqup .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes kqup{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+.kq-col .kq{border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35);overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0)}
+.kq-col .kq::after{top:72px}
+.kq-pw{height:15px;margin:0 22px 14px 0}
+.kq-head{min-height:84px}.kq-wm{height:44px}.kq-col .kq::after{top:84px;border-top-width:34px;border-left-width:34px}
+.kq-body{padding:22px 26px 16px}
+.kq-amt span{font-size:44px}
+.kq-frame{width:min(66vw,260px)}
+.kq-qrwrap{padding:8px 24px calc(22px + env(safe-area-inset-bottom,0px))}
+.kq-status{margin-top:4px}
+@media (min-width:600px){.modal:has(.kq-col){place-items:center;padding:16px}.kq-col .kq{border-radius:26px}}
+@media (prefers-reduced-motion:reduce){.kq-col{animation:none}}
