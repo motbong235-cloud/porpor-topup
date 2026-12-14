@@ -741,3 +741,6 @@ html{scroll-behavior:smooth}
 .kq-status{margin-top:4px}
 @media (min-width:600px){.modal:has(.kq-col){place-items:center;padding:16px}.kq-col .kq{border-radius:26px}}
 @media (prefers-reduced-motion:reduce){.kq-col{animation:none}}
+/* KHQR full width fix */
+.kq-col .kq{max-width:none;width:100%}
+@media (min-width:600px){.kq-col .kq{max-width:none}}
