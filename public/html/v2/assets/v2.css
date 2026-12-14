@@ -767,3 +767,6 @@ html{scroll-behavior:smooth}
 .kq-status{font-size:11.5px;padding:6px 12px;margin-bottom:8px}
 .kq-ref{font-size:10.5px}
 @media (min-width:600px){.kq-body{padding:22px 40px 14px}.kq-col .kq{min-height:0}.kq-pw{margin-bottom:14px}.kq-col{justify-content:center}}
+
+/* Bakong/KHQR mark on QR: no white ring/background */
+.kq-frame::after{background:url(/payments/khqr-mark.png) center/100% no-repeat;box-shadow:none;border-radius:50%}
