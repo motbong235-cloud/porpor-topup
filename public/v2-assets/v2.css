@@ -770,3 +770,5 @@ html{scroll-behavior:smooth}
 
 /* Bakong/KHQR mark on QR: no white ring/background */
 .kq-frame::after{background:url(/payments/khqr-mark.png) center/100% no-repeat;box-shadow:none;border-radius:50%}
+
+.kq-frame::after{width:20%}
