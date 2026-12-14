@@ -98,19 +98,16 @@ export default function KhqrModal({
         }
       }
       const m = W / 2;
+      const r = W * 0.095;
       x.fillStyle = "#fff";
       x.beginPath();
-      x.arc(m, m, W * 0.09, 0, Math.PI * 2);
+      x.arc(m, m, r + W * 0.012, 0, Math.PI * 2);
       x.fill();
-      x.fillStyle = "#111";
-      x.beginPath();
-      x.arc(m, m, W * 0.072, 0, Math.PI * 2);
-      x.fill();
-      x.fillStyle = "#fff";
-      x.font = `bold ${Math.floor(W * 0.088)}px Arial, sans-serif`;
-      x.textAlign = "center";
-      x.textBaseline = "middle";
-      x.fillText("$", m, m + 2);
+      const mark = new Image();
+      mark.onload = () => {
+        try { x.drawImage(mark, m - r, m - r, r * 2, r * 2); } catch {}
+      };
+      mark.src = "/payments/khqr-mark.png";
     } catch (e) {
       console.warn("[KhqrModal]", e);
     }
@@ -169,8 +166,7 @@ export default function KhqrModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="kq-head">
-          <div className="kq-head-bar" aria-hidden />
-          <div className="kq-logo">KHQR</div>
+          <img className="kq-wm" src="/payments/khqr-wordmark.png" alt="KHQR" />
         </div>
         <button type="button" className="kq-x" aria-label="close" onClick={onClose}>
           ×
@@ -180,7 +176,7 @@ export default function KhqrModal({
           {phase === "qr" || phase === "scanned" ? (
             <>
               <div className="kq-row">
-                <h2>ABA KHQR</h2>
+                <div className="kq-m">{merchant || "POR POR TOPUP"}</div>
                 <div className="kq-time">
                   <svg className="kq-ring" viewBox="0 0 36 36" aria-hidden="true">
                     <circle className="bg" cx="18" cy="18" r="15" />
@@ -197,7 +193,6 @@ export default function KhqrModal({
                 </div>
               </div>
 
-              <div className="kq-m">{merchant || "POR POR TOPUP"}</div>
               <div className="kq-amt">
                 <span>{Number(amount).toFixed(2)}</span>
                 <small className="c">{currency || "USD"}</small>

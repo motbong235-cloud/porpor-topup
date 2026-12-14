@@ -46,11 +46,11 @@
   position: relative;
   gap: 6px;
 }
-.kq-head-bar {
-  width: 36px;
-  height: 3px;
-  background: #fff;
-  border-radius: 2px;
+.kq-wm {
+  height: 44px;
+  width: auto;
+  display: block;
+  
 }
 .kq-logo {
   color: #fff;
@@ -91,11 +91,13 @@
   padding: 6px 24px 28px;
   text-align: center;
 }
+.kq-row, .kq-amt { text-align: left; }
 .kq-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 18px 0 4px;
+  padding: 22px 0 6px;
+  gap: 12px;
 }
 .kq-row h2 {
   font-size: 22px;
@@ -130,30 +132,29 @@
 }
 
 .kq-m {
-  color: #8b97ad;
-  font-size: 14px;
-  letter-spacing: 0.8px;
-  margin-top: 10px;
-  text-transform: uppercase;
+  color: #0b1b3a;
+  font-size: 15px;
   font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .kq-amt {
   font-size: 40px;
   font-weight: 800;
-  margin: 2px 0 16px;
+  margin: 0 0 18px;
   line-height: 1.1;
   color: #0b1b3a;
 }
 .kq-amt .c {
-  font-size: 16px;
-  color: #8b97ad;
-  font-weight: 600;
-  margin-left: 6px;
+  font-size: 15px;
+  color: #0b1b3a;
+  font-weight: 500;
+  margin-left: 14px;
 }
 .kq-hr {
   border: 0;
-  border-top: 2px dashed #d5dbe6;
-  margin: 0 0 20px;
+  border-top: 2px dashed #c9d0dc;
+  margin: 0 -24px 22px;
 }
 
 .kq-qr-wrap {
@@ -206,7 +207,7 @@
 .kq-dl {
   background: none;
   border: 0;
-  color: #14b8c8;
+  color: #0e8fa0;
   font-size: 17px;
   font-weight: 700;
   cursor: pointer;
@@ -217,7 +218,7 @@
 }
 .kq-dl svg { flex-shrink: 0; }
 .kq-note {
-  color: #8b97ad;
+  color: #6b778c;
   font-size: 14px;
   margin-top: 10px;
   line-height: 1.45;
