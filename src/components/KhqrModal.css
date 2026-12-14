@@ -256,3 +256,23 @@
 .kq.paid .kq-state.kq-ok { display: block; color: #059669; }
 .kq.exp .kq-body { display: none; }
 .kq.exp .kq-state.kq-bad { display: block; color: #dc2626; }
+
+.kq-wrap {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-height: 100vh;
+}
+.kq-pw {
+  align-self: flex-end;
+  height: 22px;
+  width: auto;
+  margin: 0 16px 10px 0;
+  opacity: 0.95;
+}
+.kq-wrap .kq { max-width: none; }
+@media (max-width: 519px) {
+  .kq-wrap .kq { max-height: min(90vh, 720px); }
+}

@@ -158,6 +158,8 @@ export default function KhqrModal({
         if (e.target === e.currentTarget) onClose?.();
       }}
     >
+      <div className="kq-wrap" onClick={(e) => e.stopPropagation()}>
+      <img className="kq-pw" src="/payments/aba-payway.png" alt="ABA PAYWAY" />
       <div
         className={`kq${phase === "paid" ? " paid" : ""}${phase === "exp" ? " exp" : ""}`}
         role="dialog"
@@ -250,6 +252,7 @@ export default function KhqrModal({
         <div className="kq-state kq-bad">
           {lang === "km" ? "QR ផុតកំណត់ សូមបង្កើតថ្មី" : "QR expired — please create a new one"}
         </div>
+      </div>
       </div>
     </div>
   );
