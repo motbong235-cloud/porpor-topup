@@ -790,3 +790,7 @@ html{font-synthesis:none}
 .tb-heart{font-style:normal;color:#fb7185;display:inline-block;animation:tbBeat 1.6s ease-in-out infinite}
 @keyframes tbBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
 @media (prefers-reduced-motion:reduce){.tb-heart{animation:none}}
+
+/* arrow icon (replaces the text arrow) */
+.go-ic{display:inline-block;vertical-align:-3px;margin-left:4px;transition:transform .18s}
+.btn-order:hover .go-ic{transform:translateX(3px)}

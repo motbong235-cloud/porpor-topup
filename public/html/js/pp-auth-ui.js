@@ -221,7 +221,7 @@ function openMenu(user, anchor) {
             <span style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 012-2h13v4"/><path d="M3 7v11a2 2 0 002 2h15V9H5a2 2 0 01-2-2z"/><circle cx="16.5" cy="14.5" r="1.3" fill="currentColor" stroke="none"/></svg>Wallet</span>
             <strong id="pp-wallet-bal">$0.00</strong>
           </div>
-          <a href="/wallet" id="pp-acc-wallet-page" style="display:block;text-align:center;margin:0 0 8px;color:#5eb0ff;font-size:12px;font-weight:700;text-decoration:none">Open wallet page →</a>
+          <a href="/wallet" id="pp-acc-wallet-page" style="display:block;text-align:center;margin:0 0 8px;color:#5eb0ff;font-size:12px;font-weight:700;text-decoration:none">Open wallet page <svg class="go-ic" viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg></a>
           <button type="button" id="pp-acc-wallet">Add money (QR)</button>
         </div>
         <button type="button" id="pp-acc-logout">Logout</button>

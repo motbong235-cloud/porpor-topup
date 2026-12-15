@@ -537,7 +537,7 @@
     const toastEl = h("div", "ppm-toast"); toastEl.hidden = true;
     const drop = h("div", "ppm-drop", "ដាក់រូបនៅទីនេះ");
 
-    const tg = h("a", "ppm-tg", "ឬ ទាក់ទង Telegram ផ្ទាល់ →"); tg.href = state.tg; tg.target = "_blank"; tg.rel = "noopener";
+    const tg = h("a", "ppm-tg", "ឬ ទាក់ទង Telegram ផ្ទាល់ "); tg.insertAdjacentHTML("beforeend", '<svg class="go-ic" viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>'); tg.href = state.tg; tg.target = "_blank"; tg.rel = "noopener";
 
     sheet.append(head, list, toastEl, chips, trayEl, emo, recBar, form, tg, drop);
     root.append(backdrop, sheet);

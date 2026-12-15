@@ -1,5 +1,6 @@
 /* v2 game top-up page. Uses the existing storefront API: catalog, verify, coupon/preview, csrf, checkout/create, checkout/:id/status. */
 (function () {
+  var GO = '<svg class="go-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>';
   "use strict";
   var E = window.V2.esc, M = window.V2.money;
   var root = document.getElementById("gameRoot");
@@ -73,7 +74,7 @@
       '<div><span>បញ្ចុះតម្លៃ (Discount):</span><b>-' + M(S.discount) + '</b></div><div class="tot"><span>សរុប (Total):</span><b>' + M(total()) + '</b></div></div>' +
       '<label class="agree"><input type="checkbox" id="f-agree"' + (S.agreed ? " checked" : "") + '><span>I agree to the <a href="/legal/terms" target="_blank" rel="noopener" style="text-decoration:underline">Terms</a> and confirm the account details are correct.</span></label>' +
       (S.err ? '<p class="err" style="color:#fecaca">' + E(S.err) + '</p>' : "") +
-      '<button class="btn-order" id="btnOrder" type="button"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? "Please wait…" : S.pack ? "Pay " + M(total()) + " →" : "Select a package →") + '</button>' +
+      '<button class="btn-order" id="btnOrder" type="button"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? "Please wait…" : S.pack ? "Pay " + M(total()) + " " + GO : "Select a package " + GO) + '</button>' +
       '<p class="terms">By continuing you agree to our Terms &amp; Privacy.</p>' +
       '<div class="thanks-badge"><img class="tb-logo" src="/html/img/porpor-logo.webp?v=2" alt=""><div class="tb-txt"><b>PORPOR TOPUP</b><span>Thank you for your support! <i class="tb-heart" aria-hidden="true">\u2665</i></span></div></div></aside></div>';
     bind();
