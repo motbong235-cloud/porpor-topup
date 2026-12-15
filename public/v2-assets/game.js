@@ -66,7 +66,7 @@
       (S.couponMsg ? '<p style="font-size:12px;color:#bfdbfe;margin:-8px 0 10px">' + E(S.couponMsg) + '</p>' : "") +
       '<span class="way-lbl">CHOOSE WAY TO PAY</span>' +
       '<div class="pay-opt' + (S.pay === "wallet" ? " on" : "") + '" data-pay="wallet"><div class="pay-logo wallet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 012-2h12a2 2 0 012 2v2"/><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-3"/><path d="M21 9h-5a2 2 0 000 4h5z"/></svg></div><div><b>PorPor Wallet</b><small>' + (S.logged ? "Balance " + M(S.balance) : "Login Telegram · use balance") + '</small></div><span class="arr">›</span></div>' +
-      '<div class="pay-opt' + (S.pay === "khqr" ? " on" : "") + '" data-pay="khqr"><div class="pay-logos"><img src="/payments/aba-logo.png" alt="ABA"><img src="/payments/khqr-logo.png" alt="KHQR"></div><div><b>ABA KHQR</b><small>Scan to pay with any banking app</small></div><span class="arr">›</span></div>' +
+      '<div class="pay-opt' + (S.pay === "khqr" ? " on" : "") + '" data-pay="khqr"><div class="pay-logos"><img src="/payments/aba-logo.png" alt="ABA"></div><div><b>ABA KHQR</b><small>Scan to pay with any banking app</small></div><span class="arr">›</span></div>' +
       '<div class="summary"><div><span>ហ្គេម (Game):</span><b>' + E(g.name) + '</b></div>' +
       (S.checkOk && S.check ? '<div><span>អ្នកលេង (Player):</span><b>' + E((S.check.roblox && (S.check.roblox.displayName || S.check.roblox.username)) || S.check.nickname) + '</b></div>' : '') +
       '<div><span>កញ្ចប់ (Package):</span><b>' + (S.pack ? E(S.pack.name) : "មិនទាន់ជ្រើសរើស") + '</b></div>' +

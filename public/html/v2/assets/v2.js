@@ -60,7 +60,7 @@
       "<div><b>Legal</b><a href=\"/legal/terms\">Terms &amp; Conditions</a><a href=\"/legal/privacy\">Privacy Policy</a><a href=\"/legal/cookies\">Cookies</a></div>" +
       "</div>" +
       '<div class="foot-bot"><span>© ' + new Date().getFullYear() + ' PORPOR TOPUP. All rights reserved.</span>' +
-      '<span class="accept"><em style="background:#005e7b">ABA</em><em style="background:#e1232e">KHQR</em></span></div>' +
+      '<span class="accept"><img src="/payments/aba-logo.png" alt="ABA"><img src="/payments/khqr-logo.png" alt="KHQR"></span></div>' +
       '<div class="dev-line"><span>Developed by</span><a href="https://t.me/kairozen_support" target="_blank" rel="noopener">@kairozen_support</a></div></footer>' +
       '<a class="termux-dev" href="https://t.me/kairozen_support" target="_blank" rel="noopener" aria-label="Developed by @kairozen_support"><span class="tx-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg></span><span class="tx-txt"><span class="tx-p">$</span> developed_by <b>@kairozen_support</b><span class="tx-cur"></span></span><span class="tx-sub">Need a website or bot? <u>Contact</u></span></a>' +
       '<button type="button" class="to-top" id="toTop" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>' +

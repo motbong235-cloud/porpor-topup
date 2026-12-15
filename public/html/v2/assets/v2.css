@@ -776,3 +776,5 @@ html{scroll-behavior:smooth}
 /* payment method row: ABA + KHQR logos */
 .pay-logos{display:flex;gap:6px;flex:none}
 .pay-logos img{height:30px;width:auto;display:block;border-radius:6px}
+.pay-logos img{height:34px}
+footer.foot .accept img{height:26px;width:auto;display:block;border-radius:5px}
