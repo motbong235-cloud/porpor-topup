@@ -3829,6 +3829,13 @@ if (fs.existsSync(DIST)) {
   app.get("/login", (req, res, next) => {
     if (!sendHtml(res, "login.html")) return next();
   });
+  // Old receipt URL (/success?code=…) now shows the new v2 invoice page.
+  app.get("/success", (req, res, next) => {
+    const c = String(req.query.code || "").trim();
+    if (c && /^[A-Za-z0-9_-]+$/.test(c)) return res.redirect(302, "/invoice/" + encodeURIComponent(c));
+    if (sendV2(res, "invoice.html")) return;
+    return next();
+  });
   app.get(["/invoice", "/invoice/:id"], (req, res, next) => {
     if (sendV2(res, "invoice.html")) return;
     return next();

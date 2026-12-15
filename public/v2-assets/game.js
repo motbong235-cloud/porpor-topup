@@ -187,7 +187,7 @@
         return render();
       }
       var p = d.payment || {};
-      if (p.method === "wallet" || p.paid === true) { var oid = d.orderId || d.id; if (oid) { location.href = "/success?code=" + encodeURIComponent(oid); return; } S.err = "Wallet paid"; return render(); }
+      if (p.method === "wallet" || p.paid === true) { var oid = d.orderId || d.id; if (oid) { location.href = "/invoice/" + encodeURIComponent(oid); return; } S.err = "Wallet paid"; return render(); }
       if (!p.qrImage && !p.qrString) { S.err = "Payment is not available right now. Please contact support."; return render(); }
       render(); showQr(d);
     });
@@ -235,7 +235,7 @@
       if (!S.checkoutId) return;
       api("/api/checkout/" + encodeURIComponent(S.checkoutId) + "/status").then(function (r) {
         var o = r.data && r.data.order;
-        if (o && o.status && o.status !== "pending") { clearInterval(S.timer); clearInterval(S.cd); setSt("Payment received \u2713", "ok"); setTimeout(function () { location.href = "/success?code=" + encodeURIComponent(S.checkoutId); }, 600); }
+        if (o && o.status && o.status !== "pending") { clearInterval(S.timer); clearInterval(S.cd); setSt("Payment received \u2713", "ok"); setTimeout(function () { location.href = "/invoice/" + encodeURIComponent(S.checkoutId); }, 600); }
       });
     }, 4000);
   }
