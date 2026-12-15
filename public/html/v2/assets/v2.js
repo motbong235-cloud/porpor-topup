@@ -183,7 +183,7 @@
     m.id = "tgModal"; m.className = "tgm-back";
     m.innerHTML =
       '<div class="tgm" role="dialog" aria-modal="true" aria-label="Login with Telegram">' +
-      '<button class="tgm-x" type="button" aria-label="Close">×</button>' +
+      '<button class="tgm-x" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<div class="tgm-hex"><svg viewBox="0 0 24 24" width="40" height="40" fill="#2a3a52"><path d="M21.5 4.3L2.9 11.5c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.2-15c.3-1.3-.5-1.9-1.4-1.6z"/></svg></div>' +
       '<h3>ចូលគណនីតាម Telegram</h3>' +
       '<ol><li>ចុច <b>បើក Telegram</b></li><li>ចុច <b>Allow / Accept</b> ក្នុង Telegram</li><li>ប្រព័ន្ធនឹងនាំអ្នកត្រឡប់មកវិញដោយស្វ័យប្រវត្តិ</li></ol>' +

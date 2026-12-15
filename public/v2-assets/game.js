@@ -57,7 +57,7 @@
       (hasZone() ? '<div class="field"><label>' + E(zoneLabel()) + '</label><input id="f-zone" type="text" value="' + E(S.zoneId) + '" placeholder="' + E(zoneLabel()) + '"></div>' : "") +
       (hasServer() ? '<div class="field"><label>Server</label><select id="f-server" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #cbd5e1;font:600 14px Lexend,"Kdam Thmor Pro",sans-serif"><option value="">Select server</option>' +
         g.servers.map(function (s) { var v = typeof s === "object" ? (s.id || s.value || s.name) : s, n = typeof s === "object" ? (s.name || s.label || v) : s; return '<option value="' + E(v) + '"' + (String(v) === S.server ? " selected" : "") + '>' + E(n) + '</option>'; }).join("") + '</select></div>' : "") +
-      '<button class="btn-check" id="btnCheck" type="button">Check ID ›</button></div>' +
+      '<button class="btn-check" id="btnCheck" type="button">Check ID <svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
       rbxCard() + playerCard() + '<div class="id-msg ' + (S.checkOk ? "ok" : "warn") + '" id="idMsg"><span>ⓘ</span><span>' +
         E(S.checkOk ? ((S.check && S.check.nickname) || S.userId) : (S.checkMsg || "សូមបញ្ចូលព័ត៌មានគណនី រួចចុច Check ID")) + '</span></div>' + notesHtml() + '</div>' +
       '<div class="t-card"><div class="step-head"><span class="step-num">2</span><h2>Select Package</h2><span class="step-line"></span></div>' + packsHtml() + '</div>' +
@@ -66,8 +66,8 @@
       '<label class="coupon-lbl">Coupon Code (Optional)</label><div class="coupon-wrap"><input id="f-coupon" value="' + E(S.coupon) + '" placeholder="PORPOR168"><button type="button" id="btnCoupon">Apply</button></div>' +
       (S.couponMsg ? '<p style="font-size:12px;color:#bfdbfe;margin:-8px 0 10px">' + E(S.couponMsg) + '</p>' : "") +
       '<span class="way-lbl">CHOOSE WAY TO PAY</span>' +
-      '<div class="pay-opt' + (S.pay === "wallet" ? " on" : "") + '" data-pay="wallet"><div class="pay-logo wallet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 012-2h12a2 2 0 012 2v2"/><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-3"/><path d="M21 9h-5a2 2 0 000 4h5z"/></svg></div><div><b>PorPor Wallet</b><small>' + (S.logged ? "Balance " + M(S.balance) : "Login Telegram · use balance") + '</small></div><span class="arr">›</span></div>' +
-      '<div class="pay-opt' + (S.pay === "khqr" ? " on" : "") + '" data-pay="khqr"><div class="pay-logos"><img src="/payments/aba-logo.png" alt="ABA"></div><div><b>ABA KHQR</b><small>Scan to pay with any banking app</small></div><span class="arr">›</span></div>' +
+      '<div class="pay-opt' + (S.pay === "wallet" ? " on" : "") + '" data-pay="wallet"><div class="pay-logo wallet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 012-2h12a2 2 0 012 2v2"/><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-3"/><path d="M21 9h-5a2 2 0 000 4h5z"/></svg></div><div><b>PorPor Wallet</b><small>' + (S.logged ? "Balance " + M(S.balance) : "Login Telegram · use balance") + '</small></div><span class="arr"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div>' +
+      '<div class="pay-opt' + (S.pay === "khqr" ? " on" : "") + '" data-pay="khqr"><div class="pay-logos"><img src="/payments/aba-logo.png" alt="ABA"></div><div><b>ABA KHQR</b><small>Scan to pay with any banking app</small></div><span class="arr"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div>' +
       '<div class="summary"><div><span>ហ្គេម (Game):</span><b>' + E(g.name) + '</b></div>' +
       (S.checkOk && S.check ? '<div><span>អ្នកលេង (Player):</span><b>' + E((S.check.roblox && (S.check.roblox.displayName || S.check.roblox.username)) || S.check.nickname) + '</b></div>' : '') +
       '<div><span>កញ្ចប់ (Package):</span><b>' + (S.pack ? E(S.pack.name) : "មិនទាន់ជ្រើសរើស") + '</b></div>' +
@@ -143,7 +143,7 @@
     return '<div class="pl-card' + (c.soft ? " soft" : "") + '"><div class="pl-ico">' + ico + '</div><div class="pl-info">' +
       '<small>' + E(g.name) + '</small><b>' + E(named || !c.soft ? c.nickname : S.userId.trim()) + '</b>' +
       '<span>' + E(idLabel()) + ": " + E(S.userId.trim()) + (extra.length ? " · " + extra.join(" · ") : "") + '</span></div>' +
-      '<span class="pl-ok">' + (c.soft ? "ID accepted" : "✓ Verified") + '</span></div>';
+      '<span class="pl-ok">' + (c.soft ? "ID accepted" : "<svg class='ic' viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 12.5l4.2 4.2L19 7'/></svg> Verified") + '</span></div>';
   }
 
   function rbxCard() {
@@ -236,7 +236,7 @@
       if (!S.checkoutId) return;
       api("/api/checkout/" + encodeURIComponent(S.checkoutId) + "/status").then(function (r) {
         var o = r.data && r.data.order;
-        if (o && o.status && o.status !== "pending") { clearInterval(S.timer); clearInterval(S.cd); setSt("Payment received \u2713", "ok"); setTimeout(function () { location.href = "/invoice/" + encodeURIComponent(S.checkoutId); }, 600); }
+        if (o && o.status && o.status !== "pending") { clearInterval(S.timer); clearInterval(S.cd); setSt("Payment received", "ok"); setTimeout(function () { location.href = "/invoice/" + encodeURIComponent(S.checkoutId); }, 600); }
       });
     }, 4000);
   }

@@ -365,7 +365,7 @@
     tray.forEach((it) => {
       const w = h("div", "ppm-th");
       const img = h("img"); img.src = it.url; img.alt = "";
-      const x = h("button", "", "✕"); x.type = "button"; x.setAttribute("aria-label", "Remove");
+      const x = h("button", "", ""); x.innerHTML = '<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.type = "button"; x.setAttribute("aria-label", "Remove");
       x.addEventListener("click", () => {
         const i = tray.findIndex((q) => q.id === it.id);
         if (i >= 0) { URL.revokeObjectURL(tray[i].url); tray.splice(i, 1); }

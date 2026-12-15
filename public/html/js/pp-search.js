@@ -13,7 +13,7 @@
     m.innerHTML =
       '<div class="pp-sm-panel">' +
       '<div class="pp-sm-bar">' +
-      '<button type="button" class="pp-sm-back" aria-label="Close">←</button>' +
+      '<button type="button" class="pp-sm-back" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6"/><path d="M11 6l-6 6 6 6"/></svg></button>' +
       '<input type="search" class="pp-sm-input" placeholder="Search games..." autocomplete="off" enterkeyhint="search">' +
       '<span class="pp-sm-spin" hidden></span>' +
       "</div>" +

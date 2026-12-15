@@ -48,7 +48,7 @@
 
   $("iv-print").onclick = function () { window.print(); };
   $("iv-copy").onclick = function () {
-    var b = this, url = location.href, done = function () { b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = "Copy link"; }, 1800); };
+    var b = this, url = location.href, done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy link"; }, 1800); };
     try { navigator.clipboard.writeText(url).then(done, function () { b.textContent = "Copy failed"; }); } catch (e) { b.textContent = "Copy failed"; }
   };
   $("iv-find").addEventListener("submit", function (e) { e.preventDefault(); var v = $("iv-in").value.trim(); if (!v) return; history.replaceState(null, "", "/invoice/" + encodeURIComponent(v)); load(v); });

@@ -794,3 +794,9 @@ html{font-synthesis:none}
 /* arrow icon (replaces the text arrow) */
 .go-ic{display:inline-block;vertical-align:-3px;margin-left:4px;transition:transform .18s}
 .btn-order:hover .go-ic{transform:translateX(3px)}
+
+/* SVG icons replacing text glyphs (arrows, close, check) */
+.ic{display:inline-block;vertical-align:-3px;flex:none}
+.btn-back .ic,.btn-check .ic{vertical-align:-3px}
+.pay-opt .arr .ic{vertical-align:middle}
+.kq-x .ic,.tgm-x .ic,#wl-x .ic{display:block;margin:auto}
