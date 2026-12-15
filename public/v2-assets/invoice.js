@@ -14,15 +14,23 @@
     var qty = Number(o.qty) || 1, total = Number(o.total) || 0, disc = Number(o.discount) || 0, sub = total + disc, unit = sub / qty;
     var player = [o.userId, o.zoneId ? "(" + o.zoneId + ")" : "", o.server ? "· " + o.server : ""].filter(Boolean).join(" ");
     var meta = function (k, v) { return v ? "<div><small>" + k + "</small><b>" + E(v) + "</b></div>" : ""; };
+    var ICON = { ok: '<path d="M5 12.5l4.2 4.2L19 7"/>', wait: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', bad: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>' };
+    var HEAD = { ok: "Payment successful", wait: "Awaiting payment", bad: "Payment not completed" };
+    var mk = String(o.method || "").toLowerCase(), isKh = mk === "khqr" || mk === "wallet_topup" || mk === "aba" || mk === "bakong";
+    var methodHtml = isKh ? '<span class="iv-pm"><img src="/payments/aba-logo.png" alt="ABA"><img src="/payments/khqr-logo.png" alt="KHQR"></span>' : E(METHOD[mk] || o.method || "—");
+    var row = function (k, v, raw) { return v ? '<div class="iv-row"><span>' + k + "</span><b>" + (raw ? v : E(v)) + "</b></div>" : ""; };
     $("iv-paper").innerHTML =
-      '<div class="iv-top"><div class="iv-brand"><img src="/html/img/porpor-logo.webp?v=2" alt=""><div><b>PORPOR TOPUP</b><small>Premium game top-up · Cambodia</small></div></div>' +
-      '<div class="iv-no"><small>Invoice</small><b>' + E(o.id) + '</b><span class="iv-st ' + st[1] + '">' + E(st[0]) + "</span></div></div>" +
-      '<div class="iv-meta">' + meta("Date", fmt(o.createdAt)) + meta("Paid at", o.paidAt ? fmt(o.paidAt) : "") + meta("Payment method", METHOD[String(o.method || "").toLowerCase()] || o.method) +
-      meta("Player ID", player) + meta("Account name", o.nickname) + "</div>" +
-      '<table class="iv-table"><thead><tr><th>Item</th><th>Qty</th><th>Price</th></tr></thead><tbody><tr><td><b>' + E(o.packName || "Top-up") + "</b><small>" + E(o.gameName || "") + "</small></td><td>" + qty + "</td><td>" + M(unit) + "</td></tr></tbody></table>" +
-      '<div class="iv-sum"><div><span>Subtotal</span><b>' + M(sub) + "</b></div>" + (disc > 0 ? '<div class="dis"><span>Discount</span><b>−' + M(disc) + "</b></div>" : "") + '<div class="tot"><span>Total</span><b>' + M(total) + "</b></div></div>" +
+      '<div class="iv-hero ' + st[1] + '"><div class="iv-ic"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[st[1]] + '</svg></div>' +
+      "<h2>" + HEAD[st[1]] + '</h2><div class="iv-amt">' + M(total) + '</div><span class="iv-st ' + st[1] + '">' + E(st[0]) + "</span></div>" +
+      '<div class="iv-tear"><i></i><i></i></div>' +
+      '<div class="iv-body">' +
+      '<div class="iv-brand"><img src="/html/img/porpor-logo.webp?v=2" alt=""><div><b>PORPOR TOPUP</b><small>Premium game top-up · Cambodia</small></div></div>' +
+      '<div class="iv-rows">' + row("Invoice no.", o.id) + row("Date", fmt(o.createdAt)) + (o.paidAt ? row("Paid at", fmt(o.paidAt)) : "") + row("Payment method", methodHtml, isKh) +
+      row("Player ID", player) + row("Account name", o.nickname) + "</div>" +
+      '<div class="iv-item"><div><b>' + E(o.packName || "Top-up") + "</b><small>" + E(o.gameName || "") + " · " + M(unit) + " × " + qty + "</small></div><strong>" + M(sub) + "</strong></div>" +
+      '<div class="iv-sum">' + (disc > 0 ? '<div><span>Subtotal</span><b>' + M(sub) + '</b></div><div class="dis"><span>Discount</span><b>−' + M(disc) + "</b></div>" : "") + '<div class="tot"><span>Total paid</span><b>' + M(total) + "</b></div></div>" +
       (o.note ? '<div class="iv-note">' + E(o.note) + "</div>" : "") +
-      '<div class="iv-foot">Thank you for your order. Keep this invoice and your Order ID for support.<br>This invoice was generated automatically and is valid without a signature.</div>';
+      '<div class="iv-foot">Thank you for your order. Keep this invoice and your Order ID for support.<br>Generated automatically · valid without a signature.</div></div>';
     $("iv-wrap").hidden = false; $("iv-find").hidden = true; $("iv-msg").hidden = true;
     document.title = "Invoice " + o.id + " · PORPOR TOPUP";
     $("iv-track").href = "/html/v2/orders.html?order=" + encodeURIComponent(o.id);
