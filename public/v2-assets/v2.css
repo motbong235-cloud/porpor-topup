@@ -772,3 +772,7 @@ html{scroll-behavior:smooth}
 .kq-frame::after{background:url(/payments/khqr-mark.png) center/100% no-repeat;box-shadow:none;border-radius:50%}
 
 .kq-frame::after{width:20%}
+
+/* payment method row: ABA + KHQR logos */
+.pay-logos{display:flex;gap:6px;flex:none}
+.pay-logos img{height:30px;width:auto;display:block;border-radius:6px}
