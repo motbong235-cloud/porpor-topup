@@ -75,7 +75,7 @@
       (S.err ? '<p class="err" style="color:#fecaca">' + E(S.err) + '</p>' : "") +
       '<button class="btn-order" id="btnOrder" type="button"' + (S.busy ? " disabled" : "") + '>' + (S.busy ? "Please wait…" : S.pack ? "Pay " + M(total()) + " →" : "Select a package →") + '</button>' +
       '<p class="terms">By continuing you agree to our Terms &amp; Privacy.</p>' +
-      '<div class="thanks-badge"><b>PORPOR TOPUP</b><span>Thank you for your support!</span></div></aside></div>';
+      '<div class="thanks-badge"><img class="tb-logo" src="/html/img/porpor-logo.webp?v=2" alt=""><div class="tb-txt"><b>PORPOR TOPUP</b><span>Thank you for your support! <i class="tb-heart" aria-hidden="true">\u2665</i></span></div></div></aside></div>';
     bind();
     if (focus) { var f = document.getElementById(focus); if (f && f.tagName === "INPUT") { f.focus(); try { var l = f.value.length; f.setSelectionRange(l, l); } catch (e) {} } }
   }
