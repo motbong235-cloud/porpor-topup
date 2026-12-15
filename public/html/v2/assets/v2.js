@@ -293,7 +293,8 @@
     if (q) { try { localStorage.setItem("xmas_force", q[1]); } catch (e) {} }
     var f; try { f = localStorage.getItem("xmas_force"); } catch (e) {}
     var n = Date.now(), y = new Date(n + 252e5).getUTCFullYear(), H = 252e5;
-    var season = n >= Date.UTC(y, 11, 10) - H && n < Date.UTC(y, 11, 26) - H;
+    var AUTO = false; /* set true to show to everyone in season */
+    var season = AUTO && n >= Date.UTC(y, 11, 10) - H && n < Date.UTC(y, 11, 26) - H;
     if (f === "0" || (!season && f !== "1")) return;
     var s = document.createElement("script"); s.src = "/v2-assets/christmas.js?v=20261216b"; s.defer = true;
     document.head.appendChild(s);
