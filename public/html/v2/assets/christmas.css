@@ -22,3 +22,16 @@ footer.foot{position:relative}
 .xm-tog[aria-pressed="false"]{opacity:.6}
 @media (prefers-reduced-motion:reduce){.xm-bulbs i{animation:none}}
 @media (max-width:560px){.xm-hat{width:24px;height:22px;left:-5px;top:-7px}.xm-bulbs i:nth-child(n+8){display:none}}
+
+/* v2: countdown bar */
+.xm-bar{position:relative;margin-bottom:22px;background:linear-gradient(90deg,#9f1239,#be123c 35%,#14532d 100%);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:2}
+.xm-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.xm-tree{width:24px;height:28px;flex:none}
+.xm-ttl{font-size:15px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.xm-cd{display:flex;gap:6px;align-items:center}
+.xm-u{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:3px 6px;border-radius:8px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
+.xm-u b{font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums;font-weight:800}
+.xm-u small{font-size:9px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.xm-done{font-weight:800;font-size:15px;color:#fde68a}
+.xm-bar .xm-garland{top:100%;height:24px;z-index:1}
+@media (max-width:560px){.xm-in{gap:8px;padding:6px 12px}.xm-ttl{font-size:13px}.xm-u{min-width:40px}.xm-u b{font-size:15px}.xm-tree{display:none}}

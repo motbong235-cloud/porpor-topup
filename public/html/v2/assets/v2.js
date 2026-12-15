@@ -286,16 +286,16 @@
   }
 })();
 
-/* Christmas decorations: loaded 10 Dec - 5 Jan only. ?xmas=1 forces on, ?xmas=0 forces off (remembered). Remove this block after the season. */
+/* Christmas decorations: shown 10 Dec 00:00 - 25 Dec 23:59 (Cambodia time, UTC+7); gone from 26 Dec. ?xmas=1 forces on, ?xmas=0 forces off (remembered). Remove this block after the season. */
 (function () {
   try {
     var q = /[?&]xmas=([01])/.exec(location.search);
     if (q) { try { localStorage.setItem("xmas_force", q[1]); } catch (e) {} }
     var f; try { f = localStorage.getItem("xmas_force"); } catch (e) {}
-    var d = new Date(), m = d.getMonth(), day = d.getDate();
-    var season = (m === 11 && day >= 10) || (m === 0 && day <= 5);
+    var n = Date.now(), y = new Date(n + 252e5).getUTCFullYear(), H = 252e5;
+    var season = n >= Date.UTC(y, 11, 10) - H && n < Date.UTC(y, 11, 26) - H;
     if (f === "0" || (!season && f !== "1")) return;
-    var s = document.createElement("script"); s.src = "/v2-assets/christmas.js?v=20261216a"; s.defer = true;
+    var s = document.createElement("script"); s.src = "/v2-assets/christmas.js?v=20261216b"; s.defer = true;
     document.head.appendChild(s);
   } catch (e) {}
 })();

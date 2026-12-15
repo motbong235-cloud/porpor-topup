@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216a";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216b";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -21,14 +21,35 @@
     hat.innerHTML = '<path d="M5 24 Q4 8 18 5 Q22 4 24 8 Q28 16 28 24Z" fill="#e11d48"/><path d="M5 24 Q4 8 18 5" fill="none" stroke="#fb3b64" stroke-width="2" stroke-linecap="round" opacity=".6"/><rect x="3" y="21" width="27" height="7" rx="3.5" fill="#fff"/><circle cx="24.5" cy="6.5" r="4" fill="#fff"/>';
     logo.appendChild(hat);
   }
-  // Garland under the header, with twinkling bulbs
+  // Festive bar (countdown) right under the sticky header, in normal flow; garland hangs from its bottom edge
   var header = document.querySelector("header");
-  if (header) {
-    var g = document.createElement("div"); g.className = "xm-garland"; g.setAttribute("aria-hidden", "true");
-    var cols = ["#ef4444", "#facc15", "#38bdf8", "#22c55e", "#f472b6"], b = '<div class="xm-bulbs">';
-    for (var i = 0; i < 14; i++) b += '<i style="--c:' + cols[i % cols.length] + ";--d:" + ((i * 0.37) % 2.4).toFixed(2) + 's"></i>';
-    g.innerHTML = b + "</div>"; header.appendChild(g);
+  var H7 = 252e5, now0 = Date.now(), Y = new Date(now0 + H7).getUTCFullYear();
+  if (now0 >= Date.UTC(Y, 11, 26) - H7) Y++;           // forced preview after the season: count to next year
+  var XMAS = Date.UTC(Y, 11, 25) - H7, END = Date.UTC(Y, 11, 26) - H7;   // Cambodia midnight
+  var bar = document.createElement("div"); bar.className = "xm-bar"; bar.setAttribute("role", "timer");
+  var cols = ["#ef4444", "#facc15", "#38bdf8", "#22c55e", "#f472b6"], bulbs = "";
+  for (var i = 0; i < 16; i++) bulbs += '<i style="--c:' + cols[i % cols.length] + ";--d:" + ((i * 0.37) % 2.4).toFixed(2) + 's"></i>';
+  bar.innerHTML = '<div class="xm-in"><svg class="xm-tree" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 2l9 12h-5l8 10h-7l6 8H5l6-8H4l8-10H7z" fill="#22a05a"/><rect x="14" y="31" width="4" height="4" fill="#8b5a2b"/><circle cx="16" cy="3" r="2.2" fill="#facc15"/></svg>' +
+    '<b class="xm-ttl">Merry Christmas</b><div class="xm-cd" aria-live="off"></div></div><div class="xm-garland" aria-hidden="true"><div class="xm-bulbs">' + bulbs + '</div></div>';
+  if (header && header.parentNode) header.parentNode.insertBefore(bar, header.nextSibling);
+  var cd = bar.querySelector(".xm-cd"), ttl = bar.querySelector(".xm-ttl");
+  function two(n) { return n < 10 ? "0" + n : "" + n; }
+  var timer = 0;
+  function cdTick() {
+    var t = Date.now();
+    if (t >= END && !forced) { destroy(); return; }
+    var d = XMAS - t;
+    if (d <= 0) { cd.innerHTML = '<span class="xm-done">Today is Christmas!</span>'; ttl.textContent = "Merry Christmas"; return; }
+    var s = Math.floor(d / 1000), dd = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+    cd.innerHTML = [[dd, "Days"], [hh, "Hours"], [mm, "Min"], [ss, "Sec"]].map(function (x) { return '<span class="xm-u"><b>' + two(x[0]) + "</b><small>" + x[1] + "</small></span>"; }).join("");
   }
+  var forced = false; try { forced = localStorage.getItem("xmas_force") === "1"; } catch (e) {}
+  function destroy() {
+    clearInterval(timer); cancelAnimationFrame(raf);
+    [bar, cv, tg, document.querySelector(".xm-hat"), document.querySelector(".xm-hill"), link].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); });
+    body.classList.remove("xm");
+  }
+  var cv0 = 0;
   // Snow drift on top of the footer
   var foot = document.querySelector("footer.foot");
   if (foot) { var h = document.createElement("div"); h.className = "xm-hill"; h.setAttribute("aria-hidden", "true"); foot.appendChild(h); }
@@ -70,4 +91,6 @@
   t.setAttribute("aria-pressed", String(on));
   t.addEventListener("click", function () { on = !on; save(on); t.setAttribute("aria-pressed", String(on)); run(on); });
   if (ctx) body.appendChild(t);
+  var tg = t;
+  cdTick(); timer = setInterval(cdTick, 1000);
 })();
