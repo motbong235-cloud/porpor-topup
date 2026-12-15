@@ -285,3 +285,17 @@
       });
   }
 })();
+
+/* Christmas decorations: loaded 10 Dec - 5 Jan only. ?xmas=1 forces on, ?xmas=0 forces off (remembered). Remove this block after the season. */
+(function () {
+  try {
+    var q = /[?&]xmas=([01])/.exec(location.search);
+    if (q) { try { localStorage.setItem("xmas_force", q[1]); } catch (e) {} }
+    var f; try { f = localStorage.getItem("xmas_force"); } catch (e) {}
+    var d = new Date(), m = d.getMonth(), day = d.getDate();
+    var season = (m === 11 && day >= 10) || (m === 0 && day <= 5);
+    if (f === "0" || (!season && f !== "1")) return;
+    var s = document.createElement("script"); s.src = "/v2-assets/christmas.js?v=20261216a"; s.defer = true;
+    document.head.appendChild(s);
+  } catch (e) {}
+})();

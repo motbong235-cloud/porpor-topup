@@ -1,0 +1,24 @@
+/* PORPOR Christmas decorations. Pure CSS/SVG, no image files. Remove by deleting the loader at the end of v2.js. */
+.xm-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.xm-hat{position:absolute;left:-7px;top:-9px;width:30px;height:28px;pointer-events:none;transform:rotate(-14deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+header .logo{position:relative}
+.xm-garland{position:absolute;left:0;right:0;top:100%;height:26px;pointer-events:none;overflow:hidden;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26' viewBox='0 0 160 26'%3E%3Cpath d='M0 2 Q40 22 80 2 T160 2' fill='none' stroke='%232d6a4f' stroke-width='2.4'/%3E%3Cpath d='M0 2 Q40 22 80 2 T160 2' fill='none' stroke='%2352b788' stroke-width='1' stroke-dasharray='2 4'/%3E%3C/svg%3E") repeat-x 0 0/160px 26px}
+.xm-bulbs{position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 6px}
+.xm-bulbs i{width:9px;height:12px;border-radius:50% 50% 55% 55%;margin-top:11px;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:xmTw 2.4s ease-in-out infinite;animation-delay:var(--d);position:relative}
+.xm-bulbs i:nth-child(odd){margin-top:15px}
+.xm-bulbs i:before{content:"";position:absolute;left:2px;top:-4px;width:5px;height:4px;background:#3b3b3b;border-radius:1px}
+@keyframes xmTw{0%,100%{opacity:1}50%{opacity:.35}}
+.xm-hill{position:absolute;left:0;right:0;top:-24px;height:26px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='26' viewBox='0 0 240 26' preserveAspectRatio='none'%3E%3Cpath d='M0 26 V14 Q30 2 60 12 T120 10 T180 12 T240 14 V26Z' fill='%23ffffff'/%3E%3C/svg%3E") repeat-x bottom/240px 26px;opacity:.95}
+footer.foot{position:relative}
+.xm .grid .game{position:relative}
+.xm .grid .game:after{content:"";position:absolute;top:-6px;left:-6px;width:30px;height:30px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 16 L5 8 Q2 14 8 19Z' fill='%23e11d48'/%3E%3Cpath d='M16 16 L8 26 Q15 29 19 22Z' fill='%23be123c'/%3E%3Cpath d='M16 16 L27 8 Q30 14 24 19Z' fill='%23fb3b64'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f59e0b'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.xm .sec h2:after{content:"";display:inline-block;width:22px;height:22px;margin-left:8px;vertical-align:-4px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 18 C10 18 4 14 3 6 C10 6 15 10 16 18Z' fill='%2316a34a'/%3E%3Cpath d='M16 18 C22 18 28 14 29 6 C22 6 17 10 16 18Z' fill='%2315803d'/%3E%3Ccircle cx='12' cy='22' r='3.6' fill='%23e11d48'/%3E%3Ccircle cx='19' cy='23' r='3.6' fill='%23be123c'/%3E%3Ccircle cx='16' cy='18' r='3.2' fill='%23fb3b64'/%3E%3C/svg%3E") no-repeat center/contain}
+.xm-tog{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:35;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:#1e40af;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(13,31,122,.35)}
+.xm-tog svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.xm-tog[aria-pressed="false"]{opacity:.6}
+@media (prefers-reduced-motion:reduce){.xm-bulbs i{animation:none}}
+@media (max-width:560px){.xm-hat{width:24px;height:22px;left:-5px;top:-7px}.xm-bulbs i:nth-child(n+8){display:none}}
