@@ -13,6 +13,7 @@
   document.head.appendChild(link);
   body.classList.add("xm");
 
+  // Santa hat on the header logo mark
   var logo = document.querySelector("header .logo");
   if (logo) {
     var hat = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -20,10 +21,11 @@
     hat.innerHTML = '<path d="M5 24 Q4 8 18 5 Q22 4 24 8 Q28 16 28 24Z" fill="#e11d48"/><path d="M5 24 Q4 8 18 5" fill="none" stroke="#fb3b64" stroke-width="2" stroke-linecap="round" opacity=".6"/><rect x="3" y="21" width="27" height="7" rx="3.5" fill="#fff"/><circle cx="24.5" cy="6.5" r="4" fill="#fff"/>';
     logo.appendChild(hat);
   }
+  // Festive bar (countdown) right under the sticky header, in normal flow; garland hangs from its bottom edge
   var header = document.querySelector("header");
   var H7 = 252e5, now0 = Date.now(), Y = new Date(now0 + H7).getUTCFullYear();
-  if (now0 >= Date.UTC(Y, 11, 26) - H7) Y++;
-  var XMAS = Date.UTC(Y, 11, 25) - H7, END = Date.UTC(Y, 11, 26) - H7;
+  if (now0 >= Date.UTC(Y, 11, 26) - H7) Y++;           // forced preview after the season: count to next year
+  var XMAS = Date.UTC(Y, 11, 25) - H7, END = Date.UTC(Y, 11, 26) - H7;   // Cambodia midnight
   var bar = document.createElement("div"); bar.className = "xm-bar"; bar.setAttribute("role", "timer");
   var cols = ["#ef4444", "#facc15", "#38bdf8", "#22c55e", "#f472b6"], bulbs = "";
   for (var i = 0; i < 16; i++) bulbs += '<i' + (i % 4 === 2 ? ' class="b"' : "") + ' style="--c:' + cols[i % cols.length] + ";--d:" + ((i * 0.37) % 2.4).toFixed(2) + 's"></i>';
@@ -47,31 +49,57 @@
     [bar, cv, tg, document.querySelector(".xm-hat"), document.querySelector(".xm-hill"), link].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); });
     body.classList.remove("xm");
   }
+  var cv0 = 0;
+  // Snow drift on top of the footer
   var foot = document.querySelector("footer.foot");
-  if (foot) { var h = document.createElement("div"); h.className = "xm-hill"; h.setAttribute("aria-hidden", "true"); foot.appendChild(h); }
-  var cv = document.createElement("canvas"); cv.className = "xm-snow"; cv.setAttribute("aria-hidden", "true"); body.appendChild(cv);
-  var ctx = cv.getContext("2d"), flakes = [], raf = 0, W = 0, H = 0;
-  function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
-  function spawn(n) {
-    for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.5, s: 0.4 + Math.random() * 1.2, a: Math.random() * 6.28, w: 0.01 + Math.random() * 0.02 });
+  if (foot) { var h = document.createElement("div"); h.className = "xm-hill"; h.setAttribute("aria-hidden", "true"); foot.appendChild(h);
+    var sc = document.createElement("div"); sc.className = "xm-scene"; sc.setAttribute("aria-hidden", "true");
+    var tree = function (x, k, sz) { return '<g transform="translate(' + x + ' ' + (60 - sz) + ') scale(' + k + ')"><path d="M20 0l12 16h-6l10 13h-8l11 15H1l11-15H4l10-13H8z" fill="#15803d"/><path d="M20 0l12 16h-6l10 13h-8l11 15H20z" fill="#166534"/><rect x="17" y="43" width="6" height="8" fill="#78350f"/><circle cx="14" cy="22" r="2" fill="#ef4444"/><circle cx="26" cy="30" r="2" fill="#fde047"/><circle cx="13" cy="37" r="2" fill="#38bdf8"/><path d="M20-4l1.5 3 3.3.5-2.4 2.3.6 3.3L20 3.5 17 5.1l.6-3.3-2.4-2.3 3.3-.5z" fill="#fde047"/></g>'; };
+    var gift = function (x, w, c1, c2) { return '<g transform="translate(' + x + ' 0)"><rect x="0" y="' + (60 - w) + '" width="' + w + '" height="' + w + '" rx="3" fill="' + c1 + '"/><rect x="' + (w / 2 - 2) + '" y="' + (60 - w) + '" width="4" height="' + w + '" fill="' + c2 + '"/><rect x="0" y="' + (60 - w / 2 - 2) + '" width="' + w + '" height="4" fill="' + c2 + '"/><path d="M' + (w / 2) + " " + (60 - w) + " q-9 -9 -10 -2 q4 4 10 2 q6 2 10 -2 q-1 -7 -10 2z" + '" fill="' + c2 + '"/></g>'; };
+    sc.innerHTML = '<svg viewBox="0 0 150 60" preserveAspectRatio="xMinYMax meet">' + tree(2, 1, 52) + gift(46, 18, "#dc2626", "#fde047") + tree(70, 0.75, 38) + gift(112, 22, "#2563eb", "#f8fafc") + gift(130, 14, "#9333ea", "#fde047") + "</svg>";
+    foot.appendChild(sc); }
+
+  // Snowfall (one canvas; paused when hidden, off when reduced-motion or toggled off)
+  var cv = document.createElement("canvas"); cv.className = "xm-snow"; cv.setAttribute("aria-hidden", "true");
+  var ctx = cv.getContext && cv.getContext("2d"), flakes = [], raf = 0, W = 0, H = 0, on = load() && !reduce;
+  function size() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr;
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.min(W < 600 ? 26 : 60, Math.round(W / 22));
+    while (flakes.length < n) flakes.push(mk(true));
+    flakes.length = n;
   }
-  function draw() {
-    if (!load() || reduce) { ctx.clearRect(0, 0, W, H); raf = requestAnimationFrame(draw); return; }
+  function mk(any) { return { x: Math.random() * W, y: any ? Math.random() * H : -8, r: 1 + Math.random() * 2.6, v: 0.5 + Math.random() * 1.1, s: Math.random() * Math.PI * 2, a: 0.45 + Math.random() * 0.45, rot: Math.random() * 3, w: (Math.random() - .5) * .03 }; }
+  function tick() {
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
     for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i]; f.y += f.s; f.x += Math.sin(f.a); f.a += f.w;
-      if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
+      var f = flakes[i]; f.y += f.v; f.s += 0.012; f.x += Math.sin(f.s) * 0.4;
+      if (f.y > H + 8) flakes[i] = f = mk(false);
+      ctx.globalAlpha = f.a;
+      if (f.r > 2.3) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.beginPath(); f.rot += f.w;
+        for (var k = 0; k < 3; k++) { var an = f.rot + k * 1.0472, dx = Math.cos(an) * f.r * 1.7, dy = Math.sin(an) * f.r * 1.7; ctx.moveTo(f.x - dx, f.y - dy); ctx.lineTo(f.x + dx, f.y + dy); }
+        ctx.stroke(); }
+      else { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill(); }
     }
-    raf = requestAnimationFrame(draw);
+    raf = requestAnimationFrame(tick);
   }
-  resize(); spawn(reduce ? 20 : (W < 600 ? 40 : 70));
-  window.addEventListener("resize", function () { resize(); });
-  if (load() && !reduce) raf = requestAnimationFrame(draw);
-  var tg = document.createElement("button"); tg.type = "button"; tg.className = "xm-tog"; tg.setAttribute("aria-label", "Toggle snow"); tg.setAttribute("aria-pressed", load() ? "true" : "false");
-  tg.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg>';
-  tg.onclick = function () { var on = !(tg.getAttribute("aria-pressed") === "true"); tg.setAttribute("aria-pressed", on ? "true" : "false"); save(on); if (on && !reduce && !raf) raf = requestAnimationFrame(draw); };
-  body.appendChild(tg);
+  function run(v) {
+    cancelAnimationFrame(raf); raf = 0;
+    if (ctx) ctx.clearRect(0, 0, W, H);
+    if (v && ctx && !document.hidden) raf = requestAnimationFrame(tick);
+  }
+  if (ctx) {
+    body.appendChild(cv); size(); run(on);
+    addEventListener("resize", size);
+    document.addEventListener("visibilitychange", function () { run(on); });
+  }
+  // Toggle button
+  var t = document.createElement("button"); t.type = "button"; t.className = "xm-tog"; t.setAttribute("aria-label", "Snow on or off");
+  t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>';
+  t.setAttribute("aria-pressed", String(on));
+  t.addEventListener("click", function () { on = !on; save(on); t.setAttribute("aria-pressed", String(on)); run(on); });
+  if (ctx) body.appendChild(t);
+  var tg = t;
   cdTick(); timer = setInterval(cdTick, 1000);
 })();
