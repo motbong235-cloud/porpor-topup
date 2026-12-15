@@ -27,7 +27,7 @@
   };
 
   const CSS = `
-  #pp-livechat-panel{position:fixed;inset:0;z-index:99999;display:none;font-family:system-ui,-apple-system,"Segoe UI","Kantumruy Pro","Noto Sans Khmer",sans-serif}
+  #pp-livechat-panel{position:fixed;inset:0;z-index:99999;display:none;font-family:Lexend,"Kdam Thmor Pro",system-ui,-apple-system,"Segoe UI","Noto Sans Khmer",sans-serif;font-synthesis:none}
   #pp-livechat-panel.open{display:block}
   #pp-livechat-panel *{box-sizing:border-box}
   #pp-livechat-panel [hidden]{display:none!important}

@@ -28,7 +28,7 @@
 *{box-sizing:border-box;margin:0}
 html{scroll-padding-top:70px}
 body{
-  font-family:Inter,"Kantumruy Pro",system-ui,sans-serif;
+  font-family:Lexend,"Kdam Thmor Pro",system-ui,sans-serif;
   background:linear-gradient(var(--bg),var(--bg2));
   background-attachment:fixed;
   color:var(--txt);
@@ -63,7 +63,7 @@ header{
 .tg-login-btn{text-decoration:none;
   display:inline-flex;align-items:center;gap:7px;
   background:linear-gradient(135deg,#38bdf8,#0284c7);
-  color:#fff;font:700 13px "Kantumruy Pro",Inter,sans-serif;
+  color:#fff;font:700 13px Lexend,"Kdam Thmor Pro",sans-serif;
   padding:8px 16px;border-radius:99px;
   border:1.5px solid rgba(255,255,255,.35);
   box-shadow:0 3px 10px rgba(2,132,199,.35);
@@ -114,12 +114,12 @@ header{
 .promo-info small{display:block;font-size:12.5px;color:#64748b;margin-top:2px;font-weight:500}
 .promo-info small button{
   background:none;border:0;padding:0;
-  color:#1d4ed8;font:700 12.5px "Kantumruy Pro",Inter,sans-serif;
+  color:#1d4ed8;font:700 12.5px Lexend,"Kdam Thmor Pro",sans-serif;
   text-decoration:underline;cursor:pointer;
 }
 .promo-copy{
   flex:none;background:linear-gradient(135deg,#2563eb,#1d4ed8);
-  color:#fff;font:800 13.5px "Kantumruy Pro",Inter,sans-serif;
+  color:#fff;font:800 13.5px Lexend,"Kdam Thmor Pro",sans-serif;
   padding:10px 18px;border-radius:14px 10px 14px 10px;
   border:2px solid #172554;box-shadow:0 3px 0 #172554;cursor:pointer;
 }
@@ -161,7 +161,7 @@ header{
   background:#fff;color:var(--blue-navy);
   border:1.5px solid var(--blue-border);
   padding:8px 14px;border-radius:10px;
-  font:700 13px "Kantumruy Pro",Inter,sans-serif;cursor:pointer;
+  font:700 13px Lexend,"Kdam Thmor Pro",sans-serif;cursor:pointer;
 }
 .btn-back:hover{background:var(--blue-soft)}
 .main-grid{display:grid;grid-template-columns:1fr 370px;gap:22px;align-items:start}
@@ -187,9 +187,9 @@ header{
 .id-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}
 @media(max-width:600px){.id-row{grid-template-columns:1fr}}
 .field label{display:block;font-size:11px;font-weight:700;color:var(--blue-main);margin-bottom:5px;text-transform:uppercase}
-.field input{width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #cbd5e1;font:600 14px Inter,sans-serif;outline:0}
+.field input{width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #cbd5e1;font:600 14px Lexend,"Kdam Thmor Pro",sans-serif;outline:0}
 .field input:focus{border-color:var(--blue-main)}
-.btn-check{align-self:end;height:43px;padding:0 18px;border-radius:12px;border:0;background:var(--blue-main);color:#fff;font:700 13px Inter,sans-serif;cursor:pointer}
+.btn-check{align-self:end;height:43px;padding:0 18px;border-radius:12px;border:0;background:var(--blue-main);color:#fff;font:700 13px Lexend,"Kdam Thmor Pro",sans-serif;cursor:pointer}
 .id-msg{margin-top:12px;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
 .id-msg.warn{background:#fef2f2;border:1px solid #fecaca;color:#dc2626}
 .id-msg.ok{background:#eff6ff;border:1px solid #93c5fd;color:#1d4ed8}
@@ -216,8 +216,8 @@ header{
 .pay-title{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;margin-bottom:16px}
 .coupon-lbl{font-size:12px;font-weight:600;color:#bfdbfe;margin-bottom:6px;display:block}
 .coupon-wrap{display:flex;background:#fff;border-radius:12px;padding:4px;margin-bottom:16px}
-.coupon-wrap input{flex:1;border:0;outline:0;padding:8px 12px;font:700 13px Inter,sans-serif;color:var(--ink);background:transparent}
-.coupon-wrap button{background:var(--blue-main);color:#fff;border:0;border-radius:9px;padding:8px 14px;font:700 12px Inter,sans-serif;cursor:pointer}
+.coupon-wrap input{flex:1;border:0;outline:0;padding:8px 12px;font:700 13px Lexend,"Kdam Thmor Pro",sans-serif;color:var(--ink);background:transparent}
+.coupon-wrap button{background:var(--blue-main);color:#fff;border:0;border-radius:9px;padding:8px 14px;font:700 12px Lexend,"Kdam Thmor Pro",sans-serif;cursor:pointer}
 .way-lbl{font-size:11px;font-weight:700;letter-spacing:.05em;color:#93c5fd;margin-bottom:8px;display:block}
 .pay-opt{display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;border:2px solid transparent}
 .pay-opt.on{border-color:#60a5fa;background:#eff6ff}
@@ -230,7 +230,7 @@ header{
 .summary{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px;margin:12px 0;font-size:13px}
 .summary div{display:flex;justify-content:space-between;margin:4px 0}
 .summary .tot{border-top:1px dashed rgba(255,255,255,.25);padding-top:8px;margin-top:6px;font-weight:800;font-size:15px;color:#93c5fd}
-.btn-order{width:100%;padding:14px;border-radius:14px;border:0;background:#fff;color:var(--blue-navy);font:800 15px Inter,"Kantumruy Pro",sans-serif;cursor:pointer}
+.btn-order{width:100%;padding:14px;border-radius:14px;border:0;background:#fff;color:var(--blue-navy);font:800 15px Lexend,"Kdam Thmor Pro",sans-serif;cursor:pointer}
 .btn-order:hover{background:#dbeafe}
 .terms{text-align:center;font-size:11px;color:#bfdbfe;margin-top:12px}
 .thanks-badge{margin-top:16px;padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px dashed rgba(147,197,253,.4);text-align:center}
@@ -242,11 +242,11 @@ header{
 .track .ico{width:56px;height:56px;border-radius:14px;background:var(--blue-main);display:grid;place-items:center;margin:0 auto 18px;font-size:24px}
 .track h1{font-size:26px}.track p{color:var(--txt-mut);margin:6px 0 24px;font-size:14px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:4px;margin-bottom:14px}
-.tabs button{border:0;background:none;color:inherit;font:700 14px Inter,sans-serif;padding:14px;border-radius:10px;cursor:pointer}
+.tabs button{border:0;background:none;color:inherit;font:700 14px Lexend,"Kdam Thmor Pro",sans-serif;padding:14px;border-radius:10px;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--blue-main);color:#fff}
 .box{display:flex;gap:10px;background:var(--soft);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px}
-.box input{flex:1;background:#0a1650;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:14px;color:#fff;font:15px Inter,sans-serif;outline:0}
-.box button{background:var(--blue-main);border:0;color:#fff;font:700 14px Inter,sans-serif;padding:0 22px;border-radius:10px;cursor:pointer}
+.box input{flex:1;background:#0a1650;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:14px;color:#fff;font:15px Lexend,"Kdam Thmor Pro",sans-serif;outline:0}
+.box button{background:var(--blue-main);border:0;color:#fff;font:700 14px Lexend,"Kdam Thmor Pro",sans-serif;padding:0 22px;border-radius:10px;cursor:pointer}
 #result{margin-top:16px;font-size:14px;color:var(--txt-mut)}
 
 body.blue-light{background:#dbeafe;color:#172554}
@@ -297,7 +297,7 @@ footer{margin-top:auto;background:#091442;color:#fff;padding:32px 0 0;border-top
 .pin small{display:block;color:#1d4ed8;font-size:10px;font-weight:700}
 .pin .body{max-height:300px;overflow:auto;padding:0 12px 12px;font-size:13px;line-height:1.55}
 .pin ol{padding:0}.pin li{list-style:none;display:flex;gap:10px;margin:10px 0}
-.pin li em{flex:none;width:22px;height:22px;border-radius:50%;background:#1d4ed8;color:#fff;font:700 11px Inter;display:grid;place-items:center;font-style:normal}
+.pin li em{flex:none;width:22px;height:22px;border-radius:50%;background:#1d4ed8;color:#fff;font:700 11px Lexend,"Kdam Thmor Pro";display:grid;place-items:center;font-style:normal}
 .msgs{flex:1;overflow:auto;padding:10px 16px;display:flex;flex-direction:column;gap:8px}
 .empty{margin:auto;text-align:center;color:#475569;font-size:13px;line-height:1.5}
 .empty h3{color:#172554;font-size:15px;margin:10px 0 4px}
@@ -305,7 +305,7 @@ footer{margin-top:auto;background:#091442;color:#fff;padding:32px 0 0;border-top
 .empty .av img{width:100%;height:100%;object-fit:cover;display:block}
 .me{align-self:flex-end;background:#1d4ed8;color:#fff;padding:8px 12px;border-radius:14px 14px 4px 14px;max-width:80%;font-size:14px}
 .cf{display:flex;gap:8px;padding:12px;background:#f8fafc;align-items:center}
-.cf input{flex:1;border:1px solid #bfdbfe;border-radius:12px;padding:11px 14px;font:14px Inter;outline:0;background:#fff}
+.cf input{flex:1;border:1px solid #bfdbfe;border-radius:12px;padding:11px 14px;font:14px Lexend,"Kdam Thmor Pro";outline:0;background:#fff}
 .cf button{background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
 
 /* MODALS */
@@ -316,7 +316,7 @@ footer{margin-top:auto;background:#091442;color:#fff;padding:32px 0 0;border-top
 .tg-hex svg{width:26px;height:26px;fill:currentColor}
 .tg-title{text-align:center;font-size:20px;font-weight:800;color:#172554;margin-bottom:12px}
 .tg-steps{list-style:none;padding:0 6px;margin-bottom:16px;font-size:14px;color:#334155;line-height:1.8}
-.tg-open-btn{display:flex;align-items:center;justify-content:center;width:100%;padding:12px;border-radius:99px;background:linear-gradient(90deg,#1d4ed8,#2563eb);color:#fff;font:800 15px "Kantumruy Pro",Inter,sans-serif;border:2px solid #93c5fd;margin-bottom:14px}
+.tg-open-btn{display:flex;align-items:center;justify-content:center;width:100%;padding:12px;border-radius:99px;background:linear-gradient(90deg,#1d4ed8,#2563eb);color:#fff;font:800 15px Lexend,"Kdam Thmor Pro",sans-serif;border:2px solid #93c5fd;margin-bottom:14px}
 .tg-qr{width:168px;height:168px;margin:0 auto 10px;padding:8px;border-radius:16px;border:2px solid #bfdbfe}
 .tg-qr img{width:100%;height:100%;object-fit:contain}
 .how-list{padding-left:18px;font-size:14px;color:#334155;line-height:1.75;margin-top:8px}
@@ -382,7 +382,7 @@ html,body{overflow-x:hidden}
   gap:8px;
   background:linear-gradient(135deg,#38bdf8,#0284c7) !important;
   color:#fff !important;
-  font:700 13px "Kantumruy Pro",Inter,sans-serif;
+  font:700 13px Lexend,"Kdam Thmor Pro",sans-serif;
   padding:6px 14px 6px 10px !important;
   border-radius:99px !important;
   border:1.5px solid rgba(255,255,255,.4) !important;
@@ -544,13 +544,13 @@ footer.foot .logo .mark{width:56px!important;height:56px!important}
 @media (prefers-reduced-motion:reduce){.chat::before{animation:none}}
 @media (max-width:720px){.chat{width:52px!important;height:52px!important}.chat svg{width:25px;height:25px}}
 
-/* Display font: Koulen for headings/titles (Koulen has only weight 400 → no faux bold) */
-:root{--font-display:"Koulen","Kantumruy Pro",Inter,system-ui,sans-serif}
+/* Fonts: Lexend (English/numbers) + Kdam Thmor Pro (Khmer, single weight → no faux bold) */
+:root{--font-display:Lexend,"Kdam Thmor Pro",Lexend,"Kdam Thmor Pro",system-ui,sans-serif}
 .sec h2,.hero-banner h1,.step-head h2,.pay-title,.tgm h3,.game-title,footer.foot .cols b,.t-card h2,.logo .wm{font-family:var(--font-display);font-weight:400;letter-spacing:.4px}
 .sec h2{font-size:22px}.hero-banner h1{font-size:clamp(26px,5vw,38px)}.step-head h2{font-size:19px}
 
-/* Koulen everywhere (requested) — no synthetic bold/italic since Koulen has a single weight */ — no synthetic bold/italic since Koulen has a single weight */
-html,body,input,button,select,textarea,.field label,.id-msg,.pay-opt,.tgm,.rbx-card,.search{font-family:"Koulen","Kantumruy Pro",system-ui,sans-serif!important}
+/* Site-wide font: Lexend + Kdam Thmor Pro; no synthetic bold on the single-weight Khmer font */
+html,body,input,button,select,textarea,.field label,.id-msg,.pay-opt,.tgm,.rbx-card,.search{font-family:Lexend,"Kdam Thmor Pro",system-ui,sans-serif!important}
 *{font-synthesis:none}
 body{letter-spacing:.2px}
 
@@ -778,3 +778,5 @@ html{scroll-behavior:smooth}
 .pay-logos img{height:30px;width:auto;display:block;border-radius:6px}
 .pay-logos img{height:34px}
 footer.foot .accept img{height:26px;width:auto;display:block;border-radius:5px}
+
+html{font-synthesis:none}

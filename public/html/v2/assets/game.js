@@ -54,7 +54,7 @@
       '<div class="id-row" style="' + (hasZone() || hasServer() ? "" : "grid-template-columns:1fr auto") + '">' +
       '<div class="field"><label>' + E(idLabel()) + '</label><input id="f-user" type="text" inputmode="text" value="' + E(S.userId) + '" placeholder="' + E(idLabel()) + '"></div>' +
       (hasZone() ? '<div class="field"><label>' + E(zoneLabel()) + '</label><input id="f-zone" type="text" value="' + E(S.zoneId) + '" placeholder="' + E(zoneLabel()) + '"></div>' : "") +
-      (hasServer() ? '<div class="field"><label>Server</label><select id="f-server" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #cbd5e1;font:600 14px Inter,sans-serif"><option value="">Select server</option>' +
+      (hasServer() ? '<div class="field"><label>Server</label><select id="f-server" style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #cbd5e1;font:600 14px Lexend,"Kdam Thmor Pro",sans-serif"><option value="">Select server</option>' +
         g.servers.map(function (s) { var v = typeof s === "object" ? (s.id || s.value || s.name) : s, n = typeof s === "object" ? (s.name || s.label || v) : s; return '<option value="' + E(v) + '"' + (String(v) === S.server ? " selected" : "") + '>' + E(n) + '</option>'; }).join("") + '</select></div>' : "") +
       '<button class="btn-check" id="btnCheck" type="button">Check ID ›</button></div>' +
       rbxCard() + playerCard() + '<div class="id-msg ' + (S.checkOk ? "ok" : "warn") + '" id="idMsg"><span>ⓘ</span><span>' +
