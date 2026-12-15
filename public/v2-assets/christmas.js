@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216b";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216c";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -28,9 +28,9 @@
   var XMAS = Date.UTC(Y, 11, 25) - H7, END = Date.UTC(Y, 11, 26) - H7;   // Cambodia midnight
   var bar = document.createElement("div"); bar.className = "xm-bar"; bar.setAttribute("role", "timer");
   var cols = ["#ef4444", "#facc15", "#38bdf8", "#22c55e", "#f472b6"], bulbs = "";
-  for (var i = 0; i < 16; i++) bulbs += '<i style="--c:' + cols[i % cols.length] + ";--d:" + ((i * 0.37) % 2.4).toFixed(2) + 's"></i>';
-  bar.innerHTML = '<div class="xm-in"><svg class="xm-tree" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 2l9 12h-5l8 10h-7l6 8H5l6-8H4l8-10H7z" fill="#22a05a"/><rect x="14" y="31" width="4" height="4" fill="#8b5a2b"/><circle cx="16" cy="3" r="2.2" fill="#facc15"/></svg>' +
-    '<b class="xm-ttl">Merry Christmas</b><div class="xm-cd" aria-live="off"></div></div><div class="xm-garland" aria-hidden="true"><div class="xm-bulbs">' + bulbs + '</div></div>';
+  for (var i = 0; i < 16; i++) bulbs += '<i' + (i % 4 === 2 ? ' class="b"' : "") + ' style="--c:' + cols[i % cols.length] + ";--d:" + ((i * 0.37) % 2.4).toFixed(2) + 's"></i>';
+  bar.innerHTML = '<div class="xm-in"><svg class="xm-tree" viewBox="0 0 32 38" aria-hidden="true"><path d="M16 3l8 10h-4l7 9h-6l7 9H4l7-9H5l7-9H8z" fill="#16a34a"/><path d="M16 3l8 10h-4l7 9h-6l7 9H16z" fill="#15803d"/><rect x="14" y="31" width="4" height="5" rx="1" fill="#92400e"/><path d="M16 0l1.3 2.6 2.9.4-2.1 2 .5 2.9L16 6.5l-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#fde047"/><circle cx="12" cy="17" r="1.4" fill="#ef4444" class="xm-l"/><circle cx="19" cy="22" r="1.4" fill="#38bdf8" class="xm-l"/><circle cx="11" cy="27" r="1.4" fill="#fde047" class="xm-l"/><circle cx="21" cy="29" r="1.4" fill="#f472b6" class="xm-l"/></svg>' +
+    '<span class="xm-star" aria-hidden="true"></span><b class="xm-ttl">Merry Christmas</b><span class="xm-star" aria-hidden="true"></span><div class="xm-cd" aria-live="off"></div></div><div class="xm-garland" aria-hidden="true"><div class="xm-bulbs">' + bulbs + '</div></div>';
   if (header && header.parentNode) header.parentNode.insertBefore(bar, header.nextSibling);
   var cd = bar.querySelector(".xm-cd"), ttl = bar.querySelector(".xm-ttl");
   function two(n) { return n < 10 ? "0" + n : "" + n; }
@@ -52,7 +52,12 @@
   var cv0 = 0;
   // Snow drift on top of the footer
   var foot = document.querySelector("footer.foot");
-  if (foot) { var h = document.createElement("div"); h.className = "xm-hill"; h.setAttribute("aria-hidden", "true"); foot.appendChild(h); }
+  if (foot) { var h = document.createElement("div"); h.className = "xm-hill"; h.setAttribute("aria-hidden", "true"); foot.appendChild(h);
+    var sc = document.createElement("div"); sc.className = "xm-scene"; sc.setAttribute("aria-hidden", "true");
+    var tree = function (x, k, sz) { return '<g transform="translate(' + x + ' ' + (60 - sz) + ') scale(' + k + ')"><path d="M20 0l12 16h-6l10 13h-8l11 15H1l11-15H4l10-13H8z" fill="#15803d"/><path d="M20 0l12 16h-6l10 13h-8l11 15H20z" fill="#166534"/><rect x="17" y="43" width="6" height="8" fill="#78350f"/><circle cx="14" cy="22" r="2" fill="#ef4444"/><circle cx="26" cy="30" r="2" fill="#fde047"/><circle cx="13" cy="37" r="2" fill="#38bdf8"/><path d="M20-4l1.5 3 3.3.5-2.4 2.3.6 3.3L20 3.5 17 5.1l.6-3.3-2.4-2.3 3.3-.5z" fill="#fde047"/></g>'; };
+    var gift = function (x, w, c1, c2) { return '<g transform="translate(' + x + ' 0)"><rect x="0" y="' + (60 - w) + '" width="' + w + '" height="' + w + '" rx="3" fill="' + c1 + '"/><rect x="' + (w / 2 - 2) + '" y="' + (60 - w) + '" width="4" height="' + w + '" fill="' + c2 + '"/><rect x="0" y="' + (60 - w / 2 - 2) + '" width="' + w + '" height="4" fill="' + c2 + '"/><path d="M' + (w / 2) + " " + (60 - w) + " q-9 -9 -10 -2 q4 4 10 2 q6 2 10 -2 q-1 -7 -10 2z" + '" fill="' + c2 + '"/></g>'; };
+    sc.innerHTML = '<svg viewBox="0 0 150 60" preserveAspectRatio="xMinYMax meet">' + tree(2, 1, 52) + gift(46, 18, "#dc2626", "#fde047") + tree(70, 0.75, 38) + gift(112, 22, "#2563eb", "#f8fafc") + gift(130, 14, "#9333ea", "#fde047") + "</svg>";
+    foot.appendChild(sc); }
 
   // Snowfall (one canvas; paused when hidden, off when reduced-motion or toggled off)
   var cv = document.createElement("canvas"); cv.className = "xm-snow"; cv.setAttribute("aria-hidden", "true");
@@ -65,13 +70,17 @@
     while (flakes.length < n) flakes.push(mk(true));
     flakes.length = n;
   }
-  function mk(any) { return { x: Math.random() * W, y: any ? Math.random() * H : -8, r: 1 + Math.random() * 2.6, v: 0.5 + Math.random() * 1.1, s: Math.random() * Math.PI * 2, a: 0.45 + Math.random() * 0.45 }; }
+  function mk(any) { return { x: Math.random() * W, y: any ? Math.random() * H : -8, r: 1 + Math.random() * 2.6, v: 0.5 + Math.random() * 1.1, s: Math.random() * Math.PI * 2, a: 0.45 + Math.random() * 0.45, rot: Math.random() * 3, w: (Math.random() - .5) * .03 }; }
   function tick() {
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i]; f.y += f.v; f.s += 0.012; f.x += Math.sin(f.s) * 0.4;
       if (f.y > H + 8) flakes[i] = f = mk(false);
-      ctx.globalAlpha = f.a; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = f.a;
+      if (f.r > 2.3) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.beginPath(); f.rot += f.w;
+        for (var k = 0; k < 3; k++) { var an = f.rot + k * 1.0472, dx = Math.cos(an) * f.r * 1.7, dy = Math.sin(an) * f.r * 1.7; ctx.moveTo(f.x - dx, f.y - dy); ctx.lineTo(f.x + dx, f.y + dy); }
+        ctx.stroke(); }
+      else { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill(); }
     }
     raf = requestAnimationFrame(tick);
   }
