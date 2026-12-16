@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216g";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216h";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -20,6 +20,14 @@
     hat.setAttribute("class", "xm-hat"); hat.setAttribute("viewBox", "0 0 32 30"); hat.setAttribute("aria-hidden", "true");
     hat.innerHTML = '<path d="M5 24 Q4 8 18 5 Q22 4 24 8 Q28 16 28 24Z" fill="#e11d48"/><path d="M5 24 Q4 8 18 5" fill="none" stroke="#fb3b64" stroke-width="2" stroke-linecap="round" opacity=".6"/><rect x="3" y="21" width="27" height="7" rx="3.5" fill="#fff"/><circle cx="24.5" cy="6.5" r="4" fill="#fff"/>';
     logo.appendChild(hat);
+    // Put the hat on the character's head (head sits right of centre, near the top of the logo image).
+    var mark = logo.querySelector(".mark");
+    var place = function () {
+      if (!mark || !mark.offsetWidth) return;
+      var w = Math.round(mark.offsetWidth * 0.46), h = Math.round(w * 0.94);
+      hat.style.cssText = "width:" + w + "px;height:" + h + "px;left:" + Math.round(mark.offsetLeft + mark.offsetWidth * 0.60 - w / 2) + "px;top:" + Math.round(mark.offsetTop + mark.offsetHeight * 0.20 - h * 0.92) + "px";
+    };
+    place(); if (mark) { mark.addEventListener("load", place); } addEventListener("resize", place); addEventListener("load", place);
   }
   // Festive bar (countdown) right under the sticky header, in normal flow; garland hangs from its bottom edge
   var header = document.querySelector("header");

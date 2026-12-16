@@ -77,3 +77,4 @@ header{border-bottom:2px solid #be123c}
 .xm-hill{top:-26px;height:28px}
 footer.foot{margin-top:-2px}
 @media (prefers-reduced-motion:reduce){.xm-garland i{animation:none}}
+.xm-hat{transform:rotate(-10deg);transform-origin:50% 100%;z-index:2}
