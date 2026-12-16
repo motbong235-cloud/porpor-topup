@@ -27,6 +27,7 @@
     var on = function (p) { return page === p ? " on" : ""; };
     header.outerHTML =
       '<header><div class="wrap nav">' +
+      '<button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="v2-drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
       '<a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.webp?v=2" alt="PORPOR TOPUP"><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
       '<nav class="links" aria-label="Main">' +
       '<a href="/" class="' + on("home").trim() + (page === "game" ? " on" : "") + '">' + icons.home + "Home</a>" +
@@ -40,6 +41,39 @@
       tgIcon +
       '<span class="tg-login-text"><b>ចូលតាម Telegram</b><small>Login / Wallet</small></span></a>' +
       "</div></header>";
+  }
+
+  /* Mobile drawer menu (hamburger). Only visible <= 900px, where the inline links are hidden. */
+  if (document.getElementById("burger")) {
+    var ic = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>"; };
+    var dr = document.createElement("div");
+    dr.id = "v2-drawer"; dr.className = "dr"; dr.setAttribute("aria-hidden", "true");
+    dr.innerHTML = '<div class="dr-back" data-dr-close></div><aside class="dr-panel" role="dialog" aria-label="Menu">' +
+      '<div class="dr-top"><a class="logo" href="/"><img class="mark" src="/html/img/porpor-logo.webp?v=2" alt=""><span class="wm">PORPOR <b>TOPUP</b></span></a>' +
+      '<button type="button" class="dr-x" data-dr-close aria-label="Close menu">' + ic('<path d="M6 6l12 12M18 6L6 18"/>') + "</button></div>" +
+      '<nav class="dr-nav">' +
+      '<a href="/">' + icons.home + "Home</a>" +
+      '<a href="/orders">' + icons.orders + "Track Order</a>" +
+      '<a href="/reseller-desk">' + icons.reseller + "Reseller</a>" +
+      '<a href="' + SUPPORT + '" target="_blank" rel="noopener">' + icons.chat + "Live Chat</a>" +
+      '<a href="/support">' + ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>') + "Help Center</a>" +
+      '<small class="dr-h">Legal</small>' +
+      '<a href="/legal/privacy">' + ic('<path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/>') + "Privacy Policy</a>" +
+      '<a href="/legal/terms">' + ic('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>') + "Terms &amp; Conditions</a>" +
+      '<a href="/legal/cookies">' + ic('<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M14 9h.01M10 15h.01M15 14h.01"/>') + "Cookies</a></nav>" +
+      '<div class="dr-bot"><a class="dr-login" id="drLogin" href="/login">' + ic('<path d="M10 17l5-5-5-5M15 12H3M15 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4"/>') + "Login / Wallet</a></div></aside>";
+    document.body.appendChild(dr);
+    var bg = document.getElementById("burger"), lastF = null;
+    var setDr = function (open) {
+      dr.classList.toggle("open", open); dr.setAttribute("aria-hidden", String(!open)); bg.setAttribute("aria-expanded", String(open));
+      document.documentElement.style.overflow = open ? "hidden" : "";
+      if (open) { var ab = document.getElementById("authBtn"); if (ab) document.getElementById("drLogin").href = ab.getAttribute("href") || "/login"; lastF = document.activeElement; dr.querySelector(".dr-x").focus(); }
+      else if (lastF && lastF.focus) lastF.focus();
+    };
+    bg.addEventListener("click", function () { setDr(true); });
+    dr.addEventListener("click", function (e) { if (e.target.closest("[data-dr-close]") || e.target.closest("a")) setDr(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && dr.classList.contains("open")) setDr(false); });
+    window.addEventListener("resize", function () { if (innerWidth > 900 && dr.classList.contains("open")) setDr(false); });
   }
 
   var foot = document.getElementById("v2-footer");
