@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216i";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216j";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -143,6 +143,24 @@
     fly.innerHTML = '<div class="xm-bob"><svg viewBox="0 0 460 150" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="xmSl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient></defs>' +
       '<path d="M140 104L330 96M140 114L330 104" stroke="#fbbf24" stroke-width="1.5" fill="none"/>' + deer(170, 30, false, 0) + deer(235, 18, false, -.17) + deer(300, 6, true, -.08) + sleigh + "</svg></div>";
     body.appendChild(fly);
+    // Fly in a big loop around the screen (clockwise), turning to face its direction.
+    var pos = { x: 0, y: 0, dir: 1 }, ang = Math.PI * 1.1, last = 0, sraf = 0;
+    var flyStep = function (ts) {
+      sraf = requestAnimationFrame(flyStep);
+      if (document.hidden) { last = 0; return; }
+      var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
+      var w = innerWidth, h = innerHeight, sw = fly.offsetWidth, sh = sw * 0.33;
+      var rx = Math.max(40, (w - sw) / 2 - 8), ry = Math.max(40, (h - sh) / 2 - 90);
+      var speed = (w < 600 ? 0.36 : 0.26);  // radians per second ~ 24 s per lap
+      ang += speed * dt;
+      var x = (w - sw) / 2 + rx * Math.cos(ang), y = 110 + ry + ry * Math.sin(ang);
+      var dx = x - pos.x; if (Math.abs(dx) > 0.01) pos.dir = dx >= 0 ? 1 : -1;
+      var dy = y - pos.y; pos.x = x; pos.y = y;
+      var tilt = Math.max(-14, Math.min(14, Math.atan2(dy, Math.abs(dx) + 0.001) * 57.3 * pos.dir));
+      fly.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scaleX(" + pos.dir + ") rotate(" + (pos.dir > 0 ? tilt : -tilt).toFixed(1) + "deg)";
+    };
+    fly.style.animation = "none"; fly.style.top = "0"; fly.style.transform = "translate(-300px,0)";
+    sraf = requestAnimationFrame(flyStep);
 
     // Sound: synthesized sleigh bells (Web Audio, no audio files). Off by default; browsers need a tap to allow sound.
     var SK = "xmas_sound", ac = null, wantSound = false, bellTimer = 0, pass0 = 0;
@@ -162,18 +180,11 @@
       });
     };
     var NOTES = [1568, 1760, 1976, 2349, 2637, 3136];
-    var startBells = function () {
-      clearInterval(bellTimer); pass0 = Date.now();
-      bellTimer = setInterval(function () {
-        var el = (Date.now() - pass0) / 14000;
-        if (el > 1) { clearInterval(bellTimer); return; }
-        if (!wantSound || document.hidden) return;
-        var n = 1 + (Math.random() < .35 ? 1 : 0);
-        for (var i = 0; i < n; i++) setTimeout(function () { bell(NOTES[Math.floor(Math.random() * NOTES.length)], Math.max(-1, Math.min(1, el * 2 - 1)), .045); }, i * 70);
-      }, 190);
-    };
-    fly.addEventListener("animationstart", function (e) { if (e.animationName === "xmFly") startBells(); });
-    fly.addEventListener("animationiteration", function (e) { if (e.animationName === "xmFly") startBells(); });
+    bellTimer = setInterval(function () {
+      if (!wantSound || document.hidden) return;
+      var pan = Math.max(-1, Math.min(1, (pos.x + fly.offsetWidth / 2) / innerWidth * 2 - 1)), n = 1 + (Math.random() < .35 ? 1 : 0);
+      for (var i = 0; i < n; i++) setTimeout(function () { bell(NOTES[Math.floor(Math.random() * NOTES.length)], pan, .045); }, i * 70);
+    }, 210);
     var sb = document.createElement("button"); sb.type = "button"; sb.className = "xm-tog xm-snd"; sb.setAttribute("aria-label", "Sleigh bell sound on or off");
     sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V10a4.5 4.5 0 00-9 0v5zM10 20a2 2 0 004 0M12 3v2"/><path class="xm-x" d="M3 3l18 18"/></svg>';
     var syncSb = function () { sb.setAttribute("aria-pressed", String(wantSound)); };
@@ -187,6 +198,6 @@
     document.addEventListener("pointerdown", unlock, { passive: true });
     body.appendChild(sb);
     var oldDestroy = destroy;
-    destroy = function () { clearInterval(bellTimer); [fly, sb].forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); oldDestroy(); };
+    destroy = function () { clearInterval(bellTimer); cancelAnimationFrame(sraf); [fly, sb].forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); oldDestroy(); };
   }
 })();

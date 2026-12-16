@@ -95,3 +95,4 @@ footer.foot{margin-top:-2px}
 .xm-snd[aria-pressed="false"] .xm-x{opacity:1}
 .xm-snd[aria-pressed="false"]{opacity:.7}
 @media (max-width:560px){.xm-santa{width:150px;top:130px}}
+.xm-santa{will-change:transform;transform-origin:50% 50%}
