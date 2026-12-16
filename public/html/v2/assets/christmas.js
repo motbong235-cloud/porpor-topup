@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216j";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216k";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -123,7 +123,7 @@
   t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>';
   t.setAttribute("aria-pressed", String(on));
   t.addEventListener("click", function () { on = !on; save(on); t.setAttribute("aria-pressed", String(on)); run(on); });
-  if (ctx) body.appendChild(t);
+  /* snow toggle button removed on request (kept in code, not shown) */
   var tg = t;
   cdTick(); timer = setInterval(cdTick, 1000);
 
@@ -196,7 +196,7 @@
     // A saved "on" choice still needs one tap/click on the page before the browser lets audio start.
     var unlock = function () { if (wantSound) ensureAC(); };
     document.addEventListener("pointerdown", unlock, { passive: true });
-    body.appendChild(sb);
+    /* sound toggle button removed on request (sound stays off) */
     var oldDestroy = destroy;
     destroy = function () { clearInterval(bellTimer); cancelAnimationFrame(sraf); [fly, sb].forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); oldDestroy(); };
   }
