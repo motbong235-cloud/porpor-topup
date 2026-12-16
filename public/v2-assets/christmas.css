@@ -78,3 +78,20 @@ header{border-bottom:2px solid #be123c}
 footer.foot{margin-top:-2px}
 @media (prefers-reduced-motion:reduce){.xm-garland i{animation:none}}
 .xm-hat{transform:rotate(-10deg);transform-origin:50% 100%;z-index:2}
+
+/* Santa sleigh */
+.xm-santa{position:fixed;left:0;top:132px;width:230px;pointer-events:none;z-index:22;transform:translateX(-120%);animation:xmFly 32s linear 2s infinite}
+.xm-santa svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+.xm-bob{animation:xmBob 2.2s ease-in-out infinite}
+@keyframes xmFly{0%{transform:translateX(-120%)}44%{transform:translateX(calc(100vw + 20px))}100%{transform:translateX(calc(100vw + 20px))}}
+@keyframes xmBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-14px) rotate(1.5deg)}}
+.xm-lg{transform-box:fill-box;transform-origin:50% 0;animation:xmLegA .55s ease-in-out infinite}
+.xm-lg.b{animation-name:xmLegB}
+@keyframes xmLegA{0%,100%{transform:rotate(26deg)}50%{transform:rotate(-26deg)}}
+@keyframes xmLegB{0%,100%{transform:rotate(-26deg)}50%{transform:rotate(26deg)}}
+.xm-nose{animation:xmTw 1s ease-in-out infinite;filter:drop-shadow(0 0 4px #ef4444)}
+.xm-snd{bottom:calc(132px + env(safe-area-inset-bottom,0px));background:#9f1239}
+.xm-snd .xm-x{opacity:0}
+.xm-snd[aria-pressed="false"] .xm-x{opacity:1}
+.xm-snd[aria-pressed="false"]{opacity:.7}
+@media (max-width:560px){.xm-santa{width:150px;top:130px}}

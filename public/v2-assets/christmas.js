@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216h";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216i";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -126,4 +126,67 @@
   if (ctx) body.appendChild(t);
   var tg = t;
   cdTick(); timer = setInterval(cdTick, 1000);
+
+  // ---- Santa sleigh flying across (deer legs gallop) + optional synthesized sleigh-bell sound ----
+  if (!reduce) {
+    var legs = [[14, 46, -6, 16, "a"], [20, 46, -2, 16, "b"], [40, 46, 4, 16, "a"], [52, 46, 8, 14, "b"]];
+    var deer = function (tx, ty, nose, dl) {
+      var lg = legs.map(function (l, i) { return '<path class="xm-lg ' + l[4] + '" style="animation-delay:' + dl + 's" d="M' + l[0] + " " + l[1] + "l" + l[2] + " " + l[3] + '" stroke="#78350f" stroke-width="3.5" stroke-linecap="round" fill="none"/>'; }).join("");
+      return '<g transform="translate(' + (tx + 40) + " " + (ty + 40) + ')"><path d="M2 40q8-10 20-8l24 2q6 0 6 6v4q0 6-6 6H12q-12 0-10-10z" fill="#92400e"/><path d="M6 36q10-6 22-4" stroke="#b45309" stroke-width="3" fill="none"/>' + lg +
+        '<path d="M48 34l12-14q4-3 8 0l2 4q2 6-4 8l-14 8z" fill="#92400e"/><circle cx="66" cy="24" r="1.7" fill="#111"/><path d="M58 18l-4-12m4 12l-8-6m12 3l6-12m-6 12l8-4" stroke="#78350f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M2 36l-6-4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>' +
+        (nose ? '<circle cx="71" cy="25" r="4" fill="#ef4444" class="xm-nose"/>' : "") + "</g>";
+    };
+    var sleigh = '<g transform="translate(150 62) scale(-1 1)"><path d="M-4 52q-10 6 4 8h110q22 0 26-18" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><path d="M8 52v-10M44 52v-10M84 52v-10" stroke="#fbbf24" stroke-width="3"/><path d="M0 8q2 32 18 34h96q16 0 20-26-18 10-40 6H26Q8 20 0 8z" fill="url(#xmSl)"/><path d="M4 16q2 22 16 24h96" stroke="#fde68a" stroke-width="2" fill="none"/>' +
+      '<g transform="translate(140 0) scale(-1 1)"><path d="M96 14q-6-16 10-22q18 2 18 22z" fill="#a16207"/><path d="M100 -6l8 6 8-6" fill="#fbbf24"/><rect x="104" y="-14" width="10" height="9" fill="#2563eb"/><rect x="108" y="-14" width="2" height="9" fill="#fde047"/>' +
+      '<path d="M30 20q0-24 18-26 18 2 18 26z" fill="#dc2626"/><circle cx="48" cy="-14" r="10" fill="#fcd9b6"/><path d="M38 -12q10 20 20 0q-2 14-10 18q-8-4-10-18z" fill="#fff"/><circle cx="44" cy="-14" r="1.4" fill="#111"/><circle cx="52" cy="-14" r="1.4" fill="#111"/><path d="M36 -18q12-22 26-4l-2 4q-10-8-22 0z" fill="#dc2626"/><rect x="36" y="-20" width="26" height="5" rx="2.5" fill="#fff"/><circle cx="64" cy="-12" r="4" fill="#fff"/><path d="M62 4q14 4 20 12" stroke="#dc2626" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="84" cy="18" r="4" fill="#fff"/></g></g>';
+    var fly = document.createElement("div"); fly.className = "xm-santa"; fly.setAttribute("aria-hidden", "true");
+    fly.innerHTML = '<div class="xm-bob"><svg viewBox="0 0 460 150" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="xmSl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient></defs>' +
+      '<path d="M140 104L330 96M140 114L330 104" stroke="#fbbf24" stroke-width="1.5" fill="none"/>' + deer(170, 30, false, 0) + deer(235, 18, false, -.17) + deer(300, 6, true, -.08) + sleigh + "</svg></div>";
+    body.appendChild(fly);
+
+    // Sound: synthesized sleigh bells (Web Audio, no audio files). Off by default; browsers need a tap to allow sound.
+    var SK = "xmas_sound", ac = null, wantSound = false, bellTimer = 0, pass0 = 0;
+    try { wantSound = localStorage.getItem(SK) === "1"; } catch (e) {}
+    var ensureAC = function () {
+      try { if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); } if (ac && ac.state === "suspended") ac.resume(); } catch (e) {}
+      return ac;
+    };
+    var bell = function (f, pan, vol) {
+      if (!ac || ac.state !== "running") return;
+      var t = ac.currentTime, g = ac.createGain(), out = g;
+      if (ac.createStereoPanner) { var pn = ac.createStereoPanner(); pn.pan.value = pan; g.connect(pn); pn.connect(ac.destination); } else g.connect(ac.destination);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      [1, 2.76, 5.4].forEach(function (m, i) {
+        var o = ac.createOscillator(), og = ac.createGain(); o.type = "sine"; o.frequency.value = f * m; og.gain.value = [1, .45, .2][i];
+        o.connect(og); og.connect(g); o.start(t); o.stop(t + 0.95);
+      });
+    };
+    var NOTES = [1568, 1760, 1976, 2349, 2637, 3136];
+    var startBells = function () {
+      clearInterval(bellTimer); pass0 = Date.now();
+      bellTimer = setInterval(function () {
+        var el = (Date.now() - pass0) / 14000;
+        if (el > 1) { clearInterval(bellTimer); return; }
+        if (!wantSound || document.hidden) return;
+        var n = 1 + (Math.random() < .35 ? 1 : 0);
+        for (var i = 0; i < n; i++) setTimeout(function () { bell(NOTES[Math.floor(Math.random() * NOTES.length)], Math.max(-1, Math.min(1, el * 2 - 1)), .045); }, i * 70);
+      }, 190);
+    };
+    fly.addEventListener("animationstart", function (e) { if (e.animationName === "xmFly") startBells(); });
+    fly.addEventListener("animationiteration", function (e) { if (e.animationName === "xmFly") startBells(); });
+    var sb = document.createElement("button"); sb.type = "button"; sb.className = "xm-tog xm-snd"; sb.setAttribute("aria-label", "Sleigh bell sound on or off");
+    sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12l-1.5-2V10a4.5 4.5 0 00-9 0v5zM10 20a2 2 0 004 0M12 3v2"/><path class="xm-x" d="M3 3l18 18"/></svg>';
+    var syncSb = function () { sb.setAttribute("aria-pressed", String(wantSound)); };
+    syncSb();
+    sb.addEventListener("click", function () {
+      wantSound = !wantSound; try { localStorage.setItem(SK, wantSound ? "1" : "0"); } catch (e) {}
+      syncSb(); if (wantSound) { ensureAC(); bell(2349, 0, .06); setTimeout(function () { bell(3136, 0, .05); }, 120); }
+    });
+    // A saved "on" choice still needs one tap/click on the page before the browser lets audio start.
+    var unlock = function () { if (wantSound) ensureAC(); };
+    document.addEventListener("pointerdown", unlock, { passive: true });
+    body.appendChild(sb);
+    var oldDestroy = destroy;
+    destroy = function () { clearInterval(bellTimer); [fly, sb].forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); oldDestroy(); };
+  }
 })();
