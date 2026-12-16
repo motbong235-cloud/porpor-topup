@@ -96,3 +96,20 @@ footer.foot{margin-top:-2px}
 .xm-snd[aria-pressed="false"]{opacity:.7}
 @media (max-width:560px){.xm-santa{width:150px;top:130px}}
 .xm-santa{will-change:transform;transform-origin:50% 50%}
+
+/* v6: extra touches */
+.xm .feat>*{position:relative}
+.xm .feat>*:before{content:"";position:absolute;left:10px;right:10px;top:-5px;height:11px;pointer-events:none;z-index:1;border-radius:10px 10px 6px 6px;
+  background:radial-gradient(circle at 14% 100%,#fff 0 5px,transparent 5.5px),radial-gradient(circle at 42% 100%,#fff 0 6px,transparent 6.5px),radial-gradient(circle at 70% 100%,#fff 0 5px,transparent 5.5px),radial-gradient(circle at 92% 100%,#fff 0 6px,transparent 6.5px),linear-gradient(#fff,#fff) 0 0/100% 7px no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.xm-hang{position:absolute;top:0;width:22px;height:46px;pointer-events:none;z-index:1;transform-origin:50% 0;animation:xmSw 3.4s ease-in-out infinite}
+.xm-hang.l{left:3%}.xm-hang.r{right:3%;animation-delay:-1.4s}
+.xm-hang:before{content:"";position:absolute;left:10px;top:0;width:2px;height:22px;background:#fbbf24}
+.xm-hang:after{content:"";position:absolute;left:0;top:22px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#fde047 22%,#d97706 80%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.xm-hang.r:after{background:radial-gradient(circle at 35% 30%,#fff 0,#7dd3fc 22%,#1d4ed8 85%)}
+@media (max-width:700px){.xm-hang{display:none}}
+.xm-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:36;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:16px;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#9f1239,#be123c 55%,#166534);border:1px solid rgba(253,224,71,.6);box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translate(-50%,30px);opacity:0;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.xm-toast.show{transform:translate(-50%,0);opacity:1}
+.xm-toast svg{width:28px;height:32px;flex:none}
+.xm-toast b{display:block;font-size:15px}.xm-toast span{font-size:12px;opacity:.9}
+@media (prefers-reduced-motion:reduce){.xm-hang{animation:none}.xm-toast{transition:none}}

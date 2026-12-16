@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216k";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216l";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -126,6 +126,21 @@
   /* snow toggle button removed on request (kept in code, not shown) */
   var tg = t;
   cdTick(); timer = setInterval(cdTick, 1000);
+
+
+  // ---- Extra touches: hanging ornaments on the bar + a once-a-day greeting toast ----
+  ["l", "r"].forEach(function (side) {
+    var o = document.createElement("i"); o.className = "xm-hang " + side; o.setAttribute("aria-hidden", "true"); bar.appendChild(o);
+  });
+  var today = new Date(Date.now() + 252e5).toISOString().slice(0, 10), seen = "";
+  try { seen = localStorage.getItem("xmas_greet") || ""; } catch (e) {}
+  if (seen !== today) {
+    var tt = document.createElement("div"); tt.className = "xm-toast"; tt.setAttribute("role", "status");
+    tt.innerHTML = '<svg viewBox="0 0 32 38" aria-hidden="true"><path d="M16 3l8 10h-4l7 9h-6l7 9H4l7-9H5l7-9H8z" fill="#16a34a"/><rect x="14" y="31" width="4" height="5" rx="1" fill="#92400e"/><circle cx="16" cy="3" r="2.6" fill="#fde047"/></svg><div><b>រីករាយបុណ្យណូអែល</b><span>Merry Christmas from PORPOR TOPUP</span></div>';
+    var hideT = function () { tt.classList.remove("show"); setTimeout(function () { if (tt.parentNode) tt.parentNode.removeChild(tt); }, 400); };
+    tt.addEventListener("click", hideT);
+    setTimeout(function () { body.appendChild(tt); requestAnimationFrame(function () { tt.classList.add("show"); }); try { localStorage.setItem("xmas_greet", today); } catch (e) {} setTimeout(hideT, 7000); }, 1500);
+  }
 
   // ---- Santa sleigh flying across (deer legs gallop) + optional synthesized sleigh-bell sound ----
   if (!reduce) {
