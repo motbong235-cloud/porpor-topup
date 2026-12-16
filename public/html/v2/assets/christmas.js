@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216o";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216p";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -64,11 +64,15 @@
     var s = Math.floor(d / 1000), dd = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
     cd.innerHTML = [[dd, "Days"], [hh, "Hours"], [mm, "Min"], [ss, "Sec"]].map(function (x) { return '<span class="xm-u"><b>' + two(x[0]) + "</b><small>" + x[1] + "</small></span>"; }).join("");
   }
-  var forced = false; try { forced = localStorage.getItem("xmas_force") === "1"; } catch (e) {}
+  var forced = /[?&]xmas=1/.test(location.search);   // only an explicit ?xmas=1 preview survives the end date
   function destroy() {
     clearInterval(timer); cancelAnimationFrame(raf);
-    [bar, cv, tg, document.querySelector(".xm-hat"), document.querySelector(".xm-hill"), link].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); });
-    body.classList.remove("xm");
+    [bar, cv, tg, link].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); });
+    [".xm-hat", ".xm-hill", ".xm-scene", ".xm-side", ".xm-shoot", ".xm-toast", ".xm-gift", ".xm-santa", ".xm-tog", ".xm-hang", "#xmas-style"].forEach(function (q) {
+      Array.prototype.forEach.call(document.querySelectorAll(q), function (e) { if (e.parentNode) e.parentNode.removeChild(e); });
+    });
+    body.classList.remove("xm"); window.__xmas = false;
+    try { localStorage.removeItem("xmas_force"); localStorage.removeItem("xmas_snow"); localStorage.removeItem("xmas_sound"); localStorage.removeItem("xmas_greet"); } catch (e) {}
   }
   var cv0 = 0;
   // Snow drift on top of the footer
