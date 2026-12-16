@@ -64,3 +64,16 @@ header{border-bottom:2px solid #be123c}
   filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .xm-tree-side{position:fixed;bottom:0;left:0;width:54px;pointer-events:none;z-index:21;opacity:.9}
 @media (max-width:560px){.xm-scene.l{left:2%;width:46%}.xm-scene{width:50%}}
+
+/* v5: continuous garland (SVG drawn to the real width, bulbs sit on the wire), no overlaps */
+.xm-bar .xm-garland{position:absolute;left:0;right:0;top:100%;height:34px;background:none;overflow:hidden;pointer-events:none}
+.xm-garland svg{display:block}
+.xm-garland i{position:absolute;width:9px;height:12px;margin-left:-4.5px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:xmTw 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.xm-garland i:before{content:"";position:absolute;left:2px;top:-4px;width:5px;height:4px;background:#3b3b3b;border-radius:1px}
+.xm-garland i.b{width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,var(--c) 28%,rgba(0,0,0,.35) 120%);box-shadow:0 2px 5px rgba(0,0,0,.35);animation:xmSw 3s ease-in-out infinite;animation-delay:var(--d);transform-origin:50% -10px}
+.xm-garland i.b:before{left:6.5px;top:-9px;width:2px;height:9px;background:#fbbf24;border-radius:0}
+.xm-bar{margin-bottom:30px}
+.xm .band{padding-bottom:52px}
+.xm-hill{top:-26px;height:28px}
+footer.foot{margin-top:-2px}
+@media (prefers-reduced-motion:reduce){.xm-garland i{animation:none}}

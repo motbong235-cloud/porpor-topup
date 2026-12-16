@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216e";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216g";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -30,8 +30,21 @@
   var cols = ["#ef4444", "#facc15", "#38bdf8", "#22c55e", "#f472b6"], bulbs = "";
   for (var i = 0; i < 16; i++) bulbs += '<i' + (i % 4 === 2 ? ' class="b"' : "") + ' style="--c:' + cols[i % cols.length] + ";--d:" + ((i * 0.37) % 2.4).toFixed(2) + 's"></i>';
   bar.innerHTML = '<div class="xm-in"><svg class="xm-tree" viewBox="0 0 32 38" aria-hidden="true"><path d="M16 3l8 10h-4l7 9h-6l7 9H4l7-9H5l7-9H8z" fill="#16a34a"/><path d="M16 3l8 10h-4l7 9h-6l7 9H16z" fill="#15803d"/><rect x="14" y="31" width="4" height="5" rx="1" fill="#92400e"/><path d="M16 0l1.3 2.6 2.9.4-2.1 2 .5 2.9L16 6.5l-2.6 1.4.5-2.9-2.1-2 2.9-.4z" fill="#fde047"/><circle cx="12" cy="17" r="1.4" fill="#ef4444" class="xm-l"/><circle cx="19" cy="22" r="1.4" fill="#38bdf8" class="xm-l"/><circle cx="11" cy="27" r="1.4" fill="#fde047" class="xm-l"/><circle cx="21" cy="29" r="1.4" fill="#f472b6" class="xm-l"/></svg>' +
-    '<span class="xm-star" aria-hidden="true"></span><b class="xm-ttl">Merry Christmas</b><span class="xm-star" aria-hidden="true"></span><div class="xm-cd" aria-live="off"></div></div><div class="xm-garland" aria-hidden="true"><div class="xm-bulbs">' + bulbs + '</div></div>';
+    '<span class="xm-star" aria-hidden="true"></span><b class="xm-ttl">Merry Christmas</b><span class="xm-star" aria-hidden="true"></span><div class="xm-cd" aria-live="off"></div></div><div class="xm-garland" aria-hidden="true"></div>';
   if (header && header.parentNode) header.parentNode.insertBefore(bar, header.nextSibling);
+  var gl = bar.querySelector(".xm-garland");
+  function drawGarland() {
+    var W = bar.clientWidth || innerWidth, n = Math.max(4, Math.round(W / 120)), seg = W / n, sag = 13, d = "M0 2", h = "";
+    for (var a = 0; a < n; a++) {
+      var x0 = a * seg; d += " Q" + (x0 + seg / 2).toFixed(1) + " " + (2 + 2 * sag) + " " + (x0 + seg).toFixed(1) + " 2";
+      [0.22, 0.5, 0.78].forEach(function (t, k) {
+        var x = x0 + seg * t, y = 2 + 4 * sag * t * (1 - t), bau = k === 1 && a % 2 === 0, c = cols[(a * 3 + k) % cols.length];
+        h += '<i class="' + (bau ? "b" : "") + '" style="left:' + x.toFixed(1) + "px;top:" + (y - (bau ? 1 : 0)).toFixed(1) + "px;--c:" + c + ";--d:" + (((a * 3 + k) * 0.37) % 2.4).toFixed(2) + 's"></i>';
+      });
+    }
+    gl.innerHTML = '<svg width="' + W + '" height="34" viewBox="0 0 ' + W + ' 34" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#14532d" stroke-width="3.2" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="#4ade80" stroke-width="1.2" stroke-dasharray="1.5 4" stroke-linecap="round"/></svg>' + h;
+  }
+  drawGarland(); addEventListener("resize", drawGarland);
   var cd = bar.querySelector(".xm-cd"), ttl = bar.querySelector(".xm-ttl");
   function two(n) { return n < 10 ? "0" + n : "" + n; }
   var timer = 0;
