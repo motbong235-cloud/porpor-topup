@@ -113,3 +113,8 @@ footer.foot{margin-top:-2px}
 .xm-toast svg{width:28px;height:32px;flex:none}
 .xm-toast b{display:block;font-size:15px}.xm-toast span{font-size:12px;opacity:.9}
 @media (prefers-reduced-motion:reduce){.xm-hang{animation:none}.xm-toast{transition:none}}
+
+/* gifts dropped by Santa (parachutes) */
+.xm-gift{position:fixed;left:0;top:0;width:32px;pointer-events:none;z-index:21;will-change:transform,opacity;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.xm-gift svg{display:block;width:100%;height:auto}
+.xm-bob{will-change:transform}

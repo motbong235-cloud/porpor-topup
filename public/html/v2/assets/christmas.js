@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216l";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216m";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -158,21 +158,42 @@
     fly.innerHTML = '<div class="xm-bob"><svg viewBox="0 0 460 150" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="xmSl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#991b1b"/></linearGradient></defs>' +
       '<path d="M140 104L330 96M140 114L330 104" stroke="#fbbf24" stroke-width="1.5" fill="none"/>' + deer(170, 30, false, 0) + deer(235, 18, false, -.17) + deer(300, 6, true, -.08) + sleigh + "</svg></div>";
     body.appendChild(fly);
-    // Fly in a big loop around the screen (clockwise), turning to face its direction.
-    var pos = { x: 0, y: 0, dir: 1 }, ang = Math.PI * 1.1, last = 0, sraf = 0;
+    // Fly in a smooth loop around the screen; eased turning/tilt; drops parachute gifts as it goes.
+    var pos = { x: -400, y: 0, dir: 1, sx: 1, tilt: 0 }, ang = Math.PI * 1.1, last = 0, sraf = 0, nextDrop = 2.5, clock = 0, gifts = [];
+    var GC = [["#dc2626", "#fde047"], ["#2563eb", "#f8fafc"], ["#16a34a", "#fde047"], ["#9333ea", "#fde047"], ["#f59e0b", "#dc2626"]];
+    var dropGift = function () {
+      if (gifts.length >= 4) return;
+      var c = GC[Math.floor(Math.random() * GC.length)], el = document.createElement("div");
+      el.className = "xm-gift"; el.setAttribute("aria-hidden", "true");
+      el.innerHTML = '<svg viewBox="0 0 36 50" aria-hidden="true"><path d="M2 18Q18-8 34 18z" fill="' + c[0] + '" opacity=".92"/><path d="M18 18V4M10 18L8 8M26 18l2-10" stroke="#fff" stroke-width="1" opacity=".8" fill="none"/><path d="M2 18l14 20M34 18L20 38M18 18v20" stroke="#e5e7eb" stroke-width=".9" fill="none"/><rect x="10" y="36" width="16" height="13" rx="2" fill="' + c[0] + '"/><rect x="17" y="36" width="2.6" height="13" fill="' + c[1] + '"/><rect x="10" y="41" width="16" height="2.6" fill="' + c[1] + '"/></svg>';
+      body.appendChild(el);
+      var sw = fly.offsetWidth;
+      gifts.push({ el: el, x: pos.x + sw * (pos.dir > 0 ? 0.32 : 0.68) - 16, y: pos.y + sw * 0.2, vx: -pos.dir * 26, vy: 20, ph: Math.random() * 6, age: 0 });
+    };
     var flyStep = function (ts) {
       sraf = requestAnimationFrame(flyStep);
       if (document.hidden) { last = 0; return; }
-      var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
+      var dt = last ? Math.min(0.04, (ts - last) / 1000) : 0; last = ts; clock += dt;
       var w = innerWidth, h = innerHeight, sw = fly.offsetWidth, sh = sw * 0.33;
       var rx = Math.max(40, (w - sw) / 2 - 8), ry = Math.max(40, (h - sh) / 2 - 90);
-      var speed = (w < 600 ? 0.36 : 0.26);  // radians per second ~ 24 s per lap
-      ang += speed * dt;
-      var x = (w - sw) / 2 + rx * Math.cos(ang), y = 110 + ry + ry * Math.sin(ang);
-      var dx = x - pos.x; if (Math.abs(dx) > 0.01) pos.dir = dx >= 0 ? 1 : -1;
-      var dy = y - pos.y; pos.x = x; pos.y = y;
-      var tilt = Math.max(-14, Math.min(14, Math.atan2(dy, Math.abs(dx) + 0.001) * 57.3 * pos.dir));
-      fly.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scaleX(" + pos.dir + ") rotate(" + (pos.dir > 0 ? tilt : -tilt).toFixed(1) + "deg)";
+      ang += (w < 600 ? 0.34 : 0.25) * dt;                     // ~25 s per lap
+      var x = (w - sw) / 2 + rx * Math.cos(ang), y = 110 + ry + ry * Math.sin(ang) + Math.sin(ang * 3) * 10;
+      var dx = x - pos.x, dy = y - pos.y; pos.x = x; pos.y = y;
+      if (Math.abs(dx) > 0.02) pos.dir = dx >= 0 ? 1 : -1;
+      var k = Math.min(1, dt * 5);
+      pos.sx += (pos.dir - pos.sx) * k;                         // eased turn-around
+      var tt = Math.max(-12, Math.min(12, Math.atan2(dy, Math.abs(dx) + 0.4) * 57.3 * pos.dir));
+      pos.tilt += (tt - pos.tilt) * k;
+      fly.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) scaleX(" + pos.sx.toFixed(3) + ") rotate(" + (pos.sx < 0 ? -pos.tilt : pos.tilt).toFixed(2) + "deg)";
+      if (clock > nextDrop && x > 0 && x < w - sw) { dropGift(); nextDrop = clock + 2.8 + Math.random() * 2.2; }
+      for (var i = gifts.length - 1; i >= 0; i--) {
+        var g = gifts[i]; g.age += dt; g.vy = Math.min(95, g.vy + 60 * dt); g.vx *= (1 - 0.8 * dt);
+        g.x += (g.vx + Math.sin(g.age * 2.2 + g.ph) * 22) * dt; g.y += g.vy * dt;
+        var fade = Math.max(0, Math.min(1, (h - 8 - g.y) / 70));
+        g.el.style.transform = "translate3d(" + g.x.toFixed(1) + "px," + g.y.toFixed(1) + "px,0) rotate(" + (Math.sin(g.age * 2.2 + g.ph) * 9).toFixed(1) + "deg)";
+        g.el.style.opacity = fade;
+        if (g.y > h - 10) { if (g.el.parentNode) g.el.parentNode.removeChild(g.el); gifts.splice(i, 1); }
+      }
     };
     fly.style.animation = "none"; fly.style.top = "0"; fly.style.transform = "translate(-300px,0)";
     sraf = requestAnimationFrame(flyStep);
@@ -213,6 +234,6 @@
     document.addEventListener("pointerdown", unlock, { passive: true });
     /* sound toggle button removed on request (sound stays off) */
     var oldDestroy = destroy;
-    destroy = function () { clearInterval(bellTimer); cancelAnimationFrame(sraf); [fly, sb].forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); oldDestroy(); };
+    destroy = function () { clearInterval(bellTimer); cancelAnimationFrame(sraf); gifts.forEach(function (g) { if (g.el.parentNode) g.el.parentNode.removeChild(g.el); }); [fly, sb].forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); oldDestroy(); };
   }
 })();
