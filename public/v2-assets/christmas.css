@@ -118,3 +118,19 @@ footer.foot{margin-top:-2px}
 .xm-gift{position:fixed;left:0;top:0;width:32px;pointer-events:none;z-index:21;will-change:transform,opacity;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
 .xm-gift svg{display:block;width:100%;height:auto}
 .xm-bob{will-change:transform}
+
+/* v7: side lights, shooting star, candy-cane underline, card glow */
+.xm-side{position:fixed;top:150px;bottom:90px;width:12px;z-index:19;pointer-events:none;display:none;flex-direction:column;justify-content:space-between;align-items:center}
+.xm-side.l{left:6px}.xm-side.r{right:6px}
+.xm-side:before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:linear-gradient(#14532d,#22c55e,#14532d);opacity:.8}
+.xm-side i{position:relative;width:8px;height:11px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 9px 2px var(--c);animation:xmTw 2.4s ease-in-out infinite;animation-delay:var(--d)}
+@media (min-width:1280px){.xm-side{display:flex}}
+.xm-shoot{position:fixed;top:170px;left:0;width:90px;height:2px;pointer-events:none;z-index:19;opacity:0;background:linear-gradient(90deg,transparent,#fff);border-radius:2px;animation:xmShoot 11s ease-in 3s infinite}
+@keyframes xmShoot{0%{transform:translate(8vw,0) rotate(24deg);opacity:0}2%{opacity:1}9%{transform:translate(48vw,260px) rotate(24deg);opacity:0}100%{opacity:0}}
+.xm .sec h2{padding-bottom:7px;background:repeating-linear-gradient(135deg,#dc2626 0 6px,#fff 6px 12px) left bottom/64px 4px no-repeat;border-radius:2px}
+.xm .grid .game{transition:transform .25s,box-shadow .25s}
+.xm .grid .game:hover{box-shadow:0 0 0 2px #fde047,0 8px 22px rgba(253,224,71,.35);transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){.xm-side i,.xm-shoot{animation:none}.xm-shoot{display:none}}
+/* full-bleed snow hill (footer is narrower than the screen on wide displays) */
+.xm-hill{left:50%;right:auto;width:100vw;margin-left:-50vw}
+body.xm{overflow-x:clip}

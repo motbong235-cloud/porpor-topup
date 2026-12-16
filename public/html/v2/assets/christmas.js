@@ -9,7 +9,7 @@
   var save = function (v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var link = document.createElement("link");
-  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216m";
+  link.rel = "stylesheet"; link.href = "/v2-assets/christmas.css?v=20261216o";
   document.head.appendChild(link);
   body.classList.add("xm");
 
@@ -141,6 +141,16 @@
     tt.addEventListener("click", hideT);
     setTimeout(function () { body.appendChild(tt); requestAnimationFrame(function () { tt.classList.add("show"); }); try { localStorage.setItem("xmas_greet", today); } catch (e) {} setTimeout(hideT, 7000); }, 1500);
   }
+
+
+  // ---- More design: side light strands (wide screens), shooting star ----
+  ["l", "r"].forEach(function (side) {
+    var st = document.createElement("div"); st.className = "xm-side " + side; st.setAttribute("aria-hidden", "true");
+    var h = "";
+    for (var i = 0; i < 22; i++) h += '<i style="--c:' + cols[(i + (side === "r" ? 2 : 0)) % cols.length] + ";--d:" + ((i * 0.31) % 2.4).toFixed(2) + 's"></i>';
+    st.innerHTML = h; body.appendChild(st);
+  });
+  var ss = document.createElement("div"); ss.className = "xm-shoot"; ss.setAttribute("aria-hidden", "true"); body.appendChild(ss);
 
   // ---- Santa sleigh flying across (deer legs gallop) + optional synthesized sleigh-bell sound ----
   if (!reduce) {
