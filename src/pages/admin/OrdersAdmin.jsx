@@ -203,7 +203,19 @@ export default function OrdersAdmin() {
             const st = o.status || "delivered";
             const isOpen = open === o.id;
             const canRetry = st === "paid" || (st === "failed" && o.paidAt);
-            const canDeliver = st === "paid" || st === "processing" || (st === "failed" && o.paidAt);
+            const canDeliver = st === "paid" || st === "processing" || (st === "failed" && o.paidAt) || !!o.needsManual;
+            // Manual / non-API orders: admin can Done or Reject after payment
+            const isManual =
+              !!o.needsManual ||
+              o.deliveryType === "live_chat" ||
+              o.deliveryType === "manual" ||
+              o.note === "autoTopup disabled — fulfill manually" ||
+              (o.note || "").includes("fulfill manually");
+            const canReject =
+              st === "paid" ||
+              st === "processing" ||
+              (st === "failed" && o.paidAt) ||
+              (isManual && st !== "delivered" && st !== "done" && st !== "rejected" && st !== "pending");
             const profit = (Number(o.total) || 0) - (Number(o.cost) || 0);
             return (
               <article key={o.id} className={`ad-order${isOpen ? " open" : ""}`}>
@@ -272,11 +284,36 @@ export default function OrdersAdmin() {
                       {canDeliver ? (
                         <button
                           type="button"
-                          className="ad-btn soft"
+                          className="ad-btn primary"
                           disabled={busy === o.id}
-                          onClick={() => confirm("កំណត់ជា «ជោគជ័យ» ដោយដៃ?") && patch(o.id, { status: "delivered" }, "បានកំណត់ជាជោគជ័យ")}
+                          onClick={() =>
+                            confirm("កំណត់ជា «Done / ជោគជ័យ»?") &&
+                            patch(
+                              o.id,
+                              { status: "delivered", needsManual: false, note: o.note || (isManual ? "Manual fulfill · Done" : undefined) },
+                              "Done — បានកំណត់ជាជោគជ័យ"
+                            )
+                          }
                         >
-                          <AIcon name="check" size={15} /> កំណត់ជាជោគជ័យ
+                          <AIcon name="check" size={15} /> Done
+                        </button>
+                      ) : null}
+                      {canReject ? (
+                        <button
+                          type="button"
+                          className="ad-btn danger"
+                          disabled={busy === o.id}
+                          onClick={() => {
+                            if (!confirm("បដិសេធ (Rejected) order នេះ? អតិថិជននឹងឃើញថាបដិសេធ។")) return;
+                            const reason = prompt("មូលហេតុ (optional):", "Rejected by admin") || "Rejected by admin";
+                            patch(
+                              o.id,
+                              { status: "rejected", needsManual: false, note: reason },
+                              "បានបដិសេធ (Rejected)"
+                            );
+                          }}
+                        >
+                          <AIcon name="x" size={15} /> Rejected
                         </button>
                       ) : null}
                       <button type="button" className="ad-btn danger" onClick={() => remove(o.id)}>
